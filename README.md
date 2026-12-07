@@ -390,7 +390,7 @@ as a string; return `null` from the renderer to fall back to the generic badge.
 The repository ships a hand-labelled ground truth for the fictional demo corpus (5 documents, 41
 chunks): 39 queries, of which 22 single-fact, 12 multi-hop (the answer is spread over at least two
 chunks) and 5 out-of-scope. With Docker, the Supabase CLI and `psql` installed, three commands
-measure retrieval on a disposable local database, for about 0.1 USD of OpenAI calls:
+measure retrieval on a disposable local database, for about 0.3 USD of OpenAI calls:
 
 ```bash
 make demo-db        # local Supabase + schema + migrations + ingest data/examples/output/
@@ -398,35 +398,70 @@ make eval-demo      # IR metrics + LLM-as-judge -> data/evaluation/eval_demo*.js
 make demo-db-stop   # delete the local database
 ```
 
-Reference run: default settings, single-shot retrieval (one `hybrid_search` call per query, no
-reranker, no retrieval loop), 34 in-scope queries.
+Add `make eval-ablation` (no LLM call) to compare the retrieval arms with bootstrap intervals.
 
-| Metric | Hand labels | LLM judge |
-|--------|-------------|-----------|
-| Hit@10 (95% Wilson interval) | 0.56 (0.39 to 0.71) | 0.65 (0.48 to 0.79) |
-| MRR | 0.49 | 0.51 |
-| NDCG@10 | 0.42 | 0.54 |
-| Recall@10 | 0.43 | not applicable |
-| Precision@10 | 0.08 | 0.11 |
+**Retrieval**, default settings (similarity threshold 0.30, 8 results, reranker off), 34 in-scope
+queries, mean with a 95% bootstrap interval over queries:
+
+| Configuration | Hit@10 | MRR | NDCG@10 | Recall@10 |
+|---|---|---|---|---|
+| vector-only | 0.94 [0.85, 1.00] | 0.77 [0.65, 0.88] | 0.71 [0.60, 0.82] | 0.80 [0.69, 0.90] |
+| full-text-only | 1.00 [1.00, 1.00] | 0.66 [0.53, 0.78] | 0.63 [0.53, 0.72] | 0.81 [0.72, 0.89] |
+| **hybrid RRF (default)** | 1.00 [1.00, 1.00] | 0.75 [0.64, 0.85] | 0.72 [0.64, 0.81] | 0.86 [0.78, 0.93] |
+| hybrid + reranker (opt-in) | 1.00 [1.00, 1.00] | 0.58 [0.47, 0.69] | 0.60 [0.52, 0.68] | 0.86 [0.78, 0.93] |
+| random chunks (chance level) | 0.35 | 0.13 | 0.12 | 0.20 |
+
+With the LLM judge instead of the hand labels, hybrid RRF scores Hit@10 0.97, MRR 0.77, NDCG@10 0.81.
 
 How to read these numbers:
 
-- **The default similarity threshold dominates the result.** At `SEARCH_SIMILARITY_THRESHOLD=0.50`,
-  11 of the 34 in-scope queries retrieve nothing, and these account for 11 of the 15 misses against
-  the hand labels. With the threshold at 0.30, Hit@10 is 0.88 (0.73 to 0.95) and MRR 0.76.
-- **On this corpus the measurement covers the vector arm only.** The full-text arm uses the
-  PostgreSQL `french` configuration and requires every word of the query to match; none of the 34
-  English questions matches a chunk, so the fused ranking equals the vector ranking here.
-- **The sample is small.** With 34 queries, one query moves Hit@10 by three points. The intervals
-  are wide and no comparison between query types is supported.
-- **Neither column is ground truth.** The labels come from a single annotator following a written
-  rule; the LLM judge is lenient and marks some passages relevant that do not contain the answer.
-- **Out-of-scope queries are not scored here.** Refusal is an answer-level behaviour.
+- **Hybrid and vector-only are not separated at the default threshold.** The paired difference is
+  +0.06 [+0.00, +0.15] on Hit@10 and -0.02 [-0.12, +0.08] on MRR. Hybrid search mattered when the
+  threshold was 0.50 (the first release): the vector arm then returned nothing for 11 of the 34
+  queries (Hit@10 0.62) and the full-text arm rescued them. On this corpus hybrid buys
+  robustness to the threshold, not a better ranking.
+- **The default FlashRank reranker lowers ranking quality here** (MRR -0.17 [-0.30, -0.05] against
+  hybrid RRF), and none of the four FlashRank models tried beats hybrid RRF with an interval that
+  excludes 0. It is therefore off by default. Nothing was measured on French.
+- **The corpus is tiny.** 8 chunks are returned out of 41, so random retrieval already reaches
+  Hit@10 0.35, and one query moves Hit@10 by three points.
+- **The threshold 0.30 was chosen on these same 34 queries**, with no held-out set. Expect lower
+  numbers on new questions.
+- **Neither the labels nor the judge is ground truth.** The labels come from a single annotator
+  following a written rule; the LLM judge is lenient.
 
-These figures describe the single-shot baseline. Not yet measured: a comparison of vector-only,
-hybrid and reranked retrieval with confidence intervals, and the effect of the retrieval loop on
-answer quality, number of searches, latency and cost. The labelling rule, the stable chunk keys and
-the full method are in [`data/evaluation/README.md`](data/evaluation/README.md).
+**Answers**, single-shot against the multi-step loop: the agent (`gpt-5.4-mini`) answers each
+question, an LLM judge (same model) scores the answer. Two runs per question, mean over questions
+with a 95% bootstrap interval:
+
+| Mode | Queries | Faithfulness | Relevance | Completeness | Keyword recall | Searches per answer |
+|---|---|---|---|---|---|---|
+| single-shot (one search) | all in-scope (34) | 0.96 [0.93, 0.99] | 0.93 [0.84, 1.00] | 0.89 [0.79, 0.97] | 0.85 [0.73, 0.95] | 0.97 |
+| multi-step loop (default) | all in-scope (34) | 0.94 [0.90, 0.98] | 0.99 [0.98, 1.00] | 0.94 [0.90, 0.98] | 0.89 [0.79, 0.97] | 1.09 |
+| single-shot | multi-hop (12) | 0.90 [0.80, 0.97] | 0.80 [0.57, 0.98] | 0.73 [0.51, 0.92] | 0.78 [0.54, 0.97] | 0.92 |
+| multi-step loop | multi-hop (12) | 0.89 [0.80, 0.96] | 0.98 [0.94, 1.00] | 0.86 [0.78, 0.93] | 0.90 [0.77, 1.00] | 1.29 |
+
+How to read these numbers:
+
+- **The loop's gain is not established.** Paired over the 34 questions, loop minus single-shot is
+  +0.03 [-0.01, +0.08] on the mean judge score and +0.05 [-0.00, +0.12] on completeness; on the 12
+  multi-hop questions +0.10 [-0.01, +0.22]. Every interval contains or touches 0. On single-fact
+  questions the two modes are identical (one search each).
+- **Part of the single-shot deficit is an artefact.** With a cap of one search, a model that asks
+  for two searches at once has the whole batch refused (10 of 68 single-shot answers hit the cap,
+  2 ran no search at all). A fair single-shot would run the first search only; that mode does not
+  exist yet.
+- **What the loop costs:** 1.09 searches per answer instead of 1 (1.29 on multi-hop), about 7% more
+  input tokens, and no measurable latency difference overall (2.7 s in both modes; 3.1 s against
+  2.6 s on multi-hop).
+- **Out-of-scope questions (5):** declined 10 times out of 10 in both modes.
+- In single-shot mode 7 of 68 in-scope answers declined to answer, against 1 of 68 with the loop.
+- A third run of the loop gives the same picture (0.95 / 0.99 / 0.95 over three runs). The third
+  single-shot run was cut short by an API quota error and is excluded; its error records are in the
+  committed file. The agent and the judge are the same model, and the judge is lenient.
+
+The labelling rule, the stable chunk keys, the threshold sweep, the out-of-scope leakage and the
+history of these numbers are in [`data/evaluation/README.md`](data/evaluation/README.md).
 
 ### Your own documents
 

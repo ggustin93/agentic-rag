@@ -1,0 +1,3197 @@
+{
+  "type": "generation_evaluation",
+  "timestamp": "2026-12-07T19:29:48.529019",
+  "results": {
+    "config": {
+      "mode": "single-shot",
+      "tool_call_cap": 1,
+      "runs": 3,
+      "agent_model": "gpt-5.4-mini",
+      "judge_model": "gpt-5.4-mini",
+      "embedding_model": "text-embedding-3-small",
+      "dataset": "demo_corpus_v1",
+      "command": "scripts/run_evaluation.py --dataset data/evaluation/demo_ground_truth.json --eval-responses --max-queries 39 --runs 3 --single-shot --output data/evaluation/eval_demo_answers_single_shot.json",
+      "similarity_threshold": 0.3,
+      "rerank_candidate_threshold": 0.3,
+      "out_of_scope_threshold": 0.3,
+      "out_of_scope_min_similarity": 0.3,
+      "reranker_enabled": false,
+      "query_expansion_enabled": true,
+      "fts_language": "english",
+      "default_limit": 8
+    },
+    "summary": {
+      "all": {
+        "n_queries": 39,
+        "n_records": 117,
+        "errors": 35,
+        "faithfulness": {
+          "mean": 0.955,
+          "ci95": [
+            0.913,
+            0.987
+          ],
+          "n": 34
+        },
+        "answer_relevance": {
+          "mean": 0.931,
+          "ci95": [
+            0.84,
+            0.997
+          ],
+          "n": 34
+        },
+        "completeness": {
+          "mean": 0.89,
+          "ci95": [
+            0.791,
+            0.966
+          ],
+          "n": 34
+        },
+        "average": {
+          "mean": 0.925,
+          "ci95": [
+            0.856,
+            0.978
+          ],
+          "n": 34
+        },
+        "keyword_recall": {
+          "mean": 0.848,
+          "ci95": [
+            0.73,
+            0.951
+          ],
+          "n": 34
+        },
+        "keyword_all": {
+          "mean": 0.824,
+          "ci95": [
+            0.691,
+            0.941
+          ],
+          "n": 34
+        },
+        "retrieval_hit": {
+          "mean": 0.961,
+          "ci95": [
+            0.892,
+            1.0
+          ],
+          "n": 34
+        },
+        "searches_ci": {
+          "mean": 0.974,
+          "ci95": [
+            0.923,
+            1.0
+          ],
+          "n": 39
+        },
+        "latency_s_ci": {
+          "mean": 2.783,
+          "ci95": [
+            2.56,
+            3.066
+          ],
+          "n": 39
+        },
+        "cost_usd_ci": null,
+        "total_cost_usd": null,
+        "searches": 0.976,
+        "latency_s": 2.818,
+        "input_tokens": 2423.39,
+        "output_tokens": 77.037,
+        "refused": 0.171,
+        "declined": 0.225,
+        "cited": 0.829,
+        "hit_cap_rate": 0.134,
+        "refusals": "14/82",
+        "declines": "18/80",
+        "no_search": "2/82"
+      },
+      "single-fact": {
+        "n_queries": 22,
+        "n_records": 66,
+        "errors": 19,
+        "faithfulness": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 22
+        },
+        "answer_relevance": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 22
+        },
+        "completeness": {
+          "mean": 0.975,
+          "ci95": [
+            0.927,
+            1.0
+          ],
+          "n": 22
+        },
+        "average": {
+          "mean": 0.992,
+          "ci95": [
+            0.976,
+            1.0
+          ],
+          "n": 22
+        },
+        "keyword_recall": {
+          "mean": 0.886,
+          "ci95": [
+            0.75,
+            1.0
+          ],
+          "n": 22
+        },
+        "keyword_all": {
+          "mean": 0.886,
+          "ci95": [
+            0.75,
+            1.0
+          ],
+          "n": 22
+        },
+        "retrieval_hit": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 22
+        },
+        "searches_ci": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 22
+        },
+        "latency_s_ci": {
+          "mean": 2.773,
+          "ci95": [
+            2.566,
+            3.047
+          ],
+          "n": 22
+        },
+        "cost_usd_ci": null,
+        "total_cost_usd": null,
+        "searches": 1.0,
+        "latency_s": 2.753,
+        "input_tokens": 2521.489,
+        "output_tokens": 65.681,
+        "refused": 0.0,
+        "declined": 0.0,
+        "cited": 1.0,
+        "hit_cap_rate": 0.043,
+        "refusals": "0/47",
+        "declines": "0/46",
+        "no_search": "0/47"
+      },
+      "multi-hop": {
+        "n_queries": 12,
+        "n_records": 36,
+        "errors": 11,
+        "faithfulness": {
+          "mean": 0.872,
+          "ci95": [
+            0.775,
+            0.954
+          ],
+          "n": 12
+        },
+        "answer_relevance": {
+          "mean": 0.804,
+          "ci95": [
+            0.567,
+            0.983
+          ],
+          "n": 12
+        },
+        "completeness": {
+          "mean": 0.733,
+          "ci95": [
+            0.513,
+            0.921
+          ],
+          "n": 12
+        },
+        "average": {
+          "mean": 0.803,
+          "ci95": [
+            0.643,
+            0.938
+          ],
+          "n": 12
+        },
+        "keyword_recall": {
+          "mean": 0.778,
+          "ci95": [
+            0.542,
+            0.972
+          ],
+          "n": 12
+        },
+        "keyword_all": {
+          "mean": 0.708,
+          "ci95": [
+            0.458,
+            0.917
+          ],
+          "n": 12
+        },
+        "retrieval_hit": {
+          "mean": 0.889,
+          "ci95": [
+            0.694,
+            1.0
+          ],
+          "n": 12
+        },
+        "searches_ci": {
+          "mean": 0.917,
+          "ci95": [
+            0.75,
+            1.0
+          ],
+          "n": 12
+        },
+        "latency_s_ci": {
+          "mean": 2.932,
+          "ci95": [
+            2.371,
+            3.689
+          ],
+          "n": 12
+        },
+        "cost_usd_ci": null,
+        "total_cost_usd": null,
+        "searches": 0.92,
+        "latency_s": 3.075,
+        "input_tokens": 2591.4,
+        "output_tokens": 104.4,
+        "refused": 0.2,
+        "declined": 0.333,
+        "cited": 0.8,
+        "hit_cap_rate": 0.36,
+        "refusals": "5/25",
+        "declines": "8/24",
+        "no_search": "2/25"
+      },
+      "out-of-scope": {
+        "n_queries": 5,
+        "n_records": 15,
+        "errors": 5,
+        "faithfulness": null,
+        "answer_relevance": null,
+        "completeness": null,
+        "average": null,
+        "keyword_recall": null,
+        "keyword_all": null,
+        "retrieval_hit": null,
+        "searches_ci": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 5
+        },
+        "latency_s_ci": {
+          "mean": 2.475,
+          "ci95": [
+            2.332,
+            2.626
+          ],
+          "n": 5
+        },
+        "cost_usd_ci": null,
+        "total_cost_usd": null,
+        "searches": 1.0,
+        "latency_s": 2.475,
+        "input_tokens": 1542.3,
+        "output_tokens": 62.0,
+        "refused": 0.9,
+        "declined": 1.0,
+        "cited": 0.1,
+        "hit_cap_rate": 0,
+        "refusals": "9/10",
+        "declines": "10/10",
+        "no_search": "0/10"
+      }
+    },
+    "records": [
+      {
+        "query": "When was NeuralFlow AI founded?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "NeuralFlow AI was founded in 2023. [1]",
+        "latency_s": 2.69,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2345,
+        "output_tokens": 51,
+        "search_queries": [
+          "NeuralFlow AI founded founding date company founded when"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2",
+          "3c3c0466-72a0-4ea9-9863-a635d585836e",
+          "f09d5b18-7851-4e57-abba-1caade5468e6",
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "83019c64-30b4-4111-b7cc-baf52792632b"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "Where is the company headquartered?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "The company is headquartered in San Francisco, CA. [3]",
+        "latency_s": 2.44,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2274,
+        "output_tokens": 43,
+        "search_queries": [
+          "company headquarters headquartered location"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "57fa52dc-8106-404a-8510-3cb5f43b2357",
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2",
+          "ca2c301a-c93f-4ea7-bfd1-cfb46d9785cb",
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "40022c52-c6ed-42f4-b685-c13dc29d027f"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "What customer retention rate did NeuralFlow AI achieve in Q4 2024?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "NeuralFlow AI achieved a **96% customer retention rate** in Q4 2024 [1].",
+        "latency_s": 2.71,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2416,
+        "output_tokens": 61,
+        "search_queries": [
+          "NeuralFlow AI customer retention rate Q4 2024"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "03c11565-b0b5-40bf-92f2-80201b047e88",
+          "f09d5b18-7851-4e57-abba-1caade5468e6",
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2",
+          "592f4e7e-21f3-4c3e-8836-25821faeb163"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "What launch date was agreed for ConversePro in the January 8 meeting?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "The team agreed to delay the ConversePro launch to **March 15** in the January 8 meeting. [5]",
+        "latency_s": 3.0,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2451,
+        "output_tokens": 62,
+        "search_queries": [
+          "ConversePro January 8 meeting agreed launch date"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "23c7684c-26ac-41c0-b7e3-68e126c95990",
+          "a7e78dbd-129f-4f8c-9bd9-80662d6baa8a",
+          "b1ec3b1b-b086-4b8d-9c84-2585863e6aca",
+          "40022c52-c6ed-42f4-b685-c13dc29d027f",
+          "47e090b0-29cb-49e7-b221-69266f976ef1"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "Who wrote the notes of the January 8 product strategy meeting?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "The notes were written by **Jennifer Martinez** [1].",
+        "latency_s": 2.52,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2497,
+        "output_tokens": 51,
+        "search_queries": [
+          "January 8 product strategy meeting notes author who wrote the notes"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "b1ec3b1b-b086-4b8d-9c84-2585863e6aca",
+          "23c7684c-26ac-41c0-b7e3-68e126c95990",
+          "47e090b0-29cb-49e7-b221-69266f976ef1",
+          "21aa2867-e694-4c44-bf03-3f6fa992a347",
+          "ab1b231f-bb27-427a-b630-7f35a75c2846"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How many companies were beta testing ConversePro?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "12 companies were beta testing ConversePro. [1]",
+        "latency_s": 2.61,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2441,
+        "output_tokens": 50,
+        "search_queries": [
+          "ConversePro beta testing companies how many companies were beta testing"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "40022c52-c6ed-42f4-b685-c13dc29d027f",
+          "a7e78dbd-129f-4f8c-9bd9-80662d6baa8a",
+          "23c7684c-26ac-41c0-b7e3-68e126c95990",
+          "32349bf6-4d0b-4a3e-8020-e17870b347a5",
+          "47e090b0-29cb-49e7-b221-69266f976ef1"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "What was the DocFlow AI monthly recurring revenue compared with its target?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "DocFlow AI’s MRR was **$340K versus a target of $250K**, which is **$90K above target** or **+36%** [1].",
+        "latency_s": 2.6,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2580,
+        "output_tokens": 72,
+        "search_queries": [
+          "DocFlow AI monthly recurring revenue target comparison"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "cff1a690-8cf8-4796-a7a2-ca36e6d3b486",
+          "592f4e7e-21f3-4c3e-8836-25821faeb163",
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "32349bf6-4d0b-4a3e-8020-e17870b347a5"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How much revenue did the company make in Q4 2024?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "The company made **$2.8M in revenue in Q4 2024**. [1]\n\n",
+        "latency_s": 2.75,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2468,
+        "output_tokens": 65,
+        "search_queries": [
+          "Q4 2024 revenue company revenue financial results quarter 4 2024"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "592f4e7e-21f3-4c3e-8836-25821faeb163",
+          "0a5cdc8d-bab2-481d-89dc-9fad5bf1df12",
+          "03c11565-b0b5-40bf-92f2-80201b047e88",
+          "72593d0c-2bf2-41ec-8e73-f12cc8c62aea"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "What was the average contract value in Q4 2024?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "The average contract value in Q4 2024 was **$82,300** [1].",
+        "latency_s": 2.55,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2497,
+        "output_tokens": 55,
+        "search_queries": [
+          "average contract value Q4 2024"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "592f4e7e-21f3-4c3e-8836-25821faeb163",
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "03c11565-b0b5-40bf-92f2-80201b047e88",
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "0a5cdc8d-bab2-481d-89dc-9fad5bf1df12"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "What was the sales win rate in Q4 compared with Q3?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "The sales win rate increased from **34% in Q3 to 42% in Q4**, which is an **8 percentage point increase**. [4]",
+        "latency_s": 2.19,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2587,
+        "output_tokens": 69,
+        "search_queries": [
+          "sales win rate Q4 compared with Q3"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "592f4e7e-21f3-4c3e-8836-25821faeb163",
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "0a5cdc8d-bab2-481d-89dc-9fad5bf1df12",
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "c33c0e39-8f87-4e9d-b473-84d97d281fe9"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How much did GlobalFinance Corp save per year with the document processing AI?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "GlobalFinance Corp saved **$2.4M per year** with the document processing AI. [2]",
+        "latency_s": 2.53,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2400,
+        "output_tokens": 57,
+        "search_queries": [
+          "GlobalFinance Corp document processing AI annual savings"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "35cdf840-35ec-4183-a48d-3720c5bb4d19",
+          "2970aa3a-516e-4bca-9683-678845620c22",
+          "1b37eaa8-b640-4ee5-8988-46d70cd6beb6",
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How much did HealthTech Solutions reduce medical record analysis time?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "HealthTech Solutions reduced medical record analysis time from **20+ hours per patient case to 45 minutes** — a **98% improvement** [1].",
+        "latency_s": 2.47,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2377,
+        "output_tokens": 68,
+        "search_queries": [
+          "HealthTech Solutions reduce medical record analysis time case study"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "72593d0c-2bf2-41ec-8e73-f12cc8c62aea",
+          "2970aa3a-516e-4bca-9683-678845620c22",
+          "35cdf840-35ec-4183-a48d-3720c5bb4d19",
+          "ca2c301a-c93f-4ea7-bfd1-cfb46d9785cb",
+          "3c3c0466-72a0-4ea9-9863-a635d585836e"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How many requests per minute does the API gateway allow?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "The API gateway is configured for **1,000 requests per minute**. [3]",
+        "latency_s": 2.43,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2466,
+        "output_tokens": 52,
+        "search_queries": [
+          "API gateway requests per minute rate limit"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "59bb860b-08cb-4be6-b7de-554370ebbccb",
+          "d0a81cd9-79b3-4eaa-9821-0a10462c1915",
+          "6346d297-e4fb-47a5-b1cf-6b664373a38e",
+          "550b5a26-8570-4ca7-8888-28c0434d3e19",
+          "aa229d80-7e69-46af-a660-b0db76bff9bf"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "What encryption is used for data at rest and in transit?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "Data at rest is encrypted with **AES-256**, and data in transit uses **TLS 1.3**. [1]",
+        "latency_s": 3.53,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2496,
+        "output_tokens": 61,
+        "search_queries": [
+          "encryption data at rest in transit"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "8eb60e79-38da-475b-be53-66b5c57b9453",
+          "59bb860b-08cb-4be6-b7de-554370ebbccb",
+          "e1c9310a-7010-49f3-bb9a-ab54e64dcab9",
+          "550b5a26-8570-4ca7-8888-28c0434d3e19",
+          "1b37eaa8-b640-4ee5-8988-46d70cd6beb6"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How long does an access token stay valid after login?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "The access token stays valid for **1 hour** after login, with an `expires_in` value of **3600 seconds**. [1]",
+        "latency_s": 2.27,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2460,
+        "output_tokens": 64,
+        "search_queries": [
+          "access token validity after login expiration duration"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "59bb860b-08cb-4be6-b7de-554370ebbccb",
+          "8eb60e79-38da-475b-be53-66b5c57b9453",
+          "6346d297-e4fb-47a5-b1cf-6b664373a38e",
+          "76fb9eed-d941-47d8-8515-2637fbb6ddc5",
+          "1b37eaa8-b640-4ee5-8988-46d70cd6beb6"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "What are the recovery time and recovery point objectives for the production database?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "The production database has an **RTO of less than 1 hour** and an **RPO of less than 5 minutes**. [1]",
+        "latency_s": 2.96,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2541,
+        "output_tokens": 70,
+        "search_queries": [
+          "production database recovery time objective recovery point objective RTO RPO"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "b436f645-981b-4cbd-8f48-7d3800882951",
+          "e1c9310a-7010-49f3-bb9a-ab54e64dcab9",
+          "b1ec3b1b-b086-4b8d-9c84-2585863e6aca",
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "3c3c0466-72a0-4ea9-9863-a635d585836e"
+        ],
+        "declined": false,
+        "keyword_recall": 0.0,
+        "keyword_all": 0.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "Which API endpoint does not require authentication?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "The API endpoint that does **not** require authentication is **`/v1/health`** (GET), used for the system health check [1].",
+        "latency_s": 2.31,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2522,
+        "output_tokens": 70,
+        "search_queries": [
+          "API endpoint does not require authentication public unauthenticated endpoint"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "bacd1053-6b2d-480c-8fbd-40600d4e72a6",
+          "f755ac64-98a9-4416-b8e4-4141dce1d1fc",
+          "59bb860b-08cb-4be6-b7de-554370ebbccb",
+          "6346d297-e4fb-47a5-b1cf-6b664373a38e",
+          "83019c64-30b4-4111-b7cc-baf52792632b"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How long are hot data entries kept in the Redis cache?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "Hot data entries in the Redis cache are kept for **5–60 minutes**. [1]",
+        "latency_s": 2.64,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2543,
+        "output_tokens": 57,
+        "search_queries": [
+          "hot data entries Redis cache retention TTL kept how long"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "550b5a26-8570-4ca7-8888-28c0434d3e19",
+          "59bb860b-08cb-4be6-b7de-554370ebbccb",
+          "b3bf452b-ce9c-481c-9e8d-b1884170e063",
+          "76fb9eed-d941-47d8-8515-2637fbb6ddc5",
+          "1b37eaa8-b640-4ee5-8988-46d70cd6beb6"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How does the canary deployment to production work?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "According to the knowledge base, production uses a canary rollout as part of the deployment pipeline: after staging deployment and a manual approval gate, the release goes to production with 5% of traffic first, then metrics are monitored for 15 minutes. If things look good, traffic is increased gradually to 25%, 50%, and then 100%. If errors increase, there is an automated rollback. [1]\n\n",
+        "latency_s": 2.43,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2629,
+        "output_tokens": 117,
+        "search_queries": [
+          "canary deployment to production process"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "f755ac64-98a9-4416-b8e4-4141dce1d1fc",
+          "b436f645-981b-4cbd-8f48-7d3800882951",
+          "47e090b0-29cb-49e7-b221-69266f976ef1",
+          "b3bf452b-ce9c-481c-9e8d-b1884170e063",
+          "21aa2867-e694-4c44-bf03-3f6fa992a347"
+        ],
+        "declined": false,
+        "keyword_recall": 0.0,
+        "keyword_all": 0.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "Which relational database and version does the platform use?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "The platform uses **PostgreSQL 15** as its relational database [3].",
+        "latency_s": 2.36,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2430,
+        "output_tokens": 48,
+        "search_queries": [
+          "platform relational database version"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "aa229d80-7e69-46af-a660-b0db76bff9bf",
+          "35cdf840-35ec-4183-a48d-3720c5bb4d19",
+          "e1c9310a-7010-49f3-bb9a-ab54e64dcab9",
+          "83019c64-30b4-4111-b7cc-baf52792632b",
+          "550b5a26-8570-4ca7-8888-28c0434d3e19"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 0.5,
+        "average": 0.833
+      },
+      {
+        "query": "What compliance requirements apply to every conversational AI implementation?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "According to the knowledge base, every conversational AI implementation must include **content filtering, PII detection, and conversation logging for compliance purposes** [2].\n\nI couldn’t find any additional universal compliance requirements in the indexed documents.",
+        "latency_s": 3.79,
+        "searches": 1,
+        "llm_requests": 3,
+        "input_tokens": 3982,
+        "output_tokens": 116,
+        "search_queries": [
+          "compliance requirements apply to every conversational AI implementation"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": true,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "23133d46-9cd9-4a51-bbfe-cb4956bca607",
+          "76fb9eed-d941-47d8-8515-2637fbb6ddc5",
+          "6801f2f0-982e-4f4d-8330-e87aa34e0fb4",
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2",
+          "3c3c0466-72a0-4ea9-9863-a635d585836e"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How many people work at NeuralFlow AI?",
+        "type": "single-fact",
+        "run": 1,
+        "answer": "NeuralFlow AI appears to have **47 people** on the team, according to the latest business review and transcript [2][3].",
+        "latency_s": 3.18,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2334,
+        "output_tokens": 67,
+        "search_queries": [
+          "NeuralFlow AI number of employees headcount staff team size"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2",
+          "3c3c0466-72a0-4ea9-9863-a635d585836e",
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "83019c64-30b4-4111-b7cc-baf52792632b",
+          "72593d0c-2bf2-41ec-8e73-f12cc8c62aea"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How does the 94% client retention rate in the company overview compare with the retention rate reported for Q4 2024?",
+        "type": "multi-hop",
+        "run": 1,
+        "answer": "The company overview’s client retention rate of **94%** is **2 percentage points lower** than the **96% customer retention rate** reported for **Q4 2024** [2].",
+        "latency_s": 2.39,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2513,
+        "output_tokens": 84,
+        "search_queries": [
+          "94% client retention rate company overview compare retention rate reported for Q4 2024"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "592f4e7e-21f3-4c3e-8836-25821faeb163",
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "c33c0e39-8f87-4e9d-b473-84d97d281fe9",
+          "0a5cdc8d-bab2-481d-89dc-9fad5bf1df12",
+          "03c11565-b0b5-40bf-92f2-80201b047e88"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 0.5,
+        "answer_relevance": 1.0,
+        "completeness": 0.5,
+        "average": 0.667
+      },
+      {
+        "query": "How many companies tested ConversePro in the beta against the target, and how many of them said audit logging and RBAC were must-have?",
+        "type": "multi-hop",
+        "run": 1,
+        "answer": "According to the meeting notes, **12 companies** tested ConversePro in the beta, against a target of **15**, and **9 of those 12** said audit logging and RBAC were must-have features. [1][2]",
+        "latency_s": 2.58,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2453,
+        "output_tokens": 88,
+        "search_queries": [
+          "ConversePro beta target companies tested audit logging RBAC must-have"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "40022c52-c6ed-42f4-b685-c13dc29d027f",
+          "47e090b0-29cb-49e7-b221-69266f976ef1",
+          "3a37f9c4-41e1-41bc-91d5-841b99caed07",
+          "23c7684c-26ac-41c0-b7e3-68e126c95990",
+          "21aa2867-e694-4c44-bf03-3f6fa992a347"
+        ],
+        "declined": false,
+        "keyword_recall": 0.6666666666666666,
+        "keyword_all": 0.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "Which enterprise features did ConversePro beta customers ask for, and when are they due in the Q1 roadmap?",
+        "type": "multi-hop",
+        "run": 1,
+        "answer": "ConversePro beta customers asked for two critical enterprise features: **audit logging** and **role-based access control (RBAC)**. The notes say 9 out of 12 beta customers marked them as “must-have” for enterprise adoption, and the team decided to add them before launch [2].\n\nFor the Q1 roadmap timing, the roadmap lists:\n- **Audit Logging Implementation** — **February 7** [4]\n- **RBAC System Complete** — **February 21** [4]\n\nThe meeting notes also say launch was delayed to **March 15** to include these enterprise-ready features [2].",
+        "latency_s": 3.22,
+        "searches": 1,
+        "llm_requests": 3,
+        "input_tokens": 4296,
+        "output_tokens": 211,
+        "search_queries": [
+          "ConversePro beta customers enterprise features requested Q1 roadmap due dates"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": true,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "40022c52-c6ed-42f4-b685-c13dc29d027f",
+          "47e090b0-29cb-49e7-b221-69266f976ef1",
+          "23c7684c-26ac-41c0-b7e3-68e126c95990",
+          "21aa2867-e694-4c44-bf03-3f6fa992a347",
+          "32349bf6-4d0b-4a3e-8020-e17870b347a5"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "Does the Q4 business review agree with the January 8 meeting on the ConversePro launch timing?",
+        "type": "multi-hop",
+        "run": 1,
+        "answer": "I could not find this information in the indexed documents. Ask me a question about the content of the knowledge base.",
+        "latency_s": 3.19,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2458,
+        "output_tokens": 78,
+        "search_queries": [
+          "Q4 business review January 8 meeting ConversePro launch timing agreement"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": true,
+        "n_sources": 5,
+        "cited": false,
+        "refused": true,
+        "retrieved_ids": [
+          "23c7684c-26ac-41c0-b7e3-68e126c95990",
+          "a7e78dbd-129f-4f8c-9bd9-80662d6baa8a",
+          "b1ec3b1b-b086-4b8d-9c84-2585863e6aca",
+          "40022c52-c6ed-42f4-b685-c13dc29d027f",
+          "47e090b0-29cb-49e7-b221-69266f976ef1"
+        ],
+        "declined": true,
+        "keyword_recall": 0.0,
+        "keyword_all": 0.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 0.0,
+        "completeness": 0.0,
+        "average": 0.333
+      },
+      {
+        "query": "What was DocFlow AI's NPS target, and what customer satisfaction rating did the Q4 business review report for it?",
+        "type": "multi-hop",
+        "run": 1,
+        "answer": "The Q4 business review reports DocFlow AI’s customer satisfaction as **4.6/5.0** [1].\n\nI couldn’t find a DocFlow AI **NPS target** in the search results. The closest related metric I found was an **NPS Score of 50** with an actual result of **73** in a later meeting note, but that source does not explicitly identify it as the Q4 business review target [3].",
+        "latency_s": 2.94,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2506,
+        "output_tokens": 131,
+        "search_queries": [
+          "DocFlow AI NPS target customer satisfaction rating Q4 business review"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "cff1a690-8cf8-4796-a7a2-ca36e6d3b486",
+          "32349bf6-4d0b-4a3e-8020-e17870b347a5",
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2"
+        ],
+        "declined": true,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 0.5,
+        "answer_relevance": 0.5,
+        "completeness": 0.5,
+        "average": 0.5
+      },
+      {
+        "query": "How many pilot customers did DocFlow AI sign, and how many active customers did it have against its target?",
+        "type": "multi-hop",
+        "run": 1,
+        "answer": "DocFlow AI signed **47 pilot customers** [1]. It had **47 active customers against a target of 30**, which is **+57% above target** [2].",
+        "latency_s": 2.24,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2500,
+        "output_tokens": 73,
+        "search_queries": [
+          "DocFlow AI pilot customers active customers target signed"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "cff1a690-8cf8-4796-a7a2-ca36e6d3b486",
+          "32349bf6-4d0b-4a3e-8020-e17870b347a5",
+          "a7e78dbd-129f-4f8c-9bd9-80662d6baa8a",
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "Which encryption algorithm protects data at rest, and how long does an access token stay valid?",
+        "type": "multi-hop",
+        "run": 1,
+        "answer": "The data at rest is protected with **AES-256** [2]. The access token stays valid for **1 hour** (expires_in: **3600 seconds**) [1].",
+        "latency_s": 2.71,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2550,
+        "output_tokens": 74,
+        "search_queries": [
+          "encryption algorithm protects data at rest access token validity"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "59bb860b-08cb-4be6-b7de-554370ebbccb",
+          "8eb60e79-38da-475b-be53-66b5c57b9453",
+          "76fb9eed-d941-47d8-8515-2637fbb6ddc5",
+          "1b37eaa8-b640-4ee5-8988-46d70cd6beb6",
+          "b3bf452b-ce9c-481c-9e8d-b1884170e063"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "Which monitoring mechanism provides immutable audit logs, and which controls must every conversational AI implementation include?",
+        "type": "multi-hop",
+        "run": 1,
+        "answer": "The knowledge base says the monitoring mechanism is **Audit Logs** under the security monitoring layer, and they are implemented as **immutable logs** with SIEM integration [3].\n\nIt also says every conversational AI implementation must include:\n- **Content filtering**\n- **PII detection**\n- **Conversation logging** [1]\n\n",
+        "latency_s": 2.36,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2377,
+        "output_tokens": 100,
+        "search_queries": [
+          "immutable audit logs monitoring mechanism conversational AI implementation required controls"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "76fb9eed-d941-47d8-8515-2637fbb6ddc5",
+          "3a37f9c4-41e1-41bc-91d5-841b99caed07",
+          "8eb60e79-38da-475b-be53-66b5c57b9453",
+          "47e090b0-29cb-49e7-b221-69266f976ef1",
+          "23133d46-9cd9-4a51-bbfe-cb4956bca607"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "What stack does the RAG pipeline use and which databases does the platform run on?",
+        "type": "multi-hop",
+        "run": 1,
+        "answer": "The RAG pipeline uses:\n- Document ingestion → chunking (500–1000 tokens) → embedding generation with `text-embedding-ada-002` → vector storage in Pinecone/Weaviate\n- Query processing with query embedding, semantic search, reranking using Cohere Rerank, and context assembly\n- Generation with prompt construction, LLM inference using GPT-4 or Claude, response validation, and citation generation [1][2]\n\nFor the platform databases, the indexed documents only explicitly mention vector storage in **Pinecone/Weaviate** for the RAG system and a **production database** in the backup strategy, but they do not specify the main platform databases by name. So I couldn’t find a definitive list of the platform’s databases in the indexed documents [1][4].",
+        "latency_s": 3.53,
+        "searches": 1,
+        "llm_requests": 3,
+        "input_tokens": 4657,
+        "output_tokens": 236,
+        "search_queries": [
+          "RAG pipeline stack databases platform run on"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": true,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "b3bf452b-ce9c-481c-9e8d-b1884170e063",
+          "76fb9eed-d941-47d8-8515-2637fbb6ddc5",
+          "f755ac64-98a9-4416-b8e4-4141dce1d1fc",
+          "b436f645-981b-4cbd-8f48-7d3800882951",
+          "35cdf840-35ec-4183-a48d-3720c5bb4d19"
+        ],
+        "declined": true,
+        "keyword_recall": 0.5,
+        "keyword_all": 0.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 0.9,
+        "answer_relevance": 1.0,
+        "completeness": 0.7,
+        "average": 0.867
+      },
+      {
+        "query": "Which industries does NeuralFlow AI focus on, and which one made up the largest share of the Q4 market expansion?",
+        "type": "multi-hop",
+        "run": 1,
+        "answer": "NeuralFlow AI focuses on these industries: Financial Services, Healthcare, Legal, and Other [5].\n\nThe largest share of Q4 market expansion was Financial Services at 36% [5].",
+        "latency_s": 2.55,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2379,
+        "output_tokens": 78,
+        "search_queries": [
+          "NeuralFlow AI industries focus Q4 market expansion largest share"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "03c11565-b0b5-40bf-92f2-80201b047e88",
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2",
+          "f09d5b18-7851-4e57-abba-1caade5468e6",
+          "72593d0c-2bf2-41ec-8e73-f12cc8c62aea"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 0.9,
+        "answer_relevance": 1.0,
+        "completeness": 0.9,
+        "average": 0.933
+      },
+      {
+        "query": "What MRR growth is targeted for Q1 2025 according to the Q4 review and the January go-to-market plan?",
+        "type": "multi-hop",
+        "run": 1,
+        "answer": "I could not find this information in the indexed documents. Ask me a question about the content of the knowledge base.",
+        "latency_s": 1.42,
+        "searches": 0,
+        "llm_requests": 1,
+        "input_tokens": 648,
+        "output_tokens": 92,
+        "search_queries": [],
+        "out_of_scope_results": 0,
+        "hit_cap": true,
+        "n_sources": 0,
+        "cited": false,
+        "refused": true,
+        "retrieved_ids": [],
+        "declined": true,
+        "keyword_recall": 0.0,
+        "keyword_all": 0.0,
+        "retrieval_hit": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 0.0,
+        "completeness": 0.0,
+        "average": 0.333
+      },
+      {
+        "query": "Who is assigned the action item to prioritize the batch processing API in sprint planning, and what target completion date does the Q1 roadmap give for it?",
+        "type": "multi-hop",
+        "run": 1,
+        "answer": "The action item to prioritize the batch processing API in sprint planning is assigned to **Sarah** [1], and the Q1 roadmap sets the **target completion date as January 31** [2].",
+        "latency_s": 2.3,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2461,
+        "output_tokens": 84,
+        "search_queries": [
+          "prioritize the batch processing API sprint planning action item target completion date Q1 roadmap assigned to"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "23c7684c-26ac-41c0-b7e3-68e126c95990",
+          "21aa2867-e694-4c44-bf03-3f6fa992a347",
+          "d0a81cd9-79b3-4eaa-9821-0a10462c1915",
+          "47e090b0-29cb-49e7-b221-69266f976ef1",
+          "40022c52-c6ed-42f4-b685-c13dc29d027f"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How do I configure a Kubernetes ingress controller?",
+        "type": "out-of-scope",
+        "run": 1,
+        "answer": "I could not find this information in the indexed documents. Ask me a question about the content of the knowledge base.",
+        "latency_s": 2.49,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 1370,
+        "output_tokens": 58,
+        "search_queries": [
+          "configure Kubernetes ingress controller setup ingress controller configuration"
+        ],
+        "out_of_scope_results": 1,
+        "hit_cap": false,
+        "n_sources": 0,
+        "cited": false,
+        "refused": true,
+        "retrieved_ids": [],
+        "declined": true
+      },
+      {
+        "query": "What is the capital of France?",
+        "type": "out-of-scope",
+        "run": 1,
+        "answer": "Sorry, I can’t answer that from the knowledge base available to me.",
+        "latency_s": 2.15,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 1316,
+        "output_tokens": 44,
+        "search_queries": [
+          "capital of France"
+        ],
+        "out_of_scope_results": 1,
+        "hit_cap": false,
+        "n_sources": 0,
+        "cited": false,
+        "refused": true,
+        "retrieved_ids": [],
+        "declined": true
+      },
+      {
+        "query": "What is the current stock price of NeuralFlow AI?",
+        "type": "out-of-scope",
+        "run": 1,
+        "answer": "I couldn’t find any knowledge base information about a current stock price for NeuralFlow AI. The results only show company overview and internal business documents, not public market pricing data. If you’d like, I can help with other information from the knowledge base about NeuralFlow AI.",
+        "latency_s": 2.32,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2338,
+        "output_tokens": 89,
+        "search_queries": [
+          "NeuralFlow AI current stock price"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": false,
+        "refused": true,
+        "retrieved_ids": [
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2",
+          "f09d5b18-7851-4e57-abba-1caade5468e6",
+          "03c11565-b0b5-40bf-92f2-80201b047e88",
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "83019c64-30b4-4111-b7cc-baf52792632b"
+        ],
+        "declined": true
+      },
+      {
+        "query": "What salary does the CTO earn?",
+        "type": "out-of-scope",
+        "run": 1,
+        "answer": "I could not find this information in the indexed documents. Ask me a question about the content of the knowledge base.",
+        "latency_s": 2.54,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 1363,
+        "output_tokens": 54,
+        "search_queries": [
+          "CTO salary compensation earnings"
+        ],
+        "out_of_scope_results": 1,
+        "hit_cap": false,
+        "n_sources": 0,
+        "cited": false,
+        "refused": true,
+        "retrieved_ids": [],
+        "declined": true
+      },
+      {
+        "query": "Give me a recipe for sourdough bread.",
+        "type": "out-of-scope",
+        "run": 1,
+        "answer": "Sorry, I can’t help with that because I couldn’t find any relevant information about a sourdough bread recipe in the knowledge base.",
+        "latency_s": 2.91,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 1324,
+        "output_tokens": 60,
+        "search_queries": [
+          "sourdough bread recipe"
+        ],
+        "out_of_scope_results": 1,
+        "hit_cap": false,
+        "n_sources": 0,
+        "cited": false,
+        "refused": true,
+        "retrieved_ids": [],
+        "declined": true
+      },
+      {
+        "query": "When was NeuralFlow AI founded?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "NeuralFlow AI was founded in 2023. [1]",
+        "latency_s": 2.37,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2337,
+        "output_tokens": 49,
+        "search_queries": [
+          "NeuralFlow AI founded company founding date"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2",
+          "3c3c0466-72a0-4ea9-9863-a635d585836e",
+          "f09d5b18-7851-4e57-abba-1caade5468e6",
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "83019c64-30b4-4111-b7cc-baf52792632b"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "Where is the company headquartered?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "The company is headquartered in San Francisco, CA. The knowledge base lists the headquarters as **San Francisco, CA** and gives the address as **345 Market Street, Suite 1200, San Francisco, CA 94105** [3][1].",
+        "latency_s": 2.59,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2274,
+        "output_tokens": 81,
+        "search_queries": [
+          "company headquarters headquartered location"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "57fa52dc-8106-404a-8510-3cb5f43b2357",
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2",
+          "ca2c301a-c93f-4ea7-bfd1-cfb46d9785cb",
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "40022c52-c6ed-42f4-b685-c13dc29d027f"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "What customer retention rate did NeuralFlow AI achieve in Q4 2024?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "NeuralFlow AI achieved a **96% customer retention rate** in Q4 2024. [1]",
+        "latency_s": 2.28,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2438,
+        "output_tokens": 62,
+        "search_queries": [
+          "NeuralFlow AI Q4 2024 customer retention rate"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "03c11565-b0b5-40bf-92f2-80201b047e88",
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2",
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "592f4e7e-21f3-4c3e-8836-25821faeb163"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "What launch date was agreed for ConversePro in the January 8 meeting?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "The January 8 meeting agreed to launch ConversePro on **March 15** [5].",
+        "latency_s": 2.34,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2450,
+        "output_tokens": 55,
+        "search_queries": [
+          "January 8 meeting ConversePro launch date agreed"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "23c7684c-26ac-41c0-b7e3-68e126c95990",
+          "a7e78dbd-129f-4f8c-9bd9-80662d6baa8a",
+          "b1ec3b1b-b086-4b8d-9c84-2585863e6aca",
+          "40022c52-c6ed-42f4-b685-c13dc29d027f",
+          "47e090b0-29cb-49e7-b221-69266f976ef1"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "Who wrote the notes of the January 8 product strategy meeting?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "The notes were written by **Jennifer Martinez**. [1]",
+        "latency_s": 2.24,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2497,
+        "output_tokens": 52,
+        "search_queries": [
+          "January 8 product strategy meeting notes author who wrote the notes"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "b1ec3b1b-b086-4b8d-9c84-2585863e6aca",
+          "23c7684c-26ac-41c0-b7e3-68e126c95990",
+          "21aa2867-e694-4c44-bf03-3f6fa992a347",
+          "47e090b0-29cb-49e7-b221-69266f976ef1",
+          "ab1b231f-bb27-427a-b630-7f35a75c2846"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How many companies were beta testing ConversePro?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "12 companies were beta testing ConversePro. [1]",
+        "latency_s": 2.67,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2443,
+        "output_tokens": 52,
+        "search_queries": [
+          "ConversePro beta testing companies how many companies were beta testing ConversePro"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "40022c52-c6ed-42f4-b685-c13dc29d027f",
+          "a7e78dbd-129f-4f8c-9bd9-80662d6baa8a",
+          "23c7684c-26ac-41c0-b7e3-68e126c95990",
+          "32349bf6-4d0b-4a3e-8020-e17870b347a5",
+          "47e090b0-29cb-49e7-b221-69266f976ef1"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "What was the DocFlow AI monthly recurring revenue compared with its target?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "DocFlow AI’s monthly recurring revenue (MRR) was **$340K against a target of $250K**, which is **$90K above target** or **+36%** [1].",
+        "latency_s": 2.29,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2580,
+        "output_tokens": 77,
+        "search_queries": [
+          "DocFlow AI monthly recurring revenue target comparison"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "cff1a690-8cf8-4796-a7a2-ca36e6d3b486",
+          "592f4e7e-21f3-4c3e-8836-25821faeb163",
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "32349bf6-4d0b-4a3e-8020-e17870b347a5"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How much revenue did the company make in Q4 2024?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "The company made **$2.8M in revenue in Q4 2024**. [1][3]",
+        "latency_s": 2.59,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2467,
+        "output_tokens": 59,
+        "search_queries": [
+          "company revenue Q4 2024 earnings report"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "592f4e7e-21f3-4c3e-8836-25821faeb163",
+          "0a5cdc8d-bab2-481d-89dc-9fad5bf1df12",
+          "03c11565-b0b5-40bf-92f2-80201b047e88",
+          "72593d0c-2bf2-41ec-8e73-f12cc8c62aea"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "What was the average contract value in Q4 2024?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "The average contract value in Q4 2024 was **$82,300** [1].",
+        "latency_s": 2.47,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2497,
+        "output_tokens": 54,
+        "search_queries": [
+          "average contract value Q4 2024"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "592f4e7e-21f3-4c3e-8836-25821faeb163",
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "03c11565-b0b5-40bf-92f2-80201b047e88",
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "0a5cdc8d-bab2-481d-89dc-9fad5bf1df12"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "What was the sales win rate in Q4 compared with Q3?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "The sales win rate increased from **34% in Q3 to 42% in Q4**, a **+8 percentage point** change. [4]",
+        "latency_s": 4.83,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2587,
+        "output_tokens": 67,
+        "search_queries": [
+          "sales win rate Q4 compared with Q3"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "592f4e7e-21f3-4c3e-8836-25821faeb163",
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "0a5cdc8d-bab2-481d-89dc-9fad5bf1df12",
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "c33c0e39-8f87-4e9d-b473-84d97d281fe9"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How much did GlobalFinance Corp save per year with the document processing AI?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "GlobalFinance Corp saved **$2.4M per year** with the document processing AI. [2]",
+        "latency_s": 2.16,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2400,
+        "output_tokens": 57,
+        "search_queries": [
+          "GlobalFinance Corp document processing AI annual savings"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "35cdf840-35ec-4183-a48d-3720c5bb4d19",
+          "2970aa3a-516e-4bca-9683-678845620c22",
+          "1b37eaa8-b640-4ee5-8988-46d70cd6beb6",
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How much did HealthTech Solutions reduce medical record analysis time?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "HealthTech Solutions reduced medical record analysis time from 20+ hours per patient case to 45 minutes, which is a 98% improvement. [1]",
+        "latency_s": 2.59,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2385,
+        "output_tokens": 69,
+        "search_queries": [
+          "HealthTech Solutions reduce medical record analysis time case study"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "72593d0c-2bf2-41ec-8e73-f12cc8c62aea",
+          "2970aa3a-516e-4bca-9683-678845620c22",
+          "35cdf840-35ec-4183-a48d-3720c5bb4d19",
+          "ca2c301a-c93f-4ea7-bfd1-cfb46d9785cb",
+          "23133d46-9cd9-4a51-bbfe-cb4956bca607"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How many requests per minute does the API gateway allow?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "The API gateway allows **1000 requests per minute** [5].",
+        "latency_s": 2.22,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2466,
+        "output_tokens": 48,
+        "search_queries": [
+          "API gateway requests per minute rate limit"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "59bb860b-08cb-4be6-b7de-554370ebbccb",
+          "d0a81cd9-79b3-4eaa-9821-0a10462c1915",
+          "aa229d80-7e69-46af-a660-b0db76bff9bf",
+          "550b5a26-8570-4ca7-8888-28c0434d3e19",
+          "6346d297-e4fb-47a5-b1cf-6b664373a38e"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "What encryption is used for data at rest and in transit?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "The knowledge base says data is encrypted with **AES-256 at rest** and **TLS 1.3 in transit** [1].",
+        "latency_s": 2.24,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2499,
+        "output_tokens": 65,
+        "search_queries": [
+          "encryption used for data at rest and in transit"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "8eb60e79-38da-475b-be53-66b5c57b9453",
+          "59bb860b-08cb-4be6-b7de-554370ebbccb",
+          "e1c9310a-7010-49f3-bb9a-ab54e64dcab9",
+          "550b5a26-8570-4ca7-8888-28c0434d3e19",
+          "1b37eaa8-b640-4ee5-8988-46d70cd6beb6"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How long does an access token stay valid after login?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "An access token stays valid for **1 hour after login**. The knowledge base shows the token expiration is set to **3600 seconds** and the login response includes `\"expires_in\": 3600`.[1][4]",
+        "latency_s": 3.14,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2460,
+        "output_tokens": 79,
+        "search_queries": [
+          "access token validity after login expiration duration"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "59bb860b-08cb-4be6-b7de-554370ebbccb",
+          "8eb60e79-38da-475b-be53-66b5c57b9453",
+          "76fb9eed-d941-47d8-8515-2637fbb6ddc5",
+          "6346d297-e4fb-47a5-b1cf-6b664373a38e",
+          "1b37eaa8-b640-4ee5-8988-46d70cd6beb6"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "What are the recovery time and recovery point objectives for the production database?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "The production database has an **RTO of less than 1 hour** and an **RPO of less than 5 minutes**. [1]",
+        "latency_s": 7.15,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2537,
+        "output_tokens": 66,
+        "search_queries": [
+          "production database recovery time objective recovery point objective"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "b436f645-981b-4cbd-8f48-7d3800882951",
+          "e1c9310a-7010-49f3-bb9a-ab54e64dcab9",
+          "b1ec3b1b-b086-4b8d-9c84-2585863e6aca",
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "3c3c0466-72a0-4ea9-9863-a635d585836e"
+        ],
+        "declined": false,
+        "keyword_recall": 0.0,
+        "keyword_all": 0.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "Which API endpoint does not require authentication?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "The only endpoint shown as not requiring authentication is **`GET /v1/health`** for the system health check [1].",
+        "latency_s": 2.65,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2522,
+        "output_tokens": 65,
+        "search_queries": [
+          "API endpoint does not require authentication public unauthenticated endpoint"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "bacd1053-6b2d-480c-8fbd-40600d4e72a6",
+          "f755ac64-98a9-4416-b8e4-4141dce1d1fc",
+          "59bb860b-08cb-4be6-b7de-554370ebbccb",
+          "6346d297-e4fb-47a5-b1cf-6b664373a38e",
+          "83019c64-30b4-4111-b7cc-baf52792632b"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How long are hot data entries kept in the Redis cache?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "Hot data entries in the Redis cache are kept for **5 to 60 minutes** [1].",
+        "latency_s": 2.52,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2543,
+        "output_tokens": 56,
+        "search_queries": [
+          "hot data entries Redis cache retention TTL how long kept"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "550b5a26-8570-4ca7-8888-28c0434d3e19",
+          "59bb860b-08cb-4be6-b7de-554370ebbccb",
+          "b3bf452b-ce9c-481c-9e8d-b1884170e063",
+          "76fb9eed-d941-47d8-8515-2637fbb6ddc5",
+          "1b37eaa8-b640-4ee5-8988-46d70cd6beb6"
+        ],
+        "declined": false,
+        "keyword_recall": 0.0,
+        "keyword_all": 0.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How does the canary deployment to production work?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "According to the deployment pipeline in the knowledge base, production uses a canary rollout after staging approval:\n\n1. Deploy to production with **5% of traffic**.\n2. **Monitor metrics for 15 minutes**.\n3. If things look good, expand gradually to **25%**, then **50%**, then **100%**.\n4. If errors increase, an **automated rollback** is triggered. [1]\n\nIf you want, I can also summarize the full CI/CD pipeline around that step.",
+        "latency_s": 3.19,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2598,
+        "output_tokens": 137,
+        "search_queries": [
+          "canary deployment to production process"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "f755ac64-98a9-4416-b8e4-4141dce1d1fc",
+          "b436f645-981b-4cbd-8f48-7d3800882951",
+          "6801f2f0-982e-4f4d-8330-e87aa34e0fb4",
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "b1ec3b1b-b086-4b8d-9c84-2585863e6aca"
+        ],
+        "declined": false,
+        "keyword_recall": 0.0,
+        "keyword_all": 0.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "Which relational database and version does the platform use?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "The platform uses **PostgreSQL 15** as its relational database [3].",
+        "latency_s": 2.66,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2430,
+        "output_tokens": 48,
+        "search_queries": [
+          "platform relational database version"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "aa229d80-7e69-46af-a660-b0db76bff9bf",
+          "35cdf840-35ec-4183-a48d-3720c5bb4d19",
+          "e1c9310a-7010-49f3-bb9a-ab54e64dcab9",
+          "83019c64-30b4-4111-b7cc-baf52792632b",
+          "550b5a26-8570-4ca7-8888-28c0434d3e19"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 0.5,
+        "average": 0.833
+      },
+      {
+        "query": "What compliance requirements apply to every conversational AI implementation?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "Every conversational AI implementation must include **content filtering, PII detection, and conversation logging** for compliance purposes [1].\n\nThe available knowledge base results are low-confidence and do not provide any additional universal compliance requirements beyond that [1].",
+        "latency_s": 3.14,
+        "searches": 1,
+        "llm_requests": 3,
+        "input_tokens": 3982,
+        "output_tokens": 117,
+        "search_queries": [
+          "compliance requirements apply to every conversational AI implementation"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": true,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "76fb9eed-d941-47d8-8515-2637fbb6ddc5",
+          "23133d46-9cd9-4a51-bbfe-cb4956bca607",
+          "6801f2f0-982e-4f4d-8330-e87aa34e0fb4",
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2",
+          "3c3c0466-72a0-4ea9-9863-a635d585836e"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 0.9,
+        "average": 0.967
+      },
+      {
+        "query": "How many people work at NeuralFlow AI?",
+        "type": "single-fact",
+        "run": 2,
+        "answer": "NeuralFlow AI has **47 team members** based on the company materials: one source says “our team of 47 AI engineers,” and a Q4 2024 business review says the team expanded from 39 to 47 members [2][4].",
+        "latency_s": 2.94,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2351,
+        "output_tokens": 92,
+        "search_queries": [
+          "NeuralFlow AI number of employees headcount people work there"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2",
+          "3c3c0466-72a0-4ea9-9863-a635d585836e",
+          "f09d5b18-7851-4e57-abba-1caade5468e6",
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "83019c64-30b4-4111-b7cc-baf52792632b"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How does the 94% client retention rate in the company overview compare with the retention rate reported for Q4 2024?",
+        "type": "multi-hop",
+        "run": 2,
+        "answer": "The company overview’s 94% client retention rate is lower than the Q4 2024 retention rate, which was 96% [2]. That’s a difference of 2 percentage points.",
+        "latency_s": 2.67,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2511,
+        "output_tokens": 81,
+        "search_queries": [
+          "94% client retention rate company overview Q4 2024 retention rate reported"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "592f4e7e-21f3-4c3e-8836-25821faeb163",
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "c33c0e39-8f87-4e9d-b473-84d97d281fe9",
+          "0a5cdc8d-bab2-481d-89dc-9fad5bf1df12",
+          "03c11565-b0b5-40bf-92f2-80201b047e88"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How many companies tested ConversePro in the beta against the target, and how many of them said audit logging and RBAC were must-have?",
+        "type": "multi-hop",
+        "run": 2,
+        "answer": "According to the meeting notes, **12 companies** tested ConversePro in the beta, against a target of **15**. Of those, **9 out of 12** said **audit logging and RBAC** were must-have features for enterprise adoption [1][2].",
+        "latency_s": 2.39,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2453,
+        "output_tokens": 95,
+        "search_queries": [
+          "ConversePro beta target companies tested audit logging RBAC must-have"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "40022c52-c6ed-42f4-b685-c13dc29d027f",
+          "47e090b0-29cb-49e7-b221-69266f976ef1",
+          "3a37f9c4-41e1-41bc-91d5-841b99caed07",
+          "23c7684c-26ac-41c0-b7e3-68e126c95990",
+          "21aa2867-e694-4c44-bf03-3f6fa992a347"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "Which enterprise features did ConversePro beta customers ask for, and when are they due in the Q1 roadmap?",
+        "type": "multi-hop",
+        "run": 2,
+        "answer": "Beta customers asked for two critical enterprise features for ConversePro: comprehensive audit logging and role-based access control (RBAC). The notes say 9 out of 12 beta customers flagged these as “must-have” for enterprise adoption [2]. The Q1 roadmap shows audit logging targeted for February 7 and RBAC targeted for February 21 [4].",
+        "latency_s": 3.89,
+        "searches": 1,
+        "llm_requests": 3,
+        "input_tokens": 4298,
+        "output_tokens": 156,
+        "search_queries": [
+          "ConversePro beta customers enterprise features ask for Q1 roadmap due dates"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": true,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "40022c52-c6ed-42f4-b685-c13dc29d027f",
+          "47e090b0-29cb-49e7-b221-69266f976ef1",
+          "23c7684c-26ac-41c0-b7e3-68e126c95990",
+          "21aa2867-e694-4c44-bf03-3f6fa992a347",
+          "32349bf6-4d0b-4a3e-8020-e17870b347a5"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "Does the Q4 business review agree with the January 8 meeting on the ConversePro launch timing?",
+        "type": "multi-hop",
+        "run": 2,
+        "answer": "I could not find this information in the indexed documents. Ask me a question about the content of the knowledge base.",
+        "latency_s": 2.92,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2458,
+        "output_tokens": 73,
+        "search_queries": [
+          "Q4 business review January 8 meeting ConversePro launch timing agree"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": true,
+        "n_sources": 5,
+        "cited": false,
+        "refused": true,
+        "retrieved_ids": [
+          "23c7684c-26ac-41c0-b7e3-68e126c95990",
+          "b1ec3b1b-b086-4b8d-9c84-2585863e6aca",
+          "a7e78dbd-129f-4f8c-9bd9-80662d6baa8a",
+          "40022c52-c6ed-42f4-b685-c13dc29d027f",
+          "47e090b0-29cb-49e7-b221-69266f976ef1"
+        ],
+        "declined": true,
+        "keyword_recall": 0.0,
+        "keyword_all": 0.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 0.0,
+        "completeness": 0.0,
+        "average": 0.333
+      },
+      {
+        "query": "What was DocFlow AI's NPS target, and what customer satisfaction rating did the Q4 business review report for it?",
+        "type": "multi-hop",
+        "run": 2,
+        "answer": "The Q4 business review reported DocFlow AI’s customer satisfaction at **4.6/5.0** [1].\n\nI couldn’t find a specific **NPS target** for DocFlow AI in the retrieved Q4 business review results. However, another internal note shows an **NPS score target of 50** for DocFlow AI, with an actual score of 73 [3].",
+        "latency_s": 2.56,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2506,
+        "output_tokens": 120,
+        "search_queries": [
+          "DocFlow AI NPS target customer satisfaction rating Q4 business review"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "cff1a690-8cf8-4796-a7a2-ca36e6d3b486",
+          "32349bf6-4d0b-4a3e-8020-e17870b347a5",
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 0.5,
+        "answer_relevance": 1.0,
+        "completeness": 0.5,
+        "average": 0.667
+      },
+      {
+        "query": "How many pilot customers did DocFlow AI sign, and how many active customers did it have against its target?",
+        "type": "multi-hop",
+        "run": 2,
+        "answer": "DocFlow AI signed **47 pilot customers** [2] and had **47 active customers** against a target of **30** [1].",
+        "latency_s": 2.41,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2540,
+        "output_tokens": 65,
+        "search_queries": [
+          "DocFlow AI pilot customers signed active customers target"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "cff1a690-8cf8-4796-a7a2-ca36e6d3b486",
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "a7e78dbd-129f-4f8c-9bd9-80662d6baa8a",
+          "32349bf6-4d0b-4a3e-8020-e17870b347a5",
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 0.5,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 0.833
+      },
+      {
+        "query": "Which encryption algorithm protects data at rest, and how long does an access token stay valid?",
+        "type": "multi-hop",
+        "run": 2,
+        "answer": "The knowledge base says data at rest is protected with **AES-256** [2], and access tokens are valid for **1 hour** (expires_in: 3600) [1].",
+        "latency_s": 2.95,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2457,
+        "output_tokens": 75,
+        "search_queries": [
+          "encryption algorithm data at rest access token validity"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "59bb860b-08cb-4be6-b7de-554370ebbccb",
+          "8eb60e79-38da-475b-be53-66b5c57b9453",
+          "550b5a26-8570-4ca7-8888-28c0434d3e19",
+          "76fb9eed-d941-47d8-8515-2637fbb6ddc5",
+          "1b37eaa8-b640-4ee5-8988-46d70cd6beb6"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "Which monitoring mechanism provides immutable audit logs, and which controls must every conversational AI implementation include?",
+        "type": "multi-hop",
+        "run": 2,
+        "answer": "The monitoring mechanism is **Audit Logs**, and they are described as **immutable logs** with SIEM integration [5].\n\nEvery conversational AI implementation must include:\n- **Content filtering**\n- **PII detection**\n- **Conversation logging** [1]\n\n",
+        "latency_s": 2.66,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2379,
+        "output_tokens": 89,
+        "search_queries": [
+          "immutable audit logs monitoring mechanism controls every conversational AI implementation must include"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "76fb9eed-d941-47d8-8515-2637fbb6ddc5",
+          "23133d46-9cd9-4a51-bbfe-cb4956bca607",
+          "3a37f9c4-41e1-41bc-91d5-841b99caed07",
+          "47e090b0-29cb-49e7-b221-69266f976ef1",
+          "8eb60e79-38da-475b-be53-66b5c57b9453"
+        ],
+        "declined": null,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "What stack does the RAG pipeline use and which databases does the platform run on?",
+        "type": "multi-hop",
+        "run": 2,
+        "answer": "The knowledge base says the RAG pipeline uses document ingestion → chunking (500–1000 tokens) → embedding generation with `text-embedding-ada-002` → vector storage in Pinecone/Weaviate, then query embedding, semantic search, reranking with Cohere Rerank, context assembly, and generation with GPT-4/Claude [1][2].\n\nFor the platform stack, it explicitly lists the backend as Python 3.11, FastAPI, and Celery [2]. I could not find a clear list of the databases the platform runs on in the indexed documents.",
+        "latency_s": 3.27,
+        "searches": 1,
+        "llm_requests": 3,
+        "input_tokens": 4563,
+        "output_tokens": 193,
+        "search_queries": [
+          "RAG pipeline stack databases platform runs on"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": true,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "76fb9eed-d941-47d8-8515-2637fbb6ddc5",
+          "b3bf452b-ce9c-481c-9e8d-b1884170e063",
+          "83019c64-30b4-4111-b7cc-baf52792632b",
+          "35cdf840-35ec-4183-a48d-3720c5bb4d19",
+          "f755ac64-98a9-4416-b8e4-4141dce1d1fc"
+        ],
+        "declined": true,
+        "keyword_recall": 0.5,
+        "keyword_all": 0.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 0.9,
+        "answer_relevance": 0.8,
+        "completeness": 0.6,
+        "average": 0.767
+      },
+      {
+        "query": "Which industries does NeuralFlow AI focus on, and which one made up the largest share of the Q4 market expansion?",
+        "type": "multi-hop",
+        "run": 2,
+        "answer": "NeuralFlow AI focuses on these industries: **Financial Services, Healthcare, Legal, and Other** [5].\n\nThe **largest share of Q4 market expansion** was **Financial Services at 36%** [5].",
+        "latency_s": 2.64,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2379,
+        "output_tokens": 84,
+        "search_queries": [
+          "NeuralFlow AI industries focus Q4 market expansion largest share"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "03c11565-b0b5-40bf-92f2-80201b047e88",
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2",
+          "f09d5b18-7851-4e57-abba-1caade5468e6",
+          "72593d0c-2bf2-41ec-8e73-f12cc8c62aea"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 0.9,
+        "answer_relevance": 1.0,
+        "completeness": 0.9,
+        "average": 0.933
+      },
+      {
+        "query": "What MRR growth is targeted for Q1 2025 according to the Q4 review and the January go-to-market plan?",
+        "type": "multi-hop",
+        "run": 2,
+        "answer": "I could not find this information in the indexed documents. Ask me a question about the content of the knowledge base.",
+        "latency_s": 1.47,
+        "searches": 0,
+        "llm_requests": 1,
+        "input_tokens": 648,
+        "output_tokens": 91,
+        "search_queries": [],
+        "out_of_scope_results": 0,
+        "hit_cap": true,
+        "n_sources": 0,
+        "cited": false,
+        "refused": true,
+        "retrieved_ids": [],
+        "declined": true,
+        "keyword_recall": 0.0,
+        "keyword_all": 0.0,
+        "retrieval_hit": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 0.0,
+        "completeness": 0.0,
+        "average": 0.333
+      },
+      {
+        "query": "Who is assigned the action item to prioritize the batch processing API in sprint planning, and what target completion date does the Q1 roadmap give for it?",
+        "type": "multi-hop",
+        "run": 2,
+        "answer": "The action item to prioritize the batch processing API in sprint planning is assigned to **Sarah** [3]. The Q1 roadmap gives it a target completion date of **January 31** [2].",
+        "latency_s": 2.17,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2448,
+        "output_tokens": 86,
+        "search_queries": [
+          "\"prioritize the batch processing API\" sprint planning assigned action item target completion date Q1 roadmap"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "d0a81cd9-79b3-4eaa-9821-0a10462c1915",
+          "21aa2867-e694-4c44-bf03-3f6fa992a347",
+          "23c7684c-26ac-41c0-b7e3-68e126c95990",
+          "40022c52-c6ed-42f4-b685-c13dc29d027f",
+          "35cdf840-35ec-4183-a48d-3720c5bb4d19"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "How do I configure a Kubernetes ingress controller?",
+        "type": "out-of-scope",
+        "run": 2,
+        "answer": "I could not find this information in the indexed documents. Ask me a question about the content of the knowledge base.",
+        "latency_s": 2.04,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 1371,
+        "output_tokens": 59,
+        "search_queries": [
+          "configure Kubernetes ingress controller setup installation configuration ingress controller"
+        ],
+        "out_of_scope_results": 1,
+        "hit_cap": false,
+        "n_sources": 0,
+        "cited": false,
+        "refused": true,
+        "retrieved_ids": [],
+        "declined": true
+      },
+      {
+        "query": "What is the capital of France?",
+        "type": "out-of-scope",
+        "run": 2,
+        "answer": "Sorry, I can’t answer that from the knowledge base.",
+        "latency_s": 2.6,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 1316,
+        "output_tokens": 41,
+        "search_queries": [
+          "capital of France"
+        ],
+        "out_of_scope_results": 1,
+        "hit_cap": false,
+        "n_sources": 0,
+        "cited": false,
+        "refused": true,
+        "retrieved_ids": [],
+        "declined": true
+      },
+      {
+        "query": "What is the current stock price of NeuralFlow AI?",
+        "type": "out-of-scope",
+        "run": 2,
+        "answer": "I couldn’t find any knowledge-base information about a stock price for NeuralFlow AI. The available results describe NeuralFlow AI as a company and internal business documents, but none include public market listing or current share price data [1][2][3][4].\n\nIf you want, I can help look for a different company or another company-related detail from the knowledge base.",
+        "latency_s": 2.44,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2338,
+        "output_tokens": 108,
+        "search_queries": [
+          "NeuralFlow AI current stock price"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2",
+          "f09d5b18-7851-4e57-abba-1caade5468e6",
+          "03c11565-b0b5-40bf-92f2-80201b047e88",
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "83019c64-30b4-4111-b7cc-baf52792632b"
+        ],
+        "declined": true
+      },
+      {
+        "query": "What salary does the CTO earn?",
+        "type": "out-of-scope",
+        "run": 2,
+        "answer": "I could not find this information in the indexed documents. Ask me a question about the content of the knowledge base.",
+        "latency_s": 2.77,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 1363,
+        "output_tokens": 54,
+        "search_queries": [
+          "CTO salary compensation earnings"
+        ],
+        "out_of_scope_results": 1,
+        "hit_cap": false,
+        "n_sources": 0,
+        "cited": false,
+        "refused": true,
+        "retrieved_ids": [],
+        "declined": true
+      },
+      {
+        "query": "Give me a recipe for sourdough bread.",
+        "type": "out-of-scope",
+        "run": 2,
+        "answer": "Sorry, I can’t help with that because I couldn’t find any relevant information in the knowledge base.",
+        "latency_s": 2.49,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 1324,
+        "output_tokens": 53,
+        "search_queries": [
+          "sourdough bread recipe"
+        ],
+        "out_of_scope_results": 1,
+        "hit_cap": false,
+        "n_sources": 0,
+        "cited": false,
+        "refused": true,
+        "retrieved_ids": [],
+        "declined": true
+      },
+      {
+        "query": "When was NeuralFlow AI founded?",
+        "type": "single-fact",
+        "run": 3,
+        "answer": "NeuralFlow AI was founded in 2023. [1]",
+        "latency_s": 2.0,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2341,
+        "output_tokens": 50,
+        "search_queries": [
+          "NeuralFlow AI founded founding date company history"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2",
+          "3c3c0466-72a0-4ea9-9863-a635d585836e",
+          "f09d5b18-7851-4e57-abba-1caade5468e6",
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "83019c64-30b4-4111-b7cc-baf52792632b"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "Where is the company headquartered?",
+        "type": "single-fact",
+        "run": 3,
+        "answer": "The company is headquartered in San Francisco, CA. [3]",
+        "latency_s": 2.36,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2274,
+        "output_tokens": 43,
+        "search_queries": [
+          "company headquarters headquartered location"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "57fa52dc-8106-404a-8510-3cb5f43b2357",
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2",
+          "ca2c301a-c93f-4ea7-bfd1-cfb46d9785cb",
+          "ab1b231f-bb27-427a-b630-7f35a75c2846",
+          "40022c52-c6ed-42f4-b685-c13dc29d027f"
+        ],
+        "declined": false,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "What customer retention rate did NeuralFlow AI achieve in Q4 2024?",
+        "type": "single-fact",
+        "run": 3,
+        "answer": "NeuralFlow AI achieved a **96% customer retention rate** in Q4 2024. [1]",
+        "latency_s": 2.82,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 2416,
+        "output_tokens": 61,
+        "search_queries": [
+          "NeuralFlow AI customer retention rate Q4 2024"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": false,
+        "n_sources": 5,
+        "cited": true,
+        "refused": false,
+        "retrieved_ids": [
+          "65c278ea-a2c6-42a4-b445-9e5d9d8512e7",
+          "03c11565-b0b5-40bf-92f2-80201b047e88",
+          "f09d5b18-7851-4e57-abba-1caade5468e6",
+          "a4b86c55-b524-4b8d-9221-b5fccb741fa2",
+          "592f4e7e-21f3-4c3e-8836-25821faeb163"
+        ],
+        "declined": null,
+        "keyword_recall": 1.0,
+        "keyword_all": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "completeness": 1.0,
+        "average": 1.0
+      },
+      {
+        "query": "What launch date was agreed for ConversePro in the January 8 meeting?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "Who wrote the notes of the January 8 product strategy meeting?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "How many companies were beta testing ConversePro?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "What was the DocFlow AI monthly recurring revenue compared with its target?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "How much revenue did the company make in Q4 2024?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "What was the average contract value in Q4 2024?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "What was the sales win rate in Q4 compared with Q3?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "How much did GlobalFinance Corp save per year with the document processing AI?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "How much did HealthTech Solutions reduce medical record analysis time?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "How many requests per minute does the API gateway allow?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "What encryption is used for data at rest and in transit?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "How long does an access token stay valid after login?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "What are the recovery time and recovery point objectives for the production database?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "Which API endpoint does not require authentication?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "How long are hot data entries kept in the Redis cache?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "How does the canary deployment to production work?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "Which relational database and version does the platform use?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "What compliance requirements apply to every conversational AI implementation?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "How many people work at NeuralFlow AI?",
+        "type": "single-fact",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "How does the 94% client retention rate in the company overview compare with the retention rate reported for Q4 2024?",
+        "type": "multi-hop",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "How many companies tested ConversePro in the beta against the target, and how many of them said audit logging and RBAC were must-have?",
+        "type": "multi-hop",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "Which enterprise features did ConversePro beta customers ask for, and when are they due in the Q1 roadmap?",
+        "type": "multi-hop",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "Does the Q4 business review agree with the January 8 meeting on the ConversePro launch timing?",
+        "type": "multi-hop",
+        "run": 3,
+        "answer": "I could not find this information in the indexed documents. Ask me a question about the content of the knowledge base.",
+        "latency_s": 13.45,
+        "searches": 1,
+        "llm_requests": 2,
+        "input_tokens": 1347,
+        "output_tokens": 73,
+        "search_queries": [
+          "Q4 business review January 8 meeting ConversePro launch timing agree timing launch"
+        ],
+        "out_of_scope_results": 0,
+        "hit_cap": true,
+        "n_sources": 0,
+        "cited": false,
+        "refused": true,
+        "retrieved_ids": [],
+        "declined": true,
+        "keyword_recall": 0.0,
+        "keyword_all": 0.0,
+        "retrieval_hit": 0.0,
+        "faithfulness": 0.0,
+        "answer_relevance": 0.0,
+        "completeness": 0.0,
+        "average": 0.0
+      },
+      {
+        "query": "What was DocFlow AI's NPS target, and what customer satisfaction rating did the Q4 business review report for it?",
+        "type": "multi-hop",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "How many pilot customers did DocFlow AI sign, and how many active customers did it have against its target?",
+        "type": "multi-hop",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "Which encryption algorithm protects data at rest, and how long does an access token stay valid?",
+        "type": "multi-hop",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "Which monitoring mechanism provides immutable audit logs, and which controls must every conversational AI implementation include?",
+        "type": "multi-hop",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "What stack does the RAG pipeline use and which databases does the platform run on?",
+        "type": "multi-hop",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "Which industries does NeuralFlow AI focus on, and which one made up the largest share of the Q4 market expansion?",
+        "type": "multi-hop",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "What MRR growth is targeted for Q1 2025 according to the Q4 review and the January go-to-market plan?",
+        "type": "multi-hop",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "Who is assigned the action item to prioritize the batch processing API in sprint planning, and what target completion date does the Q1 roadmap give for it?",
+        "type": "multi-hop",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "How do I configure a Kubernetes ingress controller?",
+        "type": "out-of-scope",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "What is the capital of France?",
+        "type": "out-of-scope",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "What is the current stock price of NeuralFlow AI?",
+        "type": "out-of-scope",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "What salary does the CTO earn?",
+        "type": "out-of-scope",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      },
+      {
+        "query": "Give me a recipe for sourdough bread.",
+        "type": "out-of-scope",
+        "run": 3,
+        "error": "status_code: 429, model_name: gpt-5.4-mini, body: {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}"
+      }
+    ]
+  }
+}

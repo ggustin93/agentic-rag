@@ -67,9 +67,95 @@ for r in sorted(rows, key=lambda r: (r["documents"]["source"], r["chunk_index"])
 PY
 ```
 
-### Reference run
+### Current results (defaults since the 0.30 change)
 
-Default retrieval parameters (`SEARCH_SIMILARITY_THRESHOLD` 0.50, limit 8, k=10), straight call of
+`make demo-db && make eval-demo && make eval-ablation` on a database rebuilt from scratch, with the
+current defaults: `SEARCH_SIMILARITY_THRESHOLD` 0.30, limit 8, k=10, at most 5 chunks per document,
+English full-text configuration (migration 007), reranker off. n = 34 in-scope queries, one run.
+
+`make eval-demo` (hybrid search, the production path):
+
+| Metric | IR (hand labels) | LLM judge |
+|--------|------------------|-----------|
+| Hit@10 | 1.00 | 0.97 |
+| MRR | 0.75 | 0.77 |
+| NDCG@10 | 0.72 | 0.81 |
+| Recall@10 | 0.86 | n/a |
+| Precision@10 | 0.16 | 0.20 |
+
+`make eval-ablation` (mean [95% bootstrap CI]):
+
+| Configuration | Hit@10 | MRR | NDCG@10 | Recall@10 |
+|---|---|---|---|---|
+| vector-only | 0.94 [0.85, 1.00] | 0.77 [0.65, 0.88] | 0.71 [0.60, 0.82] | 0.80 [0.69, 0.90] |
+| full-text-only | 1.00 [1.00, 1.00] | 0.66 [0.53, 0.78] | 0.63 [0.53, 0.72] | 0.81 [0.72, 0.89] |
+| hybrid RRF | 1.00 [1.00, 1.00] | 0.75 [0.64, 0.85] | 0.72 [0.64, 0.81] | 0.86 [0.78, 0.93] |
+| hybrid + reranker (opt-in) | 1.00 [1.00, 1.00] | 0.58 [0.47, 0.69] | 0.60 [0.52, 0.68] | 0.86 [0.78, 0.93] |
+| random chunks (chance) | 0.35 [0.31, 0.40] | 0.13 [0.11, 0.15] | 0.12 [0.11, 0.13] | 0.20 [0.19, 0.21] |
+
+Paired difference against vector-only: hybrid RRF Hit@10 +0.06 [+0.00, +0.15], MRR -0.02 [-0.12,
++0.08], NDCG@10 +0.01 [-0.07, +0.09], Recall@10 +0.06 [-0.01, +0.15]. Hybrid + reranker against
+hybrid RRF: MRR -0.17 [-0.30, -0.05], NDCG@10 -0.13 [-0.20, -0.05]. By type, hybrid RRF: single-fact
+(n=22) Hit@10 1.00, MRR 0.76 [0.63, 0.88]; multi-hop (n=12) Hit@10 1.00, MRR 0.73 [0.54, 0.90]; the
+two types are not separated.
+
+How to read it:
+
+- **At 0.30, hybrid and vector-only are not separated.** Every paired interval contains or touches
+  0. The large hybrid gain reported below was measured at the previous default 0.50, where the
+  vector arm returned nothing for 11 of the 34 queries and the full-text arm rescued them. Lowering
+  the threshold removed most of that gap. What hybrid still buys on this corpus is robustness to
+  the threshold, not a better ranking.
+- **The reranker still hurts ranking**, which is why it is now off by default.
+- **0.30 was chosen on these same 34 queries**, with no held-out set; expect lower numbers on new
+  queries. Chance level is Hit@10 0.35 (8 chunks returned out of 41).
+- These runs include a fix to migration 007 found in review: the query words were stemmed twice
+  (`agreed` became `agr` and no longer matched the indexed `agre`). Before the fix, full-text-only
+  Hit@10 was 0.91 and hybrid 0.97 at 0.30. The history sections below predate the fix.
+- The result files of these runs are committed next to this file (`eval_demo*.json`), each with the
+  command and the date.
+
+### Answer level: single-shot against the multi-step loop
+
+`run_evaluation.py --dataset data/evaluation/demo_ground_truth.json --eval-responses --max-queries 39
+--runs 3 [--single-shot]` with the `make eval-ablation` environment (`make -n eval-ablation` prints
+it). Agent and judge `gpt-5.4-mini`, defaults as above. Files: `eval_demo_answers_multi_step.json`
+(3 complete runs) and `eval_demo_answers_single_shot.json` (2 complete runs; 35 of the 39 queries of
+the third run failed on an API quota error and are recorded as errors). The comparison uses runs 1
+and 2 of both files. Mean over queries (runs averaged first), 95% bootstrap interval:
+
+| Mode | Queries | Faithfulness | Relevance | Completeness | Keyword recall | Searches per answer |
+|---|---|---|---|---|---|---|
+| single-shot (one search) | all in-scope (34) | 0.96 [0.93, 0.99] | 0.93 [0.84, 1.00] | 0.89 [0.79, 0.97] | 0.85 [0.73, 0.95] | 0.97 |
+| multi-step loop (default) | all in-scope (34) | 0.94 [0.90, 0.98] | 0.99 [0.98, 1.00] | 0.94 [0.90, 0.98] | 0.89 [0.79, 0.97] | 1.09 |
+| single-shot | multi-hop (12) | 0.90 [0.80, 0.97] | 0.80 [0.57, 0.98] | 0.73 [0.51, 0.92] | 0.78 [0.54, 0.97] | 0.92 |
+| multi-step loop | multi-hop (12) | 0.89 [0.80, 0.96] | 0.98 [0.94, 1.00] | 0.86 [0.78, 0.93] | 0.90 [0.77, 1.00] | 1.29 |
+
+Paired, loop minus single-shot, 34 queries: mean judge score +0.03 [-0.01, +0.08], completeness
++0.05 [-0.00, +0.12], relevance +0.06 [+0.00, +0.15], faithfulness -0.02 [-0.07, +0.02], keyword
+recall +0.04 [-0.02, +0.12]. Multi-hop only (n=12): mean judge score +0.10 [-0.01, +0.22],
+completeness +0.13 [-0.02, +0.30]. No interval excludes 0.
+
+- Hit over the union of everything retrieved in the turn (any labelled chunk): 1.00 with the loop,
+  0.97 [0.91, 1.00] single-shot. The single-shot misses are the answers whose only search was
+  refused by the cap, not a retrieval difference.
+- The cap artefact: in single-shot mode 10 of 68 in-scope answers hit the cap (a parallel batch of
+  two searches is refused whole) and 2 ran no search. Without those 2 records the paired difference
+  on the mean judge score is +0.01 [-0.02, +0.05].
+- Searches per answer: loop 1.09 [1.01, 1.18] (multi-hop 1.29 [1.08, 1.54]), single-shot 0.97.
+  Latency: 2.7 s [2.5, 2.9] in both modes. Input tokens per answer: 2,610 against 2,440. Cost in USD
+  is not reported: no price was passed (`--price-per-1m`).
+- Refusals: in-scope answers declined 1 of 68 (loop) and 7 of 68 (single-shot); out-of-scope
+  declined 10 of 10 in both.
+- Not done: the LLM-judge relevance of the vector-only arm (`--llm-judge --search-mode vector`)
+  failed on the same quota error; only the hybrid arm has judge scores.
+
+The sections below are kept as the history of how these defaults were reached. They were measured
+at threshold 0.50.
+
+### Reference run (history: first release, threshold 0.50)
+
+Retrieval parameters of the first release (`SEARCH_SIMILARITY_THRESHOLD` 0.50, limit 8, k=10), straight call of
 the SQL `hybrid_search` function: no reranker, no query expansion, no title rerank, at most 3 chunks
 per document. n = 34 in-scope queries. Hit@10 comes with a 95% Wilson interval; the other metrics
 are means over the same 34 queries.
@@ -102,13 +188,13 @@ widely: with 22 and 12 queries this data does not show that one type is easier t
 
   | Threshold | Hit@10 [95% CI] | MRR | NDCG@10 | Recall@10 | Precision@10 |
   |-----------|-----------------|-----|---------|-----------|--------------|
-  | 0.50 (default) | 0.56 [0.39, 0.71] | 0.49 | 0.42 | 0.43 | 0.08 |
+  | 0.50 (previous default) | 0.56 [0.39, 0.71] | 0.49 | 0.42 | 0.43 | 0.08 |
   | 0.30 | 0.88 [0.73, 0.95] | 0.76 | 0.66 | 0.70 | 0.13 |
 
-  (0.20 gives Hit@10 0.91.) The default is not changed here: the same value also drives the
-  out-of-scope refusal (`OUT_OF_SCOPE_THRESHOLD`), so it trades recall against refusing questions the
-  corpus cannot answer.
-- **The full-text arm contributes nothing on these queries.** The full-text index and query use the
+  (0.20 gives Hit@10 0.91.) Both this threshold and the out-of-scope gate
+  (`OUT_OF_SCOPE_THRESHOLD`) have since been lowered to 0.30.
+- **The full-text arm contributed nothing in this run** (fixed since by migration 007, which
+  OR-matches the query words and takes `FTS_LANGUAGE`). The full-text index and query used the
   PostgreSQL `'french'` text-search configuration, and the corpus and queries are English. Checked
   with `psql`, using the same predicate as `hybrid_search`
   (`to_tsvector('french', content) @@ websearch_to_tsquery('french', query)`): 0 of the 34 in-scope
@@ -127,7 +213,7 @@ widely: with 22 and 12 queries this data does not show that one type is easier t
 - n = 34 gives wide intervals (about plus or minus 0.15 on Hit@10). Differences of a few points
   between runs, settings or query types are not meaningful.
 
-### Ablation, threshold sweep and out-of-scope leakage (`make eval-ablation`)
+### Ablation, threshold sweep and out-of-scope leakage at 0.50 (`make eval-ablation`)
 
 `make eval-ablation` (after `make demo-db`) runs the same 34 in-scope queries through each
 retrieval configuration and writes `data/evaluation/eval_demo_ablation.json`. No LLM call, 5 to
@@ -199,7 +285,7 @@ How to read it:
 | 0.30 | 0.94 [0.85, 1.00] | 0.77 [0.65, 0.88] | 1.00 [1.00, 1.00] | 0.75 [0.64, 0.85] | 6.6 |
 | 0.35 | 0.88 [0.76, 0.97] | 0.73 [0.59, 0.85] | 0.97 [0.91, 1.00] | 0.78 [0.67, 0.88] | 5.6 |
 | 0.40 | 0.82 [0.68, 0.94] | 0.67 [0.53, 0.80] | 0.97 [0.91, 1.00] | 0.79 [0.68, 0.90] | 4.6 |
-| 0.50 (default) | 0.62 [0.44, 0.76] | 0.50 [0.34, 0.66] | 0.97 [0.91, 1.00] | 0.76 [0.64, 0.87] | 2.9 |
+| 0.50 (previous default) | 0.62 [0.44, 0.76] | 0.50 [0.34, 0.66] | 0.97 [0.91, 1.00] | 0.76 [0.64, 0.87] | 2.9 |
 | 0.60 | 0.26 [0.12, 0.41] | 0.23 [0.10, 0.37] | 0.91 [0.79, 1.00] | 0.71 [0.59, 0.83] | 1.0 |
 
 (0.25, 0.45 and 0.55, NDCG and Recall: JSON and console output.) Paired differences against 0.50:
@@ -221,7 +307,7 @@ handed to the LLM (limit 8) and their highest cosine similarity:
 | 0.30 | 2/5, 9 | 3/5, 16 | 0.63 |
 | 0.35 | 1/5, 8 | 3/5, 15 | 0.63 |
 | 0.40 | 1/5, 7 | 3/5, 15 | 0.63 |
-| 0.50 (default) | 1/5, 5 | 3/5, 15 | 0.63 |
+| 0.50 (previous default) | 1/5, 5 | 3/5, 15 | 0.63 |
 | 0.60 | 1/5, 1 | 3/5, 15 | 0.63 |
 
 Two facts the Hit@10 sweep hides. First, in hybrid mode the threshold does not limit what reaches
@@ -236,7 +322,7 @@ asks for the stock price of the company named in the corpus) and ranges from 0.3
 gate at 0.30 would refuse 3 of 5 and none of the 34. The 0.63 query is retrieved at any threshold up to
 0.60.
 
-**Recommended `SEARCH_SIMILARITY_THRESHOLD`: 0.30 (default is 0.50).** Reasons, in order of
+**Recommended `SEARCH_SIMILARITY_THRESHOLD`: 0.30 (adopted; the default was 0.50).** Reasons, in order of
 weight: (1) for the vector arm 0.50 is clearly too high (paired Hit@10 +0.32 [+0.18, +0.47] for
 0.30); (2) 0.30 is the highest swept value at which every one of the 34 in-scope queries still has a
 vector candidate (lowest best-chunk similarity: 0.34) and it loses little against 0.25 and 0.20
@@ -255,9 +341,9 @@ second annotator) before trusting it.
 
 **Reproduce.** `make eval-ablation` is the default (limit 8, 5 chunks per document). For the
 3-chunk reference setting, run the same command line with `MAX_CHUNKS_PER_DOCUMENT=3` and another
-`--output` (`make -n eval-ablation` prints it). `--rerank` of the standard mode (not the ablation)
-is a no-op when `RERANKER_ENABLED=false`, which the Makefile pins: the ablation builds its own
-enabled reranker config.
+`--output` (`make -n eval-ablation` prints it). The Makefile pins `RERANKER_ENABLED=false`; `--rerank`
+of the standard mode and the reranker row of the ablation turn it on for that run, with the model
+named by `RERANKER_MODEL`.
 
 ## Your own documents
 

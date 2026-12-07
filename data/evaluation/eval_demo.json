@@ -1,0 +1,1017 @@
+{
+  "type": "evaluation",
+  "timestamp": "2026-12-07T19:10:24.749791",
+  "is_baseline": false,
+  "results": {
+    "dataset_name": "demo_corpus_v1",
+    "total_queries": 34,
+    "aggregate_metrics": {
+      "precision@10": 0.1647,
+      "recall@10": 0.8632,
+      "mrr": 0.7495,
+      "ndcg@10": 0.7241,
+      "hit_rate@10": 1.0
+    },
+    "by_intent": {
+      "definition": {
+        "precision@10": 0.15,
+        "recall@10": 0.9271,
+        "mrr": 0.7917,
+        "ndcg@10": 0.7885,
+        "hit_rate@10": 1.0
+      },
+      "procedure": {
+        "precision@10": 0.175,
+        "recall@10": 1.0,
+        "mrr": 1.0,
+        "ndcg@10": 0.9304,
+        "hit_rate@10": 1.0
+      },
+      "deadline": {
+        "precision@10": 0.1333,
+        "recall@10": 0.5278,
+        "mrr": 0.5667,
+        "ndcg@10": 0.4759,
+        "hit_rate@10": 1.0
+      },
+      "contact": {
+        "precision@10": 0.2,
+        "recall@10": 0.6667,
+        "mrr": 1.0,
+        "ndcg@10": 0.7039,
+        "hit_rate@10": 1.0
+      },
+      "location": {
+        "precision@10": 0.3,
+        "recall@10": 1.0,
+        "mrr": 0.5,
+        "ndcg@10": 0.7123,
+        "hit_rate@10": 1.0
+      },
+      "comparison": {
+        "precision@10": 0.1778,
+        "recall@10": 0.8074,
+        "mrr": 0.6241,
+        "ndcg@10": 0.6041,
+        "hit_rate@10": 1.0
+      }
+    },
+    "by_difficulty": {
+      "easy": {
+        "precision@10": 0.1636,
+        "recall@10": 0.9091,
+        "mrr": 0.7303,
+        "ndcg@10": 0.7448,
+        "hit_rate@10": 1.0
+      },
+      "medium": {
+        "precision@10": 0.1364,
+        "recall@10": 0.9697,
+        "mrr": 0.7879,
+        "ndcg@10": 0.7999,
+        "hit_rate@10": 1.0
+      },
+      "hard": {
+        "precision@10": 0.1917,
+        "recall@10": 0.7236,
+        "mrr": 0.7319,
+        "ndcg@10": 0.6355,
+        "hit_rate@10": 1.0
+      }
+    },
+    "parameters": {
+      "similarity_threshold": 0.3,
+      "limit": 8,
+      "k": 10,
+      "apply_reranking": false
+    },
+    "avg_latency_ms": 229.82,
+    "query_results": [
+      {
+        "query": "When was NeuralFlow AI founded?",
+        "metrics": {
+          "precision@10": 0.3,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.9134,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 3,
+        "intent": "definition",
+        "difficulty": "easy",
+        "latency_ms": 1068.63,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "2023"
+          ],
+          "keywords_missing": [],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "Where is the company headquartered?",
+        "metrics": {
+          "precision@10": 0.3,
+          "recall@10": 1.0,
+          "mrr": 0.5,
+          "ndcg@10": 0.7123,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 3,
+        "intent": "location",
+        "difficulty": "easy",
+        "latency_ms": 191.94,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "San Francisco"
+          ],
+          "keywords_missing": [],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "What customer retention rate did NeuralFlow AI achieve in Q4 2024?",
+        "metrics": {
+          "precision@10": 0.1,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 1,
+        "intent": "definition",
+        "difficulty": "easy",
+        "latency_ms": 776.98,
+        "keyword_metrics": {
+          "keyword_recall": 0.0,
+          "keyword_precision": 0.0,
+          "keyword_hit_rate": 0.0,
+          "keywords_found": [],
+          "keywords_missing": [
+            "96%"
+          ],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "What launch date was agreed for ConversePro in the January 8 meeting?",
+        "metrics": {
+          "precision@10": 0.1,
+          "recall@10": 0.3333,
+          "mrr": 0.2,
+          "ndcg@10": 0.1815,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 3,
+        "intent": "deadline",
+        "difficulty": "easy",
+        "latency_ms": 229.55,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "March 15"
+          ],
+          "keywords_missing": [],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "Who wrote the notes of the January 8 product strategy meeting?",
+        "metrics": {
+          "precision@10": 0.2,
+          "recall@10": 0.6667,
+          "mrr": 1.0,
+          "ndcg@10": 0.7039,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 3,
+        "intent": "contact",
+        "difficulty": "easy",
+        "latency_ms": 212.41,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "Jennifer Martinez"
+          ],
+          "keywords_missing": [],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "How many companies were beta testing ConversePro?",
+        "metrics": {
+          "precision@10": 0.2,
+          "recall@10": 0.6667,
+          "mrr": 1.0,
+          "ndcg@10": 0.6714,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 3,
+        "intent": "definition",
+        "difficulty": "medium",
+        "latency_ms": 162.78,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "12"
+          ],
+          "keywords_missing": [],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "What was the DocFlow AI monthly recurring revenue compared with its target?",
+        "metrics": {
+          "precision@10": 0.1,
+          "recall@10": 1.0,
+          "mrr": 0.3333,
+          "ndcg@10": 0.5,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 1,
+        "intent": "comparison",
+        "difficulty": "medium",
+        "latency_ms": 202.63,
+        "keyword_metrics": {
+          "keyword_recall": 0.0,
+          "keyword_precision": 0.0,
+          "keyword_hit_rate": 0.0,
+          "keywords_found": [],
+          "keywords_missing": [
+            "$250K",
+            "$340K"
+          ],
+          "total_expected": 2
+        }
+      },
+      {
+        "query": "How much revenue did the company make in Q4 2024?",
+        "metrics": {
+          "precision@10": 0.2,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 2,
+        "intent": "definition",
+        "difficulty": "easy",
+        "latency_ms": 192.58,
+        "keyword_metrics": {
+          "keyword_recall": 0.0,
+          "keyword_precision": 0.0,
+          "keyword_hit_rate": 0.0,
+          "keywords_found": [],
+          "keywords_missing": [
+            "$2.8M"
+          ],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "What was the average contract value in Q4 2024?",
+        "metrics": {
+          "precision@10": 0.2,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 2,
+        "intent": "definition",
+        "difficulty": "easy",
+        "latency_ms": 162.72,
+        "keyword_metrics": {
+          "keyword_recall": 0.0,
+          "keyword_precision": 0.0,
+          "keyword_hit_rate": 0.0,
+          "keywords_found": [],
+          "keywords_missing": [
+            "$82,300"
+          ],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "What was the sales win rate in Q4 compared with Q3?",
+        "metrics": {
+          "precision@10": 0.1,
+          "recall@10": 1.0,
+          "mrr": 0.3333,
+          "ndcg@10": 0.5,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 1,
+        "intent": "comparison",
+        "difficulty": "medium",
+        "latency_ms": 194.33,
+        "keyword_metrics": {
+          "keyword_recall": 0.0,
+          "keyword_precision": 0.0,
+          "keyword_hit_rate": 0.0,
+          "keywords_found": [],
+          "keywords_missing": [
+            "34%",
+            "42%"
+          ],
+          "total_expected": 2
+        }
+      },
+      {
+        "query": "How much did GlobalFinance Corp save per year with the document processing AI?",
+        "metrics": {
+          "precision@10": 0.1,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 1,
+        "intent": "definition",
+        "difficulty": "medium",
+        "latency_ms": 155.0,
+        "keyword_metrics": {
+          "keyword_recall": 0.0,
+          "keyword_precision": 0.0,
+          "keyword_hit_rate": 0.0,
+          "keywords_found": [],
+          "keywords_missing": [
+            "$2.4M"
+          ],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "How much did HealthTech Solutions reduce medical record analysis time?",
+        "metrics": {
+          "precision@10": 0.1,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 1,
+        "intent": "definition",
+        "difficulty": "medium",
+        "latency_ms": 171.9,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "45 minutes"
+          ],
+          "keywords_missing": [],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "How many requests per minute does the API gateway allow?",
+        "metrics": {
+          "precision@10": 0.1,
+          "recall@10": 1.0,
+          "mrr": 0.3333,
+          "ndcg@10": 0.5,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 1,
+        "intent": "definition",
+        "difficulty": "easy",
+        "latency_ms": 176.6,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "1000"
+          ],
+          "keywords_missing": [],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "What encryption is used for data at rest and in transit?",
+        "metrics": {
+          "precision@10": 0.1,
+          "recall@10": 1.0,
+          "mrr": 0.5,
+          "ndcg@10": 0.6309,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 1,
+        "intent": "definition",
+        "difficulty": "easy",
+        "latency_ms": 160.11,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "AES-256",
+            "TLS 1.3"
+          ],
+          "keywords_missing": [],
+          "total_expected": 2
+        }
+      },
+      {
+        "query": "How long does an access token stay valid after login?",
+        "metrics": {
+          "precision@10": 0.2,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.8503,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 2,
+        "intent": "procedure",
+        "difficulty": "medium",
+        "latency_ms": 153.87,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "3600"
+          ],
+          "keywords_missing": [],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "What are the recovery time and recovery point objectives for the production database?",
+        "metrics": {
+          "precision@10": 0.1,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 1,
+        "intent": "definition",
+        "difficulty": "medium",
+        "latency_ms": 232.93,
+        "keyword_metrics": {
+          "keyword_recall": 0.0,
+          "keyword_precision": 0.0,
+          "keyword_hit_rate": 0.0,
+          "keywords_found": [],
+          "keywords_missing": [
+            "< 1 hour",
+            "< 5 min"
+          ],
+          "total_expected": 2
+        }
+      },
+      {
+        "query": "Which API endpoint does not require authentication?",
+        "metrics": {
+          "precision@10": 0.1,
+          "recall@10": 1.0,
+          "mrr": 0.5,
+          "ndcg@10": 0.6309,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 1,
+        "intent": "definition",
+        "difficulty": "easy",
+        "latency_ms": 184.54,
+        "keyword_metrics": {
+          "keyword_recall": 0.0,
+          "keyword_precision": 0.0,
+          "keyword_hit_rate": 0.0,
+          "keywords_found": [],
+          "keywords_missing": [
+            "/v1/health"
+          ],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "How long are hot data entries kept in the Redis cache?",
+        "metrics": {
+          "precision@10": 0.1,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 1,
+        "intent": "definition",
+        "difficulty": "easy",
+        "latency_ms": 166.96,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "5-60 min"
+          ],
+          "keywords_missing": [],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "How does the canary deployment to production work?",
+        "metrics": {
+          "precision@10": 0.1,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 1,
+        "intent": "procedure",
+        "difficulty": "medium",
+        "latency_ms": 174.93,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "5% traffic"
+          ],
+          "keywords_missing": [],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "Which relational database and version does the platform use?",
+        "metrics": {
+          "precision@10": 0.1,
+          "recall@10": 1.0,
+          "mrr": 0.5,
+          "ndcg@10": 0.6309,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 1,
+        "intent": "definition",
+        "difficulty": "medium",
+        "latency_ms": 195.39,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "PostgreSQL 15"
+          ],
+          "keywords_missing": [],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "What compliance requirements apply to every conversational AI implementation?",
+        "metrics": {
+          "precision@10": 0.1,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 1,
+        "intent": "procedure",
+        "difficulty": "medium",
+        "latency_ms": 216.81,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "PII detection"
+          ],
+          "keywords_missing": [],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "How many people work at NeuralFlow AI?",
+        "metrics": {
+          "precision@10": 0.3,
+          "recall@10": 1.0,
+          "mrr": 0.5,
+          "ndcg@10": 0.6462,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 3,
+        "intent": "definition",
+        "difficulty": "medium",
+        "latency_ms": 178.0,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "47"
+          ],
+          "keywords_missing": [],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "How does the 94% client retention rate in the company overview compare with the retention rate reported for Q4 2024?",
+        "metrics": {
+          "precision@10": 0.2,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.8316,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 2,
+        "intent": "comparison",
+        "difficulty": "hard",
+        "latency_ms": 184.58,
+        "keyword_metrics": {
+          "keyword_recall": 0.0,
+          "keyword_precision": 0.0,
+          "keyword_hit_rate": 0.0,
+          "keywords_found": [],
+          "keywords_missing": [
+            "94%",
+            "96%"
+          ],
+          "total_expected": 2
+        }
+      },
+      {
+        "query": "How many companies tested ConversePro in the beta against the target, and how many of them said audit logging and RBAC were must-have?",
+        "metrics": {
+          "precision@10": 0.3,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 3,
+        "intent": "comparison",
+        "difficulty": "hard",
+        "latency_ms": 169.3,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "12",
+            "15",
+            "9 out of 12"
+          ],
+          "keywords_missing": [],
+          "total_expected": 3
+        }
+      },
+      {
+        "query": "Which enterprise features did ConversePro beta customers ask for, and when are they due in the Q1 roadmap?",
+        "metrics": {
+          "precision@10": 0.1,
+          "recall@10": 0.25,
+          "mrr": 0.5,
+          "ndcg@10": 0.2463,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 4,
+        "intent": "deadline",
+        "difficulty": "hard",
+        "latency_ms": 212.07,
+        "keyword_metrics": {
+          "keyword_recall": 0.5,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "RBAC"
+          ],
+          "keywords_missing": [
+            "February 21"
+          ],
+          "total_expected": 2
+        }
+      },
+      {
+        "query": "Does the Q4 business review agree with the January 8 meeting on the ConversePro launch timing?",
+        "metrics": {
+          "precision@10": 0.3,
+          "recall@10": 0.6,
+          "mrr": 0.25,
+          "ndcg@10": 0.3903,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 5,
+        "intent": "comparison",
+        "difficulty": "hard",
+        "latency_ms": 152.65,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "March"
+          ],
+          "keywords_missing": [],
+          "total_expected": 1
+        }
+      },
+      {
+        "query": "What was DocFlow AI's NPS target, and what customer satisfaction rating did the Q4 business review report for it?",
+        "metrics": {
+          "precision@10": 0.2,
+          "recall@10": 0.6667,
+          "mrr": 1.0,
+          "ndcg@10": 0.6714,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 3,
+        "intent": "comparison",
+        "difficulty": "hard",
+        "latency_ms": 210.06,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "4.6/5.0",
+            "50",
+            "NPS"
+          ],
+          "keywords_missing": [],
+          "total_expected": 3
+        }
+      },
+      {
+        "query": "How many pilot customers did DocFlow AI sign, and how many active customers did it have against its target?",
+        "metrics": {
+          "precision@10": 0.2,
+          "recall@10": 1.0,
+          "mrr": 0.5,
+          "ndcg@10": 0.6934,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 2,
+        "intent": "comparison",
+        "difficulty": "hard",
+        "latency_ms": 165.54,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "30",
+            "47"
+          ],
+          "keywords_missing": [],
+          "total_expected": 2
+        }
+      },
+      {
+        "query": "Which encryption algorithm protects data at rest, and how long does an access token stay valid?",
+        "metrics": {
+          "precision@10": 0.2,
+          "recall@10": 0.6667,
+          "mrr": 1.0,
+          "ndcg@10": 0.7654,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 3,
+        "intent": "definition",
+        "difficulty": "hard",
+        "latency_ms": 213.82,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "3600",
+            "AES-256"
+          ],
+          "keywords_missing": [],
+          "total_expected": 2
+        }
+      },
+      {
+        "query": "Which monitoring mechanism provides immutable audit logs, and which controls must every conversational AI implementation include?",
+        "metrics": {
+          "precision@10": 0.3,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.8711,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 3,
+        "intent": "procedure",
+        "difficulty": "hard",
+        "latency_ms": 203.64,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "Immutable logs",
+            "PII detection"
+          ],
+          "keywords_missing": [],
+          "total_expected": 2
+        }
+      },
+      {
+        "query": "What stack does the RAG pipeline use and which databases does the platform run on?",
+        "metrics": {
+          "precision@10": 0.1,
+          "recall@10": 0.5,
+          "mrr": 0.3333,
+          "ndcg@10": 0.3066,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 2,
+        "intent": "definition",
+        "difficulty": "hard",
+        "latency_ms": 194.93,
+        "keyword_metrics": {
+          "keyword_recall": 0.5,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "Pinecone"
+          ],
+          "keywords_missing": [
+            "PostgreSQL"
+          ],
+          "total_expected": 2
+        }
+      },
+      {
+        "query": "Which industries does NeuralFlow AI focus on, and which one made up the largest share of the Q4 market expansion?",
+        "metrics": {
+          "precision@10": 0.1,
+          "recall@10": 0.5,
+          "mrr": 0.2,
+          "ndcg@10": 0.2372,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 2,
+        "intent": "comparison",
+        "difficulty": "hard",
+        "latency_ms": 174.59,
+        "keyword_metrics": {
+          "keyword_recall": 0.5,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "Financial"
+          ],
+          "keywords_missing": [
+            "36%"
+          ],
+          "total_expected": 2
+        }
+      },
+      {
+        "query": "What MRR growth is targeted for Q1 2025 according to the Q4 review and the January go-to-market plan?",
+        "metrics": {
+          "precision@10": 0.1,
+          "recall@10": 0.5,
+          "mrr": 1.0,
+          "ndcg@10": 0.6131,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 2,
+        "intent": "comparison",
+        "difficulty": "hard",
+        "latency_ms": 179.31,
+        "keyword_metrics": {
+          "keyword_recall": 0.0,
+          "keyword_precision": 0.0,
+          "keyword_hit_rate": 0.0,
+          "keywords_found": [],
+          "keywords_missing": [
+            "$1.15M",
+            "$1.35M"
+          ],
+          "total_expected": 2
+        }
+      },
+      {
+        "query": "Who is assigned the action item to prioritize the batch processing API in sprint planning, and what target completion date does the Q1 roadmap give for it?",
+        "metrics": {
+          "precision@10": 0.2,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0,
+          "hit_rate@10": 1.0
+        },
+        "retrieved_count": 8,
+        "expected_count": 2,
+        "intent": "deadline",
+        "difficulty": "hard",
+        "latency_ms": 191.85,
+        "keyword_metrics": {
+          "keyword_recall": 1.0,
+          "keyword_precision": 1.0,
+          "keyword_hit_rate": 1.0,
+          "keywords_found": [
+            "January 31",
+            "Sarah"
+          ],
+          "keywords_missing": [],
+          "total_expected": 2
+        }
+      }
+    ],
+    "aggregate_keyword_metrics": {
+      "keyword_recall": 0.662,
+      "keyword_precision": 0.706,
+      "keyword_hit_rate": 0.706,
+      "keywords_found": [
+        "1000",
+        "12",
+        "15",
+        "2023",
+        "30",
+        "3600",
+        "4.6/5.0",
+        "45 minutes",
+        "47",
+        "5% traffic",
+        "5-60 min",
+        "50",
+        "9 out of 12",
+        "AES-256",
+        "Financial",
+        "Immutable logs",
+        "January 31",
+        "Jennifer Martinez",
+        "March",
+        "March 15",
+        "NPS",
+        "PII detection",
+        "Pinecone",
+        "PostgreSQL 15",
+        "RBAC",
+        "San Francisco",
+        "Sarah",
+        "TLS 1.3"
+      ],
+      "keywords_missing": [
+        "$1.15M",
+        "$1.35M",
+        "$2.4M",
+        "$2.8M",
+        "$250K",
+        "$340K",
+        "$82,300",
+        "/v1/health",
+        "34%",
+        "36%",
+        "42%",
+        "94%",
+        "96%",
+        "< 1 hour",
+        "< 5 min",
+        "February 21",
+        "PostgreSQL"
+      ],
+      "total_expected": 51
+    }
+  }
+}
