@@ -26,7 +26,8 @@ auth (which provides the local keys).
 
 **Cost.** Ingestion embeds 41 chunks (`text-embedding-3-small`, well under one cent). `eval-demo`
 embeds 39 queries twice (negligible) and the judge scores every retrieved chunk of the 34 in-scope
-queries with `gpt-5.4-mini`: 85 calls in the reference run, about 0.08 USD. Runtime is about 30
+queries with `gpt-5.4-mini`: 272 calls at the default threshold 0.30, about 0.26 USD (85 calls and 0.08 USD at the earlier
+threshold 0.50). Runtime is about 30
 seconds for `demo-db` (after the first start) and one minute for `eval-demo`.
 
 **Query types.** Each query has `metadata.type`: `single-fact` (22, the answer is in one chunk),
@@ -73,7 +74,8 @@ PY
 current defaults: `SEARCH_SIMILARITY_THRESHOLD` 0.30, limit 8, k=10, at most 5 chunks per document,
 English full-text configuration (migration 007), reranker off. n = 34 in-scope queries, one run.
 
-`make eval-demo` (hybrid search, the production path):
+`make eval-demo` (the SQL function `hybrid_search` called directly; the agent's search tool adds
+query expansion and a title boost on top, which these retrieval numbers do not cover):
 
 | Metric | IR (hand labels) | LLM judge |
 |--------|------------------|-----------|
