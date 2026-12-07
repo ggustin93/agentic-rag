@@ -19,6 +19,7 @@ SEARCH_DIRS = [
     DATA_DIR / "raw",
     DATA_DIR / "processed",
     DATA_DIR / "examples" / "output",
+    DATA_DIR / "examples" / "pdf",
 ]
 
 
