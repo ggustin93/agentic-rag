@@ -19,20 +19,20 @@ a ticketing system ([Connectors](#connectors)).
 - Hybrid retrieval in a single SQL function: pgvector and PostgreSQL full-text search, fused by
   Reciprocal Rank Fusion.
 - Traceable answers: every search the agent ran is shown, and every cited source opens in an
-  integrated document viewer.
-- A tool registry through which further connectors are added, each with an optional interface
-  component.
+  integrated document viewer with the cited passages highlighted.
+- A tool registry through which further connectors are added, and an interface per agent: a tool
+  result can be rendered by its own React component instead of plain text.
 - A reproducible benchmark with bootstrap confidence intervals, reported with its limits,
   including the results that do not favour the default design.
 
 ![A question answered from a PDF; the cited source is open in the integrated viewer](assets/screenshots/viewer-pdf.png)
 
-*A cited source opened in the integrated viewer. A PDF opens at the cited page; a text source shows
-the cited excerpts with the search terms highlighted (below, left).*
+*A cited source opened in the integrated viewer: the PDF opens at the cited page, with the cited
+passages highlighted. Text sources get the same treatment.*
 
-| The cited excerpts of a text source, search terms highlighted | One answer built from two searches |
+| One answer built from two searches | An agent with its own interface component |
 |---|---|
-| ![The excerpts cited from a Markdown source, with the search terms highlighted](assets/screenshots/viewer-text.png) | ![An answer built from two searches, with both queries and the cited sources shown](assets/screenshots/chat-multi-search.png) |
+| ![An answer built from two searches, with both queries and the cited sources shown](assets/screenshots/chat-multi-search.png) | ![Weather agent answer rendered as a WeatherCard](assets/screenshots/chat-weather.png) |
 
 **Findings in brief** (fictional demo corpus, 34 in-scope questions, 95% bootstrap intervals;
 details and limits in [Evaluation](#evaluation))
@@ -173,9 +173,8 @@ name. Any service reachable from such a function can therefore be connected: a t
 CRM, a calendar, an internal REST API.
 
 The repository ships one worked example, a weather agent that calls the Open-Meteo API and renders
-its result as a card. A ticketing connector is not included; it would follow the same four steps:
-
-<img src="assets/screenshots/chat-weather.png" alt="Weather agent answer rendered as a WeatherCard" width="520">
+its result as a card (second screenshot above). A ticketing connector is not included; it would
+follow the same four steps, ending with its own card for a ticket:
 
 1. **Tool.** `packages/core/tools/ticket_tool.py`: an async function taking
    `RunContext[RAGContext]` (as in `weather_tool.py`) and returning a JSON string, for example
@@ -421,7 +420,7 @@ docs are at http://localhost:8000/docs.
   selected by a keyword heuristic, OpenAI-compatible providers, and an SSE stream with events
   `token`, `sources`, `tool_call`, `agent_used`, `confidence_warning`, `done` and `error`.
 - **Web UI** (`services/web`): streaming chat, each search of a turn listed with its query, ranked
-  sources, a document viewer (PDF at the cited page, text excerpts with highlighted search terms), agent
+  sources, a document viewer (PDF pages or text, cited passages and search terms highlighted), agent
   selector and per-agent settings.
 
 <details>
@@ -570,6 +569,8 @@ the same name.
 - **Keyword heuristics are French-first.** Prompts and the UI are in English and the agent answers in
   the language of the question, but the title-boost classifier words are French, and the default
   stopwords and query-router keywords are French with English equivalents.
+- **PDF highlighting is approximate.** A line of the PDF is highlighted when its text appears in a
+  cited chunk; very short lines (table cells, page numbers) fall back to search-term matching.
 - The vector column is fixed at 1536 dimensions; a different embedding model needs a schema change and a
   full re-ingestion.
 - `sql/schema.sql` is destructive (it drops `documents` and `chunks`): run it once on a new database.

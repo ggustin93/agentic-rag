@@ -328,6 +328,12 @@ export function ChunkDocumentViewer({ source, defaultTab = 'full', highlightKeyw
               <PdfViewer
                 file={pdfUrl}
                 pageNumber={source.page_number || 1}
+                passages={
+                  highlightEnabled
+                    ? (source.allChunks ?? [source]).map((chunk) => chunk.content ?? '')
+                    : []
+                }
+                keywords={highlightEnabled ? highlightKeywords : []}
                 onLoadError={(err) => console.error('PDF load error:', err)}
               />
             )}

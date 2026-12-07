@@ -125,3 +125,10 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Cited text in the PDF viewer: the text layer is transparent, only the mark shows. */
+.pdf-pages .react-pdf__Page__textContent mark {
+  background: oklch(0.88 0.17 95 / 0.45);
+  color: transparent;
+  border-radius: 2px;
+}
