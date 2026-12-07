@@ -1,0 +1,63 @@
+%% Identical to the README block. Render: npx mmdc -i assets/diagrams/architecture-stack.mmd -o assets/diagrams/architecture-stack.png -w 2400 -b white
+%% Keep fontFamily hyphen-free: Mermaid silently drops theme values containing "-", which clips subgraph titles.
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Segoe UI, Helvetica, Arial", "fontSize": "14px", "lineColor": "#8a94a3", "edgeLabelBackground": "#ffffff", "clusterBkg": "#ffffff", "clusterBorder": "#d5dae1"}, "flowchart": {"curve": "monotoneX", "nodeSpacing": 24, "rankSpacing": 56, "padding": 14, "subGraphTitleMargin": {"top": 8, "bottom": 8}, "htmlLabels": true}}}%%
+flowchart LR
+
+    USER(["👤 <b>User</b>"]):::actor
+
+    subgraph APP["APPLICATION"]
+        WEB["<b>Web / Chat UI</b><br/><code>Next.js 15</code>"]:::compute
+        API["<b>API</b><br/><code>FastAPI</code> · REST + SSE"]:::compute
+    end
+
+    subgraph ORCH["ORCHESTRATION"]
+        REGISTRY["<b>Agent Registry</b><br/>prompts · tool scopes · model"]:::config
+        ROUTER{{"<b>Agent Dispatch</b><br/>@mention or default"}}:::decision
+    end
+
+    subgraph AGENTS["AGENTS · PydanticAI"]
+        KNOW["📚 <b>RAG Agent</b><br/>answers with citations"]:::agent
+        WEATHER["🌤️ <b>Weather Agent</b><br/>external API example"]:::agent
+    end
+
+    subgraph TOOLS["SCOPED TOOLS"]
+        SEARCH["<b>Knowledge Search</b><br/>hybrid · RRF · title boost · rerank"]:::tool
+        WTOOL["<b>Weather Tool</b><br/>Open-Meteo client"]:::tool
+    end
+
+    subgraph DATA["KNOWLEDGE &amp; MODELS"]
+        INDEX[("<b>Knowledge Index</b><br/><code>PostgreSQL/pgvector</code><br/><code>Supabase</code>")]:::data
+        MODELS["<b>Model Providers</b><br/><code>OpenAI-compatible</code><br/>LLM · embeddings"]:::external
+    end
+
+    INGEST["<b>Ingestion</b> · offline<br/><code>Docling</code> · <code>Crawl4AI</code> (optional)"]:::offline
+    EXT["<b>External API</b><br/><code>Open-Meteo</code>"]:::external
+
+    USER --> WEB --> API --> ROUTER
+    REGISTRY -.->|"configures"| AGENTS
+    ROUTER ==>|"selects one"| AGENTS
+
+    KNOW --> SEARCH
+    WEATHER --> WTOOL
+
+    AGENTS -.->|"LLM calls"| MODELS
+    SEARCH -->|"query"| INDEX
+    SEARCH -.->|"embed"| MODELS
+    WTOOL <-->|"HTTP"| EXT
+    INGEST -.->|"index"| INDEX
+
+    classDef actor fill:#f2f4f7,stroke:#5b6472,color:#1f2937,stroke-width:1.5px
+    classDef compute fill:#e3ecf6,stroke:#2f5f8a,color:#173b57,stroke-width:1px
+    classDef config fill:#ffffff,stroke:#7b4a9e,color:#44235e,stroke-width:1px,stroke-dasharray:5 4
+    classDef decision fill:#ffffff,stroke:#7b4a9e,color:#44235e,stroke-width:2px
+    classDef agent fill:#f0e9f7,stroke:#7b4a9e,color:#44235e,stroke-width:1.5px
+    classDef tool fill:#f2f4f7,stroke:#5b6472,color:#1f2937,stroke-width:1px
+    classDef data fill:#e6f0e4,stroke:#4f7a4a,color:#2b4528,stroke-width:1px
+    classDef external fill:#f7eedc,stroke:#9a6a2f,color:#5c3d1a,stroke-width:1px
+    classDef offline fill:#ffffff,stroke:#5b6472,color:#1f2937,stroke-width:1px,stroke-dasharray:5 4
+
+    style APP fill:#f8fafc,stroke:#c9d6e4,color:#2f5f8a
+    style ORCH fill:#fbf9fd,stroke:#d9c9e8,color:#7b4a9e
+    style AGENTS fill:#f7f3fb,stroke:#7b4a9e,stroke-width:1.5px,color:#44235e
+    style TOOLS fill:#f8fafc,stroke:#d5dae1,color:#475569
+    style DATA fill:#f8fafc,stroke:#d5dae1,color:#475569

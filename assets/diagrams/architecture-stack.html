@@ -1,0 +1,210 @@
+<!doctype html>
+<!-- Illustrated variant of architecture-stack.mmd (the .png is rendered from the .mmd with mermaid-cli). Render this page (needs network for fonts + icons):
+     chrome --headless --hide-scrollbars --force-device-scale-factor=2 --window-size=2600,730 \
+            --virtual-time-budget=10000 --screenshot=architecture-stack.png architecture-stack.html -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reference architecture</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:ital,wght@0,400;1,400&family=Space+Grotesk:wght@600&display=block">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root {
+  --steel: #2f5f8a; --steel-bg: #e3ecf6; --steel-ink: #173b57;
+  --plum: #7b4a9e;  --plum-bg: #f0e9f7;  --plum-ink: #44235e;
+  --ochre: #9a6a2f; --ochre-bg: #f7eedc; --ochre-ink: #5c3d1a;
+  --moss: #4f7a4a;  --moss-bg: #e6f0e4;  --moss-ink: #2b4528;
+  --slate: #5b6472; --slate-bg: #f2f4f7; --slate-ink: #1f2937;
+  --line: #8a94a3;
+}
+* { box-sizing: border-box; margin: 0; }
+body { width: 2600px; height: 730px; background: #f4f5f7; padding: 56px 64px 0; color: var(--slate-ink);
+       font: 400 12.5px/18px "IBM Plex Sans", sans-serif; position: relative; overflow: hidden; }
+h1 { font: 600 40px/44px "Space Grotesk", sans-serif; letter-spacing: -0.01em; }
+.lede { font-size: 17px; line-height: 26px; color: var(--slate); margin-top: 8px; max-width: 70ch; }
+
+.card { margin-top: 28px; background: #fff; border-radius: 24px; padding: 40px; height: 430px;
+        display: flex; align-items: center; justify-content: space-between;
+        box-shadow: 0 1px 2px rgba(31, 41, 55, .06), 0 12px 32px rgba(31, 41, 55, .06); }
+.col { display: flex; flex-direction: column; gap: 32px; }
+
+.box { border: 1px solid #d5dae1; border-radius: 12px; background: #f8fafc; padding: 14px 20px 20px;
+       display: flex; flex-direction: column; gap: 24px; }
+.box > .items { display: flex; flex-direction: column; gap: 24px; }
+.box.row > .items { flex-direction: row; gap: 48px; }
+.box h2 { font: 600 11px/14px "Space Grotesk", sans-serif; letter-spacing: .12em; text-transform: uppercase;
+          color: var(--slate); margin-bottom: -8px; }
+.box h2 .mono { letter-spacing: 0; text-transform: none; font-size: 11px; }
+.box.app { border-color: #c9d6e4; } .box.app h2 { color: var(--steel); }
+.box.orch { background: #fbf9fd; border-color: #d9c9e8; } .box.orch h2 { color: var(--plum); }
+.box.agents { background: #f7f3fb; border: 1.5px solid var(--plum); } .box.agents h2 { color: var(--plum-ink); }
+
+.node { width: 200px; min-height: 64px; padding: 12px 14px; border: 1px solid; border-radius: 6px;
+        display: flex; flex-direction: column; justify-content: center; position: relative; }
+.node b { font: 600 15px/20px "Space Grotesk", sans-serif; }
+.node i { font-style: italic; }
+.mono { font: 500 12px/18px "IBM Plex Mono", monospace; opacity: .8; }
+.steel { background: var(--steel-bg); border-color: var(--steel); color: var(--steel-ink); }
+.slate { background: var(--slate-bg); border-color: var(--slate); color: var(--slate-ink); }
+.ochre { background: var(--ochre-bg); border-color: var(--ochre); color: var(--ochre-ink); }
+.moss  { background: var(--moss-bg);  border-color: var(--moss);  color: var(--moss-ink); }
+.plum  { background: var(--plum-bg);  border-color: var(--plum);  color: var(--plum-ink); }
+.dashed { background: #fff; border-style: dashed; }
+
+.agent { width: 256px; border-width: 1.5px; border-radius: 10px; flex-direction: row; align-items: center;
+         justify-content: flex-start; gap: 12px; }
+.chip { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--plum); color: #fff;
+        display: grid; place-items: center; font-size: 13px; }
+.actor { width: auto; min-height: 44px; border-radius: 22px; border-width: 1.5px; flex-direction: row;
+         align-items: center; gap: 10px; padding: 8px 18px 8px 8px; }
+.actor .chip { background: var(--slate); }
+
+/* hexagon: plum outer shape, white inner shape */
+.hex { border: 0; background: var(--plum); color: var(--plum-ink); padding: 12px 26px; text-align: center;
+       clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%); }
+.hex::before { content: ""; position: absolute; inset: 2px; background: #fff; z-index: 0;
+       clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 15px 100%, 0 50%); }
+.hex > * { position: relative; }
+
+/* cylinder */
+.cyl { border-radius: 50% / 14px; padding-top: 30px; padding-bottom: 16px; text-align: center; min-height: 100px; }
+.cyl::before { content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 28px;
+       border: 1px solid var(--moss); border-radius: 50%; background: #dbe9d8; }
+
+svg.edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+svg.edges path { fill: none; stroke: var(--line); stroke-width: 1.25; }
+svg.edges path.dot { stroke-dasharray: 2 4; stroke-linecap: round; }
+svg.edges path.pick { stroke: var(--plum); stroke-width: 2; }
+.elabel { position: absolute; transform: translate(-50%, -50%); background: #fff; padding: 0 6px;
+          font-size: 11.5px; line-height: 14px; color: var(--slate); white-space: nowrap; }
+.card .elabel.onbox { background: #f8fafc; }
+
+footer { position: absolute; left: 64px; right: 64px; bottom: 28px; display: flex; gap: 28px; align-items: center;
+         color: var(--slate); font-size: 12.5px; }
+footer span { display: inline-flex; align-items: center; gap: 8px; }
+footer .sw { width: 22px; height: 12px; border: 1.25px solid var(--slate); display: inline-block; }
+footer .ln { width: 26px; border-top: 1.25px solid var(--line); display: inline-block; }
+footer .right { margin-left: auto; }
+</style>
+</head>
+<body>
+<h1>Reference architecture</h1>
+<p class="lede">One application entry point, a dispatch that selects a single agent per message, narrowly scoped
+toolsets, a knowledge index and model providers. The same skeleton serves any document collection; the weather agent shows how to add an external-API agent.</p>
+
+<div class="card">
+  <div class="col shift">
+    <div class="node actor slate" id="user"><span class="chip"><i class="fa-solid fa-user"></i></span><b>User</b></div>
+  </div>
+
+  <div class="col shift">
+    <div class="box app row"><h2>Application</h2><div class="items">
+      <div class="node steel" id="web"><b>Web / Chat UI</b><span class="mono">Next.js 15</span></div>
+      <div class="node steel" id="api"><b>API</b><span><span class="mono">FastAPI</span> · <i>REST + SSE</i></span></div>
+    </div></div>
+  </div>
+
+  <div class="col" style="margin-right:40px">
+    <div class="box orch"><h2>Orchestration</h2><div class="items">
+      <div class="node dashed" id="registry" style="border-color:var(--plum);color:var(--plum-ink)"><b>Agent Registry</b><i>prompts · tool scopes · model</i></div>
+      <div class="node hex" id="dispatch"><b>Agent Dispatch</b><i>@mention or default</i></div>
+    </div></div>
+  </div>
+
+  <div class="col">
+    <div class="box agents" id="agents"><h2>Agents · <span class="mono">PydanticAI</span></h2><div class="items">
+      <div class="node agent plum" id="know"><span class="chip"><i class="fa-solid fa-book-open"></i></span><div><b>Knowledge Agent</b><br><i>RAG answers with citations</i></div></div>
+      <div class="node agent plum" id="weather"><span class="chip"><i class="fa-solid fa-cloud-sun"></i></span><div><b>Weather Agent</b><br><i>external API example</i></div></div>
+    </div></div>
+  </div>
+
+  <div class="col" style="margin-right:48px">
+    <div class="box"><h2>Scoped toolsets</h2><div class="items">
+      <div class="node slate" id="search"><b>Knowledge Search</b><i>hybrid · RRF · rerank</i></div>
+      <div class="node slate" id="wtool"><b>Weather Tool</b><span class="mono">Open-Meteo client</span></div>
+    </div></div>
+  </div>
+
+  <div class="col">
+    <div class="box"><h2>Knowledge &amp; models</h2><div class="items">
+      <div class="node ochre" id="models"><b>Model Providers</b><span class="mono">OpenAI-compatible</span><i>LLM · embeddings</i></div>
+      <div class="node cyl moss" id="index"><b>Knowledge Index</b><span class="mono">PostgreSQL/pgvector</span><span class="mono">Supabase</span></div>
+    </div></div>
+    <div class="node ochre" id="ext" style="margin-left:21px"><b>External API</b><span class="mono">Open-Meteo</span></div>
+  </div>
+
+  <div class="col">
+    <div class="node slate dashed" id="ingest"><b>Ingestion</b><span class="mono">Docling · Crawl4AI</span><i>offline · parse · chunk · embed</i></div>
+  </div>
+</div>
+
+<footer>
+  <span><i class="sw" style="border-radius:6px"></i>Actor</span>
+  <span><i class="sw" style="border:0;background:var(--plum);clip-path:polygon(5px 0,17px 0,22px 50%,17px 100%,5px 100%,0 50%)"></i>Dispatch</span>
+  <span><i class="sw" style="border-radius:50%/4px;border-color:var(--moss)"></i>Store</span>
+  <span><i class="sw" style="border-style:dashed"></i>Offline / config</span>
+  <span><i class="ln"></i>Request</span>
+  <span><i class="ln" style="border-top:2px solid var(--plum)"></i>Selects one agent</span>
+  <span><i class="ln" style="border-top:2px dotted var(--slate)"></i>Config · model calls · offline</span>
+  <span class="right">Cross-cutting, not drawn: tracing · evaluation · guardrails · human review</span>
+</footer>
+
+<svg class="edges"><defs>
+  <marker id="a" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" style="fill:#8a94a3;stroke:none"/></marker>
+  <marker id="ap" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" style="fill:#7b4a9e;stroke:none"/></marker>
+</defs></svg>
+
+<script>
+const $ = id => document.getElementById(id);
+const svg = document.querySelector('svg.edges');
+const cy = el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+
+// from/to: element ids. Edges leave the right side and enter the left side (or the reverse with rev).
+// fd/td: vertical port offsets. flat: target y = source y (for containers). m: px before target where the elbow sits.
+function edge({ from, to, fd = 0, td = 0, flat, m, cls = '', label, lpos = 'end', both, rev, onbox }) {
+  const a = $(from).getBoundingClientRect(), b = $(to).getBoundingClientRect();
+  const x1 = rev ? a.left : a.right, x2 = rev ? b.right : b.left, s = rev ? -1 : 1;
+  const y1 = a.top + a.height / 2 + fd, y2 = flat ? y1 : b.top + b.height / 2 + td;
+  const mx = m == null ? (x1 + x2) / 2 : x2 - s * m;
+  const dy = y2 - y1, r = Math.min(8, Math.abs(dy) / 2), v = Math.sign(dy);
+  const d = Math.abs(dy) < 1 ? `M${x1} ${y1}H${x2}`
+    : `M${x1} ${y1}H${mx - s * r}Q${mx} ${y1} ${mx} ${y1 + v * r}V${y2 - v * r}Q${mx} ${y2} ${mx + s * r} ${y2}H${x2}`;
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  const mk = cls.includes('pick') ? 'url(#ap)' : 'url(#a)';
+  p.setAttribute('d', d); p.setAttribute('class', cls); p.setAttribute('marker-end', mk);
+  if (both) p.setAttribute('marker-start', mk);
+  svg.appendChild(p);
+  if (label) {
+    const l = document.createElement('span');
+    l.className = 'elabel' + (onbox ? ' onbox' : ''); l.textContent = label;
+    const [lx, ly] = lpos === 'start' ? [(x1 + mx) / 2, y1] : lpos === 'mid' ? [(x1 + x2) / 2, y1] : [(mx + x2) / 2, y2];
+    l.style.left = lx + 'px'; l.style.top = ly + 'px';
+    document.body.appendChild(l);
+  }
+}
+
+document.fonts.ready.then(() => {
+  // put the request chain on the dispatch's axis so User → Web → API → Dispatch is one straight line
+  const dy = cy($('dispatch')) - cy($('api'));
+  document.querySelectorAll('.shift').forEach(el => el.style.transform = `translateY(${dy}px)`);
+  $('user').style.transform = `translateY(${cy($('web')) - cy($('user'))}px)`;
+
+  edge({ from: 'user', to: 'web' });
+  edge({ from: 'web', to: 'api' });
+  edge({ from: 'api', to: 'dispatch' });
+  edge({ from: 'registry', to: 'agents', flat: true, cls: 'dot', label: 'configures', lpos: 'mid' });
+  edge({ from: 'dispatch', to: 'agents', flat: true, cls: 'pick', label: 'selects one', lpos: 'mid' });
+
+  edge({ from: 'know', to: 'search', td: -12 });
+  edge({ from: 'weather', to: 'wtool', td: 12 });
+
+  const ag = $('agents').getBoundingClientRect();
+  edge({ from: 'agents', to: 'models', fd: -ag.height / 2 + 20, td: -16, m: 30, cls: 'dot', label: 'LLM calls', lpos: 'start' });
+  edge({ from: 'search', to: 'models', fd: -12, td: 16, m: 62, cls: 'dot', label: 'embed', lpos: 'start' });
+  edge({ from: 'search', to: 'index', fd: 12, td: 8, m: 62, label: 'query' });
+  edge({ from: 'wtool', to: 'ext', m: 40, both: true, label: 'API calls', lpos: 'start' });
+  edge({ from: 'ingest', to: 'index', rev: true, td: 8, cls: 'dot', label: 'index', lpos: 'start' });
+});
+</script>
+</body>
+</html>

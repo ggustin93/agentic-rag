@@ -1,0 +1,55 @@
+{
+  "_comment": "Stopwords for title re-ranking keyword extraction - removed before matching query terms against document titles",
+  "_usage": "Used by _extract_keywords() in packages/core/tools/search_knowledge_base.py",
+  "_customization": "Add common function words that would cause false title matches. The regex r'\\b[a-z]{4,}\\b' filters words < 4 chars, so only 4+ char entries are active. Shorter entries are kept for robustness against future regex changes.",
+  "_note": "Words < 4 chars (est, une, des, is, are, the, etc.) are retained but currently filtered by the 4-char regex constraint. They document intent and protect against future changes.",
+  "_highlight_note": "The 'highlight' section contains domain-generic terms that appear in almost every document and should be excluded from highlighting keywords",
+  "default": [
+    "quoi", "quel", "quelle", "quels", "quelles", "est", "sont", "une", "des", "les",
+    "pour", "dans", "avec", "que", "qui", "comment", "pourquoi",
+    "combien", "lequel", "laquelle", "lesquels", "lesquelles",
+    "cette", "tout", "tous", "toute", "toutes",
+    "etre", "avoir", "faire", "sont", "peut", "doit", "faut", "font", "fait", "sera", "serait", "etait", "avait",
+    "plus", "moins", "tres", "bien", "aussi", "comme", "entre", "depuis", "encore",
+    "autre", "autres", "avant", "apres", "selon", "chaque", "donc", "alors", "meme", "deja", "assez",
+    "peut-etre", "vis-a-vis", "c-a-d",
+    "celle", "ceux", "celles", "celui", "notre", "votre", "leurs", "elles", "vous",
+    "what", "which", "with", "that", "this", "have", "been", "were", "does", "will",
+    "would", "could", "should", "their", "there", "these", "those", "some", "each", "every",
+    "other", "after", "before", "about", "where", "when", "much", "many", "most", "such",
+    "only", "just", "than", "then", "into", "over", "under", "between"
+  ],
+  "fr": [
+    "quoi", "quel", "quelle", "quels", "quelles", "est", "sont", "une", "des", "les",
+    "pour", "dans", "avec", "que", "qui", "comment", "pourquoi",
+    "combien", "lequel", "laquelle", "lesquels", "lesquelles", "quand",
+    "etre", "avoir", "faire", "sont", "peut", "doit", "faut", "veut", "dois", "font", "fais",
+    "fait", "sera", "serait", "etait", "avait",
+    "cette", "tout", "tous", "toute", "toutes",
+    "plus", "moins", "tres", "bien", "aussi", "comme", "entre", "depuis", "encore",
+    "autre", "autres", "avant", "apres", "selon", "chaque", "donc", "alors", "meme", "deja",
+    "assez", "tellement",
+    "celle", "ceux", "celles", "celui", "notre", "votre", "leurs", "elles", "vous",
+    "peut-etre", "vis-a-vis", "c-a-d"
+  ],
+  "en": [
+    "what", "which", "with", "that", "this", "have", "been", "were", "does", "will",
+    "would", "could", "should", "their", "there", "these", "those", "some", "each", "every",
+    "other", "after", "before", "about", "where", "when", "much", "many", "most", "such",
+    "only", "just", "than", "then", "into", "over", "under", "between",
+    "is", "are", "the", "for", "who", "how", "why", "all", "be", "do", "can",
+    "more", "less", "very", "well", "also", "from", "in"
+  ],
+  "nl": [
+    "welke", "deze", "niet", "maar", "door", "naar", "heel", "veel",
+    "worden", "wordt", "geen", "zijn", "hebben", "doen", "meer", "minder", "goed",
+    "over", "wanneer", "waar", "welk", "ander", "andere", "tussen", "onder", "boven",
+    "ieder", "elke", "zelf", "alleen",
+    "wat", "het", "voor", "met", "dat", "wie", "hoe", "waarom", "dit", "alle",
+    "kan", "zeer", "ook", "van", "is", "de", "in"
+  ],
+  "highlight": [
+    "dossier", "dossiers", "demande", "demandes", "procedure", "procedures",
+    "projet", "projets", "site", "sites", "zone", "zones"
+  ]
+}

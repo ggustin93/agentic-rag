@@ -1,0 +1,134 @@
+# Environment variables
+.env
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+cache/
+!packages/ingestion/readers/cache/
+.playwright-mcp/
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# UV
+.uv/
+
+# Logs
+*.log
+logs/
+*.pid
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Temporary files
+*.tmp
+*.bak
+
+# Archives (reference material, kept locally)
+archives/
+
+# Data directories - ignore content files, track structure (README.md)
+data/raw/documents/**/*.*
+!data/raw/documents/**/README.md
+data/raw/notes/*.*
+data/raw/notes/*/
+!data/raw/notes/README.md
+# Scraped content - ignore all subdirectories and their contents
+data/processed/scraped/*/
+!data/processed/scraped/README.md
+# Config files (track examples, ignore actual - located in config/ at root)
+config/prompts/*.txt
+!config/prompts/*.txt.example
+!config/prompts/README.md
+
+# Scraper config (domain-specific, use sources.yaml.example as template)
+data/raw/web/sources.yaml
+
+# Keep data/examples/ tracked for tutorials
+!data/examples/
+
+# Old documents directory (migrated to data/)
+/documents/
+.ruff_cache/
+
+# Local tool configurations
+.claude/
+.serena/
+memory-bank/
+
+# Project documentation (local only)
+docs/
+CLAUDE.md
+
+# Docling cache
+docling/
+
+# Test coverage reports
+coverage.xml
+htmlcov/
+
+# Test results and evaluation outputs
+tests/results/
+
+# Evaluation generated files
+data/evaluation/runs/
+data/evaluation/baseline_*.json
+data/evaluation/eval_*.json
+data/evaluation/eval_responses_*.json
+
+# Local evaluation scripts (contains domain-specific patterns)
+scripts/evaluate_rag.py
+tests/golden_dataset.csv
+
+# Model caches
+.flashrank_cache/
+
+# Next.js public static assets (generated)
+services/web/public/*.svg
+
+claudedocs/
+node_modules/*
+
+TODO*.md
+
+# Planning session artifacts
+*-implement-the-following-plan.txt
+.mcp.json
+
+# Local agent tooling and internal notes
+.agents/
+proposals/

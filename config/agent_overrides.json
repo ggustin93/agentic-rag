@@ -1,0 +1,8 @@
+{
+  "weather": {
+    "temperature": 0.0
+  },
+  "rag": {
+    "model": "gpt-5.4-mini"
+  }
+}
