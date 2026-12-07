@@ -809,3 +809,25 @@ class TestThresholdFiltering:
 
         # No filtering, both documents kept despite low scores
         assert len(result) == 2
+
+
+@pytest.mark.asyncio
+async def test_flashrank_scores_are_json_serializable(reranker_config, sample_documents):
+    """FlashRank returns numpy float32 scores; they must reach the SSE layer as plain floats."""
+    import json
+
+    import numpy as np
+
+    from packages.core.reranker import FlashRanker
+
+    reranker = FlashRanker(reranker_config)
+    reranker._initialized = True
+    reranker._ranker = MagicMock()
+    reranker._ranker.rerank.return_value = [
+        {"id": i, "score": np.float32(0.1 * (i + 1))} for i in range(len(sample_documents))
+    ]
+
+    results = await reranker.rerank("machine learning", sample_documents, top_k=2)
+
+    assert len(results) == 2
+    json.dumps(results)  # raises TypeError on numpy scalars

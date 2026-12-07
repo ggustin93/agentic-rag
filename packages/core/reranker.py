@@ -257,7 +257,7 @@ class BGEReranker(BaseReranker):
         scored_docs = []
         for doc, score in zip(documents, normalized_scores):
             doc_copy = dict(doc)
-            doc_copy["rerank_score"] = score
+            doc_copy["rerank_score"] = float(score)  # numpy float32 is not JSON serializable
             scored_docs.append(doc_copy)
 
         # Sort by rerank score
@@ -488,7 +488,7 @@ class FlashRanker(BaseReranker):
             idx = result.id if hasattr(result, "id") else result["id"]
             score = result.score if hasattr(result, "score") else result["score"]
             doc_copy = dict(documents[idx])
-            doc_copy["rerank_score"] = score
+            doc_copy["rerank_score"] = float(score)  # numpy float32 is not JSON serializable
             scored_docs.append(doc_copy)
 
         # Sort by score (FlashRank may not return sorted)
