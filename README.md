@@ -395,7 +395,7 @@ Prerequisites:
 
 ```bash
 # 1. Clone and configure
-git clone <this-repository-url> agentic-rag
+git clone https://github.com/ggustin93/agentic-rag.git
 cd agentic-rag
 cp .env.example .env
 ```
