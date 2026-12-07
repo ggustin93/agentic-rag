@@ -275,6 +275,12 @@ def setup_argparse() -> argparse.ArgumentParser:
     # Reranking Options
     # -------------------------------------------------------------------------
     parser.add_argument(
+        "--search-mode",
+        choices=["hybrid", "vector", "fts"],
+        default="hybrid",
+        help="With --llm-judge: retrieval arm to judge (default: hybrid, the production path)",
+    )
+    parser.add_argument(
         "--rerank",
         action="store_true",
         help="Apply cross-encoder reranking (tests production behavior with reranker)",
@@ -498,7 +504,6 @@ async def run_generation_evaluation(
     runs: int = 1,
     prices: tuple[float, float] | None = None,
     verbose: bool = False,
-    **_unused,
 ) -> dict:
     """Answer-level evaluation: run the agent loop on each query and score the final answer.
 
@@ -537,6 +542,9 @@ async def run_generation_evaluation(
         "runs": runs,
         "agent_model": settings.llm.model,
         "judge_model": eval_model,
+        "embedding_model": settings.embedding.model,
+        "dataset": dataset.name,
+        "command": " ".join(sys.argv),
         **{
             k: getattr(settings.search, k, None)
             for k in (
@@ -581,6 +589,10 @@ async def run_generation_evaluation(
                 if kw and qtype != OUT_OF_SCOPE:
                     record["keyword_recall"], record["keyword_all"] = kw
                 if qtype != OUT_OF_SCOPE:
+                    # any labelled chunk among everything the turn's searches returned
+                    record["retrieval_hit"] = float(
+                        bool(q.expected_doc_ids & set(m["retrieved_ids"]))
+                    )
                     judged = (await gen_evaluator.evaluate(q.query, m["answer"], context)).to_dict()
                     record.update(judged)
             except Exception as e:  # keep going: one failed query must not lose the run
@@ -613,6 +625,7 @@ async def run_llm_judge_evaluation(
     limit: int,
     k: int,
     verbose: bool,
+    search_mode: str = "hybrid",
 ) -> UnbiasedEvaluationReport:
     """Run unbiased evaluation using LLM-as-judge for relevance.
 
@@ -691,6 +704,7 @@ async def run_llm_judge_evaluation(
         limit=limit,
         k=k,
         include_biased=True,  # Include biased metrics for comparison
+        search_mode=search_mode,
     )
 
     # Print detailed results if verbose
@@ -987,6 +1001,7 @@ async def main() -> None:
                 limit=limit,
                 k=args.k,
                 verbose=args.verbose,
+                search_mode=args.search_mode,
             )
 
             if args.output:
@@ -1111,6 +1126,7 @@ def _save_unbiased_results(report: UnbiasedEvaluationReport, output_path: str) -
     output_data = {
         "type": "unbiased_evaluation",
         "timestamp": datetime.now().isoformat(),
+        "command": " ".join(sys.argv),
         "results": report.to_dict(),
     }
     output = Path(output_path)

@@ -15,9 +15,12 @@ from collections import defaultdict
 from time import perf_counter
 from typing import Any
 
+from pydantic_ai import Agent
+
 from packages.core.agent_loop import run_capped
 from packages.core.evaluation.bootstrap import bootstrap_ci, paired_bootstrap_ci
 from packages.core.evaluation.keyword_metrics import calculate_keyword_metrics
+from packages.core.types import RAGContext
 
 OUT_OF_SCOPE = "out-of-scope"
 JUDGE_KEYS = ("faithfulness", "answer_relevance", "completeness")
@@ -26,7 +29,7 @@ _THOUSANDS = re.compile(r"(?<=\d),(?=\d{3})")
 
 
 def _plain(text: str) -> str:
-    """Lower-case text without thousands separators ("3,600" == "3600") for keyword matching."""
+    """Text without thousands separators ("3,600" == "3600") for keyword matching."""
     return _THOUSANDS.sub("", text).replace("–", "-")
 
 
@@ -40,7 +43,9 @@ def keyword_scores(answer: str, keywords: list[str] | None) -> tuple[float, floa
     return m.keyword_recall, float(m.keyword_recall == 1.0)
 
 
-async def run_query(agent, query: str, rag_ctx, *, cap: int, temperature: float) -> dict:
+async def run_query(
+    agent: Agent, query: str, rag_ctx: RAGContext, *, cap: int, temperature: float
+) -> dict[str, Any]:
     """One agent turn through the same cap logic as the API. Returns the raw measurements."""
     t0 = perf_counter()
     answer, usage, hit_cap = await run_capped(
@@ -64,8 +69,9 @@ async def run_query(agent, query: str, rag_ctx, *, cap: int, temperature: float)
         "hit_cap": hit_cap,
         "n_sources": len(rag_ctx.last_search_sources),
         "cited": cited,
-        # production definition (phrase list, no citation) and the looser "no citation at all"
         "refused": not cited,  # same rule as the API: an uncited answer shows no sources
+        # chunk ids of every search of the turn (register_source keys), for the union hit
+        "retrieved_ids": [str(k) for k in rag_ctx.source_numbers],
         "context": "\n\n---\n\n".join(s.get("content", "") for s in rag_ctx.last_search_sources),
     }
 
@@ -80,8 +86,8 @@ Answer: {answer}
 Reply with exactly one word: yes or no."""
 
 
-async def judge_declined(client, model: str, question: str, answer: str) -> bool | None:
-    """LLM yes/no: did the answer decline? (The phrase list misses "I can't answer that...".)"""
+async def judge_declined(client: Any, model: str, question: str, answer: str) -> bool | None:
+    """LLM yes/no: did the answer decline? (A cited answer can still say it cannot answer.)"""
     try:
         response = await client.chat.completions.create(
             model=model,
@@ -129,8 +135,12 @@ def summarize(records: list[dict]) -> dict:
             "errors": sum(1 for r in rs if r.get("error")),
         }
         ok = [r for r in rs if not r.get("error")]
-        for key in (*JUDGE_KEYS, "average", "keyword_recall", "keyword_all"):
+        for key in (*JUDGE_KEYS, "average", "keyword_recall", "keyword_all", "retrieval_hit"):
             g[key] = _interval(_per_query_means(ok, key))
+        for key in ("searches", "latency_s", "cost_usd"):
+            g[f"{key}_ci"] = _interval(_per_query_means(ok, key))
+        costs = [r["cost_usd"] for r in ok if r.get("cost_usd") is not None]
+        g["total_cost_usd"] = round(sum(costs), 4) if costs else None
         for key in (
             "searches",
             "latency_s",
@@ -151,7 +161,9 @@ def summarize(records: list[dict]) -> dict:
     return out
 
 
-def compare(a: list[dict], b: list[dict], keys: tuple[str, ...] = ("keyword_recall", "average")):
+def compare(
+    a: list[dict], b: list[dict], keys: tuple[str, ...] = ("keyword_recall", "average")
+) -> dict[str, dict]:
     """Paired per-query comparison (b - a) of the in-scope queries present in both result sets."""
     result = {}
     for key in keys:
@@ -185,9 +197,10 @@ def format_summary(summary: dict) -> str:
             f"{name:<13} n={g['n_queries']:<3} runs*q={g['n_records']:<4} "
             f"faith={cell(g['faithfulness'])} rel={cell(g['answer_relevance'])} "
             f"compl={cell(g['completeness'])} kw_recall={cell(g['keyword_recall'])} "
-            f"kw_all={cell(g['keyword_all'])} searches={g['searches']} "
+            f"kw_all={cell(g['keyword_all'])} retrieval_hit={cell(g['retrieval_hit'])} "
+            f"searches={cell(g['searches_ci'])} cost_usd={g['total_cost_usd']} "
             f"latency={g['latency_s']}s tokens_in={g['input_tokens']} out={g['output_tokens']} "
-            f"declined={g['declines']} phrase_refusals={g['refusals']} no_search={g['no_search']} "
+            f"declined={g['declines']} uncited={g['refusals']} no_search={g['no_search']} "
             f"errors={g['errors']}"
         )
     return "\n".join(lines)

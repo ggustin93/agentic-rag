@@ -21,10 +21,10 @@ def is_out_of_scope(
     only if the best rerank score is below `threshold` AND the best cosine similarity is below
     `min_similarity`. Without a reranker the best cosine similarity is compared with `threshold`.
     """
-    max_sim = max((r.get("similarity", 0) for r in results), default=0)
+    max_sim = max((r.get("similarity") or 0 for r in results), default=0)
     if not reranked:
         return max_sim < threshold
-    max_rerank = max((r.get("rerank_score", 0) for r in results), default=0)
+    max_rerank = max((r.get("rerank_score") or 0 for r in results), default=0)
     return max_rerank < threshold and max_sim < min_similarity
 
 
@@ -47,6 +47,6 @@ def confidence_marker(
 
 def is_low_confidence_answer(sources: list[dict], rerank_threshold: float) -> bool:
     """True if the best cosine similarity is low and no cross-encoder score vouches for a source."""
-    max_sim = max((s.get("similarity", 0) for s in sources), default=0)
+    max_sim = max((s.get("similarity") or 0 for s in sources), default=0)
     best_rerank = max((s.get("rerank_score") or 0 for s in sources), default=0)
     return max_sim < LOW_SIMILARITY and best_rerank < rerank_threshold

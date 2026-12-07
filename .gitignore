@@ -108,6 +108,8 @@ tests/results/
 data/evaluation/runs/
 data/evaluation/baseline_*.json
 data/evaluation/eval_*.json
+# published results of the demo benchmark (make eval-demo / eval-ablation, answer-level runs)
+!data/evaluation/eval_demo*.json
 data/evaluation/eval_responses_*.json
 
 # Local evaluation scripts (contains domain-specific patterns)

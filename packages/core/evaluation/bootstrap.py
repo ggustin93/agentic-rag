@@ -6,13 +6,14 @@ valid: use the same seed and the same query order for every configuration you co
 """
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 N_RESAMPLES = 10_000
 SEED = 0
 
 
 def bootstrap_ci(
-    values, n_resamples: int = N_RESAMPLES, seed: int = SEED, alpha: float = 0.05
+    values: ArrayLike, n_resamples: int = N_RESAMPLES, seed: int = SEED, alpha: float = 0.05
 ) -> tuple[float, float, float]:
     """Mean of `values` with a (1 - alpha) percentile bootstrap interval: (mean, low, high)."""
     v = np.asarray(values, dtype=float)
@@ -24,7 +25,11 @@ def bootstrap_ci(
 
 
 def paired_bootstrap_ci(
-    a, b, n_resamples: int = N_RESAMPLES, seed: int = SEED, alpha: float = 0.05
+    a: ArrayLike,
+    b: ArrayLike,
+    n_resamples: int = N_RESAMPLES,
+    seed: int = SEED,
+    alpha: float = 0.05,
 ) -> tuple[float, float, float]:
     """Mean of a - b (same queries, same order) with a paired percentile bootstrap interval."""
     return bootstrap_ci(

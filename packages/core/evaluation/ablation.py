@@ -7,6 +7,9 @@ a reference run on the same queries. Embeddings are computed once per query and 
 
 import inspect
 import json
+import sys
+from collections.abc import Awaitable, Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +17,11 @@ import numpy as np
 
 from packages.config import settings
 from packages.core.evaluation.bootstrap import N_RESAMPLES, SEED, bootstrap_ci, paired_bootstrap_ci
-from packages.core.evaluation.ground_truth import GroundTruthDataset, QueryIntent
+from packages.core.evaluation.ground_truth import (
+    GroundTruthDataset,
+    QueryGroundTruth,
+    QueryIntent,
+)
 from packages.core.evaluation.metrics import calculate_all_metrics
 from packages.core.reranker import RerankerConfig, rerank_results
 
@@ -35,7 +42,7 @@ CONFIG_NAMES = [c[0] for c in CONFIGS]
 class CachedEmbedder:
     """Embed each query once, whatever the number of configurations and thresholds."""
 
-    def __init__(self, embedder):
+    def __init__(self, embedder: Any) -> None:
         self._embedder, self._cache = embedder, {}
 
     async def embed_query(self, query: str) -> list[float]:
@@ -44,7 +51,7 @@ class CachedEmbedder:
         return self._cache[query]
 
 
-async def search_mode_unsupported(db) -> str | None:
+async def search_mode_unsupported(db: Any) -> str | None:
     """None if the client and the SQL function both accept `search_mode`, else the reason."""
     if "search_mode" not in inspect.signature(db.hybrid_search).parameters:
         return "SupabaseRestClient.hybrid_search has no search_mode parameter yet"
@@ -97,7 +104,16 @@ def leakage(oos: list[dict]) -> dict:
     }
 
 
-async def _search(db, emb, query, threshold, limit, mode, max_per_doc, cache) -> list[dict]:
+async def _search(
+    db: Any,
+    emb: CachedEmbedder,
+    query: str,
+    threshold: float,
+    limit: int,
+    mode: str,
+    max_per_doc: int | None,
+    cache: dict,
+) -> list[dict]:
     key = (query, threshold, mode)
     if key not in cache:
         cache[key] = await db.hybrid_search(
@@ -111,12 +127,14 @@ async def _search(db, emb, query, threshold, limit, mode, max_per_doc, cache) ->
     return cache[key]
 
 
-def _scores(retrieved: list[str], q, k: int) -> tuple[float, ...]:
+def _scores(retrieved: list[str], q: QueryGroundTruth, k: int) -> tuple[float, ...]:
     m = calculate_all_metrics(retrieved, q.expected_doc_ids, k)
     return m.hit_rate, m.mrr, m.ndcg_at_k, m.recall_at_k, m.precision_at_k
 
 
-def random_baseline(ids: list[str], scope, limit: int, k: int, draws: int = 200) -> dict:
+def random_baseline(
+    ids: list[str], scope: list[QueryGroundTruth], limit: int, k: int, draws: int = 200
+) -> dict:
     """Chance level: expected metrics when `limit` chunks are drawn at random from the corpus.
 
     The demo corpus has 41 chunks and 8 are returned, so a lot of Hit@10 comes for free: read every
@@ -131,7 +149,17 @@ def random_baseline(ids: list[str], scope, limit: int, k: int, draws: int = 200)
     return {m: np.array(v) for m, v in out.items()}
 
 
-async def _run(search, scope, oos, *, threshold, k, mode, rerank, rcfg) -> dict:
+async def _run(
+    search: Callable[[str, float, str], Awaitable[list[dict]]],
+    scope: list[QueryGroundTruth],
+    oos: list[QueryGroundTruth],
+    *,
+    threshold: float,
+    k: int,
+    mode: str,
+    rerank: bool,
+    rcfg: RerankerConfig,
+) -> dict:
     """Per-query metric arrays for the in-scope queries and leakage rows for the out-of-scope ones."""
     arrays: dict[str, list[float]] = {m: [] for m in METRICS}
     n_chunks = []
@@ -179,8 +207,8 @@ def _table(title: str, rows: list[tuple[str, dict]], k: int, diff: bool = False)
 
 
 async def run_ablation(
-    db,
-    embedder,
+    db: Any,
+    embedder: Any,
     dataset: GroundTruthDataset,
     *,
     threshold: float,
@@ -205,7 +233,7 @@ async def run_ablation(
     max_per_doc = max_per_doc or settings.search.max_chunks_per_document
     cache: dict = {}
 
-    async def search(query, t, mode):
+    async def search(query: str, t: float, mode: str) -> list[dict]:
         return await _search(db, emb, query, t, limit, mode, max_per_doc, cache)
 
     thresholds = sorted(set(SWEEP) | {threshold})
@@ -312,7 +340,7 @@ async def run_ablation(
         "\nBest-chunk cosine similarity per query, no threshold: out-of-scope "
         + ", ".join(f"{s:.2f}" for s in oos_top1)
         + f"; in-scope min {in_top1.min():.2f}, median {np.median(in_top1):.2f}, "
-        f"max {in_top1.max():.2f}; in-scope below 0.50: {(in_top1 < 0.5).sum()}/{len(in_top1)}"
+        f"max {in_top1.max():.2f}; in-scope below {threshold:.2f}: {(in_top1 < threshold).sum()}/{len(in_top1)}"
     )
 
     result = {
@@ -320,7 +348,11 @@ async def run_ablation(
         "n_in_scope": len(scope),
         "n_by_type": {t: int((types == t).sum()) for t in sorted(set(types))},
         "n_out_of_scope": len(oos),
+        "date": datetime.now().isoformat(timespec="seconds"),
+        "command": " ".join(sys.argv),
         "parameters": {
+            "embedding_model": settings.embedding.model,
+            "reranker_model": rcfg.model or settings.search.reranker_model or "backend default",
             "threshold": threshold,
             "limit": limit,
             "k": k,

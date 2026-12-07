@@ -51,10 +51,11 @@ AS $$
 DECLARE
   cfg regconfig := fts_config::regconfig;
   -- plainto_tsquery stems and drops stopwords and yields 'a' & 'b'; swap AND for OR.
-  -- Lexemes are quoted and never contain " & ", so the replace is safe.
-  fts_query tsquery := to_tsquery(
-    cfg, replace(plainto_tsquery(fts_config::regconfig, query_text)::text, ' & ', ' | ')
-  );
+  -- Lexemes are quoted and never contain " & ", so the replace is safe. The cast (not
+  -- to_tsquery) keeps the lexemes as they are: stemming them twice turns 'agre' into 'agr',
+  -- which no longer matches the indexed 'agre'.
+  fts_query tsquery :=
+    replace(plainto_tsquery(fts_config::regconfig, query_text)::text, ' & ', ' | ')::tsquery;
 BEGIN
   IF search_mode NOT IN ('hybrid', 'vector', 'fts') THEN
     RAISE EXCEPTION 'search_mode must be hybrid, vector or fts, got %', search_mode;

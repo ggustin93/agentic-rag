@@ -47,3 +47,10 @@ def test_low_confidence_answer_needs_every_source_to_be_weak():
     assert is_low_confidence_answer([{"similarity": 0.4}, {"similarity": 0.5}], 0.5)
     assert not is_low_confidence_answer([{"similarity": 0.4, "rerank_score": 0.9}], 0.5)
     assert not is_low_confidence_answer([{"similarity": 0.6}], 0.5)
+
+
+def test_out_of_scope_tolerates_null_similarity():
+    # a full-text-only hit on a chunk without embedding has similarity NULL
+    assert is_out_of_scope(
+        [{"similarity": None}], threshold=0.3, min_similarity=0.2, reranked=False
+    )
