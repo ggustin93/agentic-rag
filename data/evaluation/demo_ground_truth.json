@@ -1,0 +1,588 @@
+{
+  "name": "demo_corpus_v1",
+  "version": "1.0",
+  "description": "Hand-labelled queries over data/examples/output (fictional NeuralFlow AI). expected_doc_ids are stable chunk keys '<source file>#<sha1(content)[:10]>', resolved to chunk IDs at eval time.",
+  "queries": [
+    {
+      "query": "When was NeuralFlow AI founded?",
+      "expected_doc_ids": [
+        "output_company-overview.md#bfb4494897",
+        "output_company-overview.md#d8612e19ab",
+        "output_transcript.md#2cfa949b86"
+      ],
+      "intent": "definition",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "2023"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "Where is the company headquartered?",
+      "expected_doc_ids": [
+        "output_company-overview.md#d8612e19ab"
+      ],
+      "intent": "location",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "San Francisco"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "What customer retention rate did NeuralFlow AI achieve in Q4 2024?",
+      "expected_doc_ids": [
+        "output_q4-2024-business-review.md#8a3775b01d"
+      ],
+      "intent": "definition",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "96%"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "What launch date was agreed for ConversePro in the January 8 meeting?",
+      "expected_doc_ids": [
+        "output_meeting-notes-2025-01-08.md#3dc66379ea",
+        "output_meeting-notes-2025-01-08.md#d6385d8670"
+      ],
+      "intent": "deadline",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "March 15"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "Who wrote the notes of the January 8 product strategy meeting?",
+      "expected_doc_ids": [
+        "output_meeting-notes-2025-01-08.md#359aa348fa",
+        "output_meeting-notes-2025-01-08.md#a33f47e6a0"
+      ],
+      "intent": "contact",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "Jennifer Martinez"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "How many companies were beta testing ConversePro?",
+      "expected_doc_ids": [
+        "output_meeting-notes-2025-01-08.md#250e8e7fb8"
+      ],
+      "intent": "definition",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "12"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "What was the DocFlow AI monthly recurring revenue compared with its target?",
+      "expected_doc_ids": [
+        "output_meeting-notes-2025-01-08.md#becaf551f6"
+      ],
+      "intent": "comparison",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "$340K",
+        "$250K"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "How much revenue did the company make in Q4 2024?",
+      "expected_doc_ids": [
+        "output_q4-2024-business-review.md#8a3775b01d",
+        "output_q4-2024-business-review.md#982a6ace75"
+      ],
+      "intent": "definition",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "$2.8M"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "What was the average contract value in Q4 2024?",
+      "expected_doc_ids": [
+        "output_q4-2024-business-review.md#1044f8ec36",
+        "output_q4-2024-business-review.md#1d5bf6bcff"
+      ],
+      "intent": "definition",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "$82,300"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "What was the sales win rate in Q4 compared with Q3?",
+      "expected_doc_ids": [
+        "output_q4-2024-business-review.md#1044f8ec36"
+      ],
+      "intent": "comparison",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "42%",
+        "34%"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "How much did GlobalFinance Corp save per year with the document processing AI?",
+      "expected_doc_ids": [
+        "output_q4-2024-business-review.md#6dd6842156"
+      ],
+      "intent": "definition",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "$2.4M"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "How much did HealthTech Solutions reduce medical record analysis time?",
+      "expected_doc_ids": [
+        "output_q4-2024-business-review.md#37ea125b17"
+      ],
+      "intent": "definition",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "45 minutes"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "How many requests per minute does the API gateway allow?",
+      "expected_doc_ids": [
+        "output_simple.md#d821d497d4",
+        "output_technical-architecture-guide.md#d821d497d4"
+      ],
+      "intent": "definition",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "1000"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "What encryption is used for data at rest and in transit?",
+      "expected_doc_ids": [
+        "output_simple.md#672e33d780",
+        "output_technical-architecture-guide.md#672e33d780"
+      ],
+      "intent": "definition",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "AES-256",
+        "TLS 1.3"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "How long does an access token stay valid after login?",
+      "expected_doc_ids": [
+        "output_simple.md#850961ebbd",
+        "output_simple.md#d821d497d4",
+        "output_technical-architecture-guide.md#850961ebbd",
+        "output_technical-architecture-guide.md#d821d497d4"
+      ],
+      "intent": "procedure",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "3600"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "What are the recovery time and recovery point objectives for the production database?",
+      "expected_doc_ids": [
+        "output_simple.md#7d14e40cd3",
+        "output_technical-architecture-guide.md#7d14e40cd3"
+      ],
+      "intent": "definition",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "< 1 hour",
+        "< 5 min"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "Which API endpoint does not require authentication?",
+      "expected_doc_ids": [
+        "output_simple.md#b0f1f635cb",
+        "output_technical-architecture-guide.md#b0f1f635cb"
+      ],
+      "intent": "definition",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "/v1/health"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "How long are hot data entries kept in the Redis cache?",
+      "expected_doc_ids": [
+        "output_simple.md#611603beff",
+        "output_technical-architecture-guide.md#611603beff"
+      ],
+      "intent": "definition",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "5-60 min"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "How does the canary deployment to production work?",
+      "expected_doc_ids": [
+        "output_simple.md#08f1b12e59",
+        "output_technical-architecture-guide.md#08f1b12e59"
+      ],
+      "intent": "procedure",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "5% traffic"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "Which databases does the platform use?",
+      "expected_doc_ids": [
+        "output_simple.md#c9686a8fc8",
+        "output_technical-architecture-guide.md#c9686a8fc8"
+      ],
+      "intent": "definition",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "PostgreSQL",
+        "Redis"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "What compliance requirements apply to every conversational AI implementation?",
+      "expected_doc_ids": [
+        "output_simple.md#153f57180b",
+        "output_technical-architecture-guide.md#153f57180b"
+      ],
+      "intent": "procedure",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "PII detection"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "How many people work at NeuralFlow AI?",
+      "expected_doc_ids": [
+        "output_company-overview.md#d8612e19ab",
+        "output_q4-2024-business-review.md#7fdd44bb55",
+        "output_q4-2024-business-review.md#8a3775b01d"
+      ],
+      "intent": "definition",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "47"
+      ],
+      "metadata": {
+        "type": "single-fact"
+      }
+    },
+    {
+      "query": "How does the 94% client retention rate in the company overview compare with the retention rate reported for Q4 2024?",
+      "expected_doc_ids": [
+        "output_company-overview.md#d8612e19ab",
+        "output_q4-2024-business-review.md#8a3775b01d"
+      ],
+      "intent": "comparison",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "94%",
+        "96%"
+      ],
+      "metadata": {
+        "type": "multi-hop"
+      }
+    },
+    {
+      "query": "What is the new ConversePro launch date and what extra work justified the delay?",
+      "expected_doc_ids": [
+        "output_meeting-notes-2025-01-08.md#3dc66379ea",
+        "output_meeting-notes-2025-01-08.md#d6385d8670"
+      ],
+      "intent": "deadline",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "March 15",
+        "audit logging"
+      ],
+      "metadata": {
+        "type": "multi-hop"
+      }
+    },
+    {
+      "query": "Which enterprise features did ConversePro beta customers ask for, and when are they due in the Q1 roadmap?",
+      "expected_doc_ids": [
+        "output_meeting-notes-2025-01-08.md#3dc66379ea",
+        "output_meeting-notes-2025-01-08.md#ae33897a93",
+        "output_meeting-notes-2025-01-08.md#b8486b3dd5"
+      ],
+      "intent": "deadline",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "RBAC",
+        "February 21"
+      ],
+      "metadata": {
+        "type": "multi-hop"
+      }
+    },
+    {
+      "query": "Does the Q4 business review agree with the January 8 meeting on the ConversePro launch timing?",
+      "expected_doc_ids": [
+        "output_meeting-notes-2025-01-08.md#d6385d8670",
+        "output_q4-2024-business-review.md#78fd33b2ca"
+      ],
+      "intent": "comparison",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "March"
+      ],
+      "metadata": {
+        "type": "multi-hop"
+      }
+    },
+    {
+      "query": "How much revenue did DocFlow AI bring in during its first quarter, and how does it compare with its MRR target?",
+      "expected_doc_ids": [
+        "output_meeting-notes-2025-01-08.md#becaf551f6",
+        "output_q4-2024-business-review.md#b1d59f3655"
+      ],
+      "intent": "comparison",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "$340K",
+        "$250K"
+      ],
+      "metadata": {
+        "type": "multi-hop"
+      }
+    },
+    {
+      "query": "How many pilot customers did DocFlow AI sign, and how many active customers did it have against its target?",
+      "expected_doc_ids": [
+        "output_meeting-notes-2025-01-08.md#becaf551f6",
+        "output_q4-2024-business-review.md#1044f8ec36"
+      ],
+      "intent": "comparison",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "47",
+        "30"
+      ],
+      "metadata": {
+        "type": "multi-hop"
+      }
+    },
+    {
+      "query": "Which security mechanisms protect the platform, covering both encryption and token-based authentication?",
+      "expected_doc_ids": [
+        "output_simple.md#672e33d780",
+        "output_simple.md#850961ebbd",
+        "output_technical-architecture-guide.md#672e33d780",
+        "output_technical-architecture-guide.md#850961ebbd"
+      ],
+      "intent": "procedure",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "JWT",
+        "AES-256"
+      ],
+      "metadata": {
+        "type": "multi-hop"
+      }
+    },
+    {
+      "query": "Which controls cover conversational AI chatbots, from PII detection to audit logs?",
+      "expected_doc_ids": [
+        "output_simple.md#153f57180b",
+        "output_simple.md#672e33d780",
+        "output_simple.md#850961ebbd",
+        "output_technical-architecture-guide.md#153f57180b",
+        "output_technical-architecture-guide.md#672e33d780",
+        "output_technical-architecture-guide.md#850961ebbd"
+      ],
+      "intent": "procedure",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "PII detection",
+        "Audit Logs"
+      ],
+      "metadata": {
+        "type": "multi-hop"
+      }
+    },
+    {
+      "query": "What stack does the RAG pipeline use and which databases does the platform run on?",
+      "expected_doc_ids": [
+        "output_simple.md#4a905a2d53",
+        "output_simple.md#c9686a8fc8",
+        "output_technical-architecture-guide.md#4a905a2d53",
+        "output_technical-architecture-guide.md#c9686a8fc8"
+      ],
+      "intent": "definition",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "Pinecone",
+        "PostgreSQL"
+      ],
+      "metadata": {
+        "type": "multi-hop"
+      }
+    },
+    {
+      "query": "Which industries does NeuralFlow AI focus on, and which one made up the largest share of the Q4 market expansion?",
+      "expected_doc_ids": [
+        "output_company-overview.md#d8612e19ab",
+        "output_q4-2024-business-review.md#37ea125b17"
+      ],
+      "intent": "comparison",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "Financial",
+        "36%"
+      ],
+      "metadata": {
+        "type": "multi-hop"
+      }
+    },
+    {
+      "query": "What MRR growth is targeted for Q1 2025 according to the Q4 review and the January go-to-market plan?",
+      "expected_doc_ids": [
+        "output_meeting-notes-2025-01-08.md#496d191454",
+        "output_q4-2024-business-review.md#982a6ace75"
+      ],
+      "intent": "comparison",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "$1.15M",
+        "$1.35M"
+      ],
+      "metadata": {
+        "type": "multi-hop"
+      }
+    },
+    {
+      "query": "Who owns the batch processing API prioritization and when is it due?",
+      "expected_doc_ids": [
+        "output_meeting-notes-2025-01-08.md#359aa348fa",
+        "output_meeting-notes-2025-01-08.md#b8486b3dd5"
+      ],
+      "intent": "deadline",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "Sarah",
+        "January 31"
+      ],
+      "metadata": {
+        "type": "multi-hop"
+      }
+    },
+    {
+      "query": "How do I configure a Kubernetes ingress controller?",
+      "expected_doc_ids": [],
+      "intent": "out_of_scope",
+      "difficulty": "hard",
+      "metadata": {
+        "type": "out-of-scope"
+      }
+    },
+    {
+      "query": "What is the capital of France?",
+      "expected_doc_ids": [],
+      "intent": "out_of_scope",
+      "difficulty": "easy",
+      "metadata": {
+        "type": "out-of-scope"
+      }
+    },
+    {
+      "query": "What is the current stock price of NeuralFlow AI?",
+      "expected_doc_ids": [],
+      "intent": "out_of_scope",
+      "difficulty": "medium",
+      "metadata": {
+        "type": "out-of-scope"
+      }
+    },
+    {
+      "query": "What salary does the CTO earn?",
+      "expected_doc_ids": [],
+      "intent": "out_of_scope",
+      "difficulty": "medium",
+      "metadata": {
+        "type": "out-of-scope"
+      }
+    },
+    {
+      "query": "Give me a recipe for sourdough bread.",
+      "expected_doc_ids": [],
+      "intent": "out_of_scope",
+      "difficulty": "easy",
+      "metadata": {
+        "type": "out-of-scope"
+      }
+    }
+  ],
+  "metadata": {
+    "language": "en",
+    "chunk_key": "source#sha1(content.strip())[:10]"
+  }
+}

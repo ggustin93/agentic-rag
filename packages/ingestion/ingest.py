@@ -13,6 +13,7 @@ import glob
 import logging
 import sys
 from datetime import datetime
+from pathlib import Path
 from typing import List, Optional
 
 from dotenv import load_dotenv
@@ -453,8 +454,12 @@ class DocumentIngestionPipeline:
             )
 
         # Filter out examples/, web/, and archived/ directories (not documents to ingest)
+        # (matched relative to the documents folder, so the folder itself may live under examples/)
+        skip = {"examples", "web", "archived"}
         files = [
-            f for f in files if "/examples/" not in f and "/web/" not in f and "/archived/" not in f
+            f
+            for f in files
+            if not skip & set(Path(f).relative_to(self.documents_folder).parts[:-1])
         ]
 
         return sorted(files)

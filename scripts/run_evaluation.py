@@ -85,6 +85,7 @@ from packages.core.evaluation import (  # noqa: E402
     UnbiasedEvaluationReport,
     UnbiasedRAGEvaluator,
 )
+from packages.core.evaluation.ground_truth import resolve_chunk_keys  # noqa: E402
 from packages.ingestion.embedder import EmbeddingGenerator  # noqa: E402
 from packages.utils.supabase_client import SupabaseRestClient  # noqa: E402
 
@@ -946,6 +947,19 @@ async def main() -> None:
     print("\nInitializing RAG components...")
     db_client = SupabaseRestClient()
     await db_client.initialize()
+
+    # Stable chunk keys (source#hash) in the ground truth -> real chunk IDs of this database
+    if any("#" in i for q in dataset for i in q.expected_doc_ids):
+        rows = (
+            db_client.client.table("chunks").select("id,content,documents(source)").execute().data
+        )
+        resolve_chunk_keys(
+            dataset,
+            (
+                {"id": r["id"], "content": r["content"], "source": r["documents"]["source"]}
+                for r in rows
+            ),
+        )
 
     embedder = EmbeddingGenerator()
     evaluator = RAGEvaluator(db_client, embedder, default_k=args.k)

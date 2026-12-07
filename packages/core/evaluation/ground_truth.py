@@ -4,12 +4,13 @@ Provides data structures and utilities for managing evaluation datasets
 with queries and their expected relevant documents/chunks.
 """
 
+import hashlib
 import json
 import logging
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Optional, Set
+from typing import Any, Dict, Iterable, Iterator, List, Optional, Set
 
 logger = logging.getLogger(__name__)
 
@@ -74,7 +75,7 @@ class QueryGroundTruth:
         """Convert to dictionary (JSON serialization)."""
         result = {
             "query": self.query,
-            "expected_doc_ids": list(self.expected_doc_ids),
+            "expected_doc_ids": sorted(self.expected_doc_ids),
             "intent": self.intent.value,
             "difficulty": self.difficulty.value,
         }
@@ -260,6 +261,42 @@ class GroundTruthDataset:
                 f"(avg {stats['avg_expected_keywords']:.1f} keywords/query)"
             )
         return "\n".join(filter(None, lines))
+
+
+def chunk_key(source: str, content: str) -> str:
+    """Stable chunk key ``<source file name>#<sha1(content)[:10]>``.
+
+    Chunk UUIDs are regenerated at every ingestion, so ground truth stores this key instead.
+    The same document and chunker settings always give the same key. If the text of a chunk
+    changes, its key stops resolving (loud failure) instead of silently pointing elsewhere.
+    The source name is part of the key because the same text can appear in several documents.
+    """
+    return f"{Path(source).name}#{hashlib.sha1(content.strip().encode()).hexdigest()[:10]}"
+
+
+def resolve_chunk_keys(dataset: GroundTruthDataset, chunks: Iterable[Dict[str, Any]]) -> None:
+    """Replace stable chunk keys in ``expected_doc_ids`` with the real chunk IDs (in place).
+
+    Args:
+        dataset: Dataset whose ``expected_doc_ids`` may hold ``chunk_key`` values (they contain
+            ``#``); any other ID is left untouched.
+        chunks: Rows of the ingested chunks, each with ``id``, ``content`` and ``source``.
+
+    Raises:
+        ValueError: If a key matches no ingested chunk (corpus or chunking changed).
+    """
+    ids_by_key: Dict[str, Set[str]] = {}
+    for c in chunks:
+        ids_by_key.setdefault(chunk_key(c["source"], c["content"]), set()).add(str(c["id"]))
+
+    missing = {k for q in dataset for k in q.expected_doc_ids if "#" in k and k not in ids_by_key}
+    if missing:
+        raise ValueError(f"Ground truth keys match no ingested chunk: {sorted(missing)}")
+
+    for q in dataset:
+        q.expected_doc_ids = set().union(
+            *(ids_by_key[k] if "#" in k else {k} for k in q.expected_doc_ids)
+        )
 
 
 def create_sample_dataset() -> GroundTruthDataset:

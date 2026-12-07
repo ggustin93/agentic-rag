@@ -330,7 +330,17 @@ as a string; return `null` from the renderer to fall back to the generic badge.
 
 ## Evaluation
 
-No ground truth is shipped; build one for your own documents, then measure.
+A committed ground truth covers the demo corpus. With Docker, the Supabase CLI and `psql` installed,
+this measures retrieval quality on a disposable local database (about 0.1 USD of OpenAI calls):
+
+```bash
+make demo-db        # local Supabase + schema + migrations + ingest data/examples/output/
+make eval-demo      # IR metrics + LLM-as-judge -> data/evaluation/eval_demo*.json
+make demo-db-stop   # delete the local database
+```
+
+Details, query types and reference numbers: `data/evaluation/README.md`. For your own documents,
+build your own ground truth, then measure:
 
 ```bash
 # 1. Generate an example dataset from the demo corpus, to see the format

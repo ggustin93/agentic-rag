@@ -6,12 +6,16 @@ Tests QueryGroundTruth and GroundTruthDataset classes.
 import tempfile
 from pathlib import Path
 
+import pytest
+
 from packages.core.evaluation.ground_truth import (
     GroundTruthDataset,
     QueryDifficulty,
     QueryGroundTruth,
     QueryIntent,
+    chunk_key,
     create_sample_dataset,
+    resolve_chunk_keys,
 )
 
 
@@ -127,3 +131,51 @@ class TestGroundTruthDataset:
         assert "by_intent" in stats
         assert "by_difficulty" in stats
         assert "avg_expected_docs" in stats
+
+
+class TestStableChunkKeys:
+    """Ground truth survives re-ingestion because it stores source#hash, not chunk UUIDs."""
+
+    def test_chunk_key_ignores_path_and_edge_whitespace(self):
+        assert chunk_key("a/b/doc.md", " hello\n") == chunk_key("doc.md", "hello")
+        assert chunk_key("doc.md", "hello") != chunk_key("doc.md", "hello!")
+        assert chunk_key("doc.md", "hello") != chunk_key("copy.md", "hello")
+
+    def test_resolve_replaces_keys_with_current_ids(self):
+        key = chunk_key("doc.md", "text")
+        dataset = GroundTruthDataset(
+            name="t",
+            version="1",
+            queries=[QueryGroundTruth(query="q", expected_doc_ids={key, "plain-uuid"})],
+        )
+        # Same corpus ingested twice gets different UUIDs, the key resolves to the current one
+        for new_id in ("uuid-1", "uuid-2"):
+            dataset.queries[0].expected_doc_ids = {key, "plain-uuid"}
+            resolve_chunk_keys(dataset, [{"id": new_id, "content": "text", "source": "doc.md"}])
+            assert dataset.queries[0].expected_doc_ids == {new_id, "plain-uuid"}
+
+    def test_resolve_fails_loudly_on_unknown_key(self):
+        dataset = GroundTruthDataset(
+            name="t",
+            version="1",
+            queries=[QueryGroundTruth(query="q", expected_doc_ids={"doc.md#deadbeef00"})],
+        )
+        with pytest.raises(ValueError, match="deadbeef00"):
+            resolve_chunk_keys(dataset, [{"id": "1", "content": "other", "source": "doc.md"}])
+
+
+class TestDemoGroundTruthFile:
+    """Sanity checks on the committed demo ground truth (no database needed)."""
+
+    def test_demo_dataset_shape(self):
+        dataset = GroundTruthDataset.from_json(
+            Path(__file__).resolve().parents[5] / "data/evaluation/demo_ground_truth.json"
+        )
+        types = {q.query: q.metadata["type"] for q in dataset}
+        assert 30 <= len(dataset) <= 40
+        assert set(types.values()) == {"single-fact", "multi-hop", "out-of-scope"}
+        for q in dataset:
+            kind = q.metadata["type"]
+            assert (kind == "out-of-scope") == (q.intent == QueryIntent.OUT_OF_SCOPE)
+            assert bool(q.expected_doc_ids) == (kind != "out-of-scope")
+            assert kind != "multi-hop" or len(q.expected_doc_ids) >= 2

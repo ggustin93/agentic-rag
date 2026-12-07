@@ -367,10 +367,13 @@ class UnbiasedRAGEvaluator:
         latency_ms = (time.perf_counter() - start_time) * 1000
 
         # Calculate unbiased metrics based on LLM judge
-        unbiased_metrics = calculate_all_metrics(
-            retrieved_ids=retrieved_ids,
-            relevant_ids=llm_relevant_ids,
-            k=k,
+        # Nothing judged relevant (or nothing retrieved) is a miss, not the vacuous perfect score
+        # calculate_all_metrics gives an empty relevant set: out-of-scope queries are excluded
+        # upstream, so every evaluated query has relevant content in the corpus.
+        unbiased_metrics = (
+            calculate_all_metrics(retrieved_ids=retrieved_ids, relevant_ids=llm_relevant_ids, k=k)
+            if llm_relevant_ids
+            else RetrievalMetrics(0, 0, 0, 0, 0, k)
         )
 
         # Calculate biased metrics for comparison (if expected_doc_ids available)

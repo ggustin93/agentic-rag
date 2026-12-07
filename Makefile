@@ -1,4 +1,4 @@
-.PHONY: help install lint format test test-backend test-frontend test-unit test-integration run run-backend run-frontend ingest pre-commit pre-commit-install pre-commit-update docker-build docker-up docker-down docker-clean clean
+.PHONY: help install lint format test test-backend test-frontend test-unit test-integration run run-backend run-frontend ingest demo-db eval-demo demo-db-stop pre-commit pre-commit-install pre-commit-update docker-build docker-up docker-down docker-clean clean
 
 BACKEND_DIR := services/api
 FRONTEND_DIR := services/web
@@ -77,6 +77,27 @@ ingest: ## Ingest documents into vector DB (interactive - asks about cleaning)
 	echo ""; \
 	echo "✅ Document ingestion complete!"; \
 	echo "════════════════════════════════════════════════════════════"
+
+# Disposable local Supabase for the demo corpus. demo-db resets it first, so it is repeatable.
+# DEMO_ENV overrides .env: these targets only ever talk to the local stack.
+DEMO_DB_URL := postgresql://postgres:postgres@127.0.0.1:54322/postgres
+DEMO_ENV = DATABASE_URL=$(DEMO_DB_URL) SUPABASE_URL=http://127.0.0.1:54321 \
+	SUPABASE_SERVICE_KEY="$$(supabase status -o env | sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"/\1/p')"
+
+demo-db: ## Start local Supabase (Docker), apply schema + migrations, ingest ONLY the demo corpus
+	supabase start
+	supabase db reset --local
+	psql $(DEMO_DB_URL) -q -v ON_ERROR_STOP=1 -f sql/schema.sql
+	for f in sql/migrations/*.sql; do psql $(DEMO_DB_URL) -q -v ON_ERROR_STOP=1 -f $$f || exit 1; done
+	psql $(DEMO_DB_URL) -q -c "GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;"
+	$(DEMO_ENV) .venv/bin/python -m packages.ingestion.ingest --documents data/examples/output/
+
+eval-demo: ## Retrieval (IR) + LLM-judge evaluation of the demo corpus (run make demo-db first)
+	$(DEMO_ENV) .venv/bin/python scripts/run_evaluation.py --dataset data/evaluation/demo_ground_truth.json --verbose --output data/evaluation/eval_demo.json
+	$(DEMO_ENV) .venv/bin/python scripts/run_evaluation.py --dataset data/evaluation/demo_ground_truth.json --llm-judge --max-queries 40 --output data/evaluation/eval_demo_judge.json
+
+demo-db-stop: ## Stop the local Supabase stack and delete its data
+	supabase stop --no-backup
 
 pre-commit: ## Run pre-commit on all files
 	.venv/bin/pre-commit run --all-files

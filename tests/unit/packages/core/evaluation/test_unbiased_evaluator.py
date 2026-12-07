@@ -301,6 +301,23 @@ class TestUnbiasedRAGEvaluator:
         assert "2" not in result.llm_relevant_ids  # Score 0.3 < threshold 0.5
 
     @pytest.mark.asyncio
+    async def test_nothing_judged_relevant_is_a_miss(self):
+        """No chunk judged relevant must score 0, not the vacuous perfect score."""
+        mock_scorer = MagicMock(spec=LLMRelevanceScorer)
+        mock_scorer.model = "gpt-5.4-mini"
+        mock_scorer.score_chunks_batch = AsyncMock(return_value=[ChunkRelevanceScore("1", 0.1)])
+        evaluator = UnbiasedRAGEvaluator(
+            db_client=MockDBClient(results=[{"chunk_id": "1", "content": "unrelated"}]),
+            embedder=MockEmbedder(),
+            scorer=mock_scorer,
+        )
+
+        result = await evaluator.evaluate_query(QueryGroundTruth(query="q", expected_doc_ids={"9"}))
+
+        assert result.unbiased_metrics.hit_rate == 0
+        assert result.unbiased_metrics.mrr == 0
+
+    @pytest.mark.asyncio
     async def test_evaluate_dataset(self):
         """Should evaluate entire dataset."""
         search_results = [
