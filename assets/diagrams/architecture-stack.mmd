@@ -37,7 +37,7 @@ flowchart LR
     REGISTRY -.->|"configures"| AGENTS
     ROUTER ==>|"selects one"| AGENTS
 
-    KNOW --> SEARCH
+    KNOW <==>|"search · judge · retry"| SEARCH
     WEATHER --> WTOOL
 
     AGENTS -.->|"LLM calls"| MODELS

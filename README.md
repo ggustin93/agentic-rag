@@ -1,23 +1,47 @@
-# Agentic RAG (Next.js + FastAPI)
+# Agentic RAG
 
-A full-stack multi-agent assistant: question answering with citations over your own documents,
-plus tool-using PydanticAI agents that each get their own UI in the chat. "Agentic" here means each
-agent decides when and how to call its scoped tools (search, external APIs); which agent answers is
-chosen by an explicit `@mention`, not by an autonomous planner.
-Documents are parsed with Docling, chunked and embedded into Supabase pgvector. At query time a
-PydanticAI agent searches the index with hybrid retrieval (vector + full-text, fused with RRF,
-title boost and an optional cross-encoder reranker) and streams a cited answer to a Next.js chat UI
-over Server-Sent Events. The repository also ships an evaluation framework to measure retrieval and
-answer quality on your own ground truth.
+Question answering with citations over your own documents, built around an agentic retrieval loop:
+the agent searches, judges what came back, and reformulates or decomposes the question and searches
+again before it answers. The stack is Next.js, FastAPI, PydanticAI and Supabase pgvector.
 
-| Home | Weather agent with its custom UI |
+**What "agentic" means here.** Retrieval is not a fixed step that runs once before generation. The
+language model drives it through tool calls, within a per-turn budget:
+
+1. **Search.** The agent calls `search_knowledge_base` with a query of its own wording. It may skip
+   the search when the message needs no documents (a greeting, a question about its capabilities).
+2. **Judge.** Each result carries a relevance score and a low-confidence marker. The agent decides
+   whether the retrieved passages answer the question.
+3. **Rewrite and retry.** When results are weak, or the question has several parts, the agent
+   reformulates the query or issues one query per part, up to `MAX_TOOL_CALLS_PER_TURN` calls.
+4. **Answer.** The answer cites passages from every search of the turn. Citation numbers are stable
+   across searches, and a question the corpus cannot answer is refused, not answered from memory.
+
+This is the grade, rewrite and retry pattern described in the
+[LangGraph agentic RAG tutorial](https://langchain-ai.github.io/langgraph/tutorials/rag/langgraph_agentic_rag/),
+implemented with PydanticAI's native tool loop and usage limits, without a graph framework. The scope
+is deliberately narrow: the loop governs retrieval. Which agent answers is chosen by an explicit
+`@mention`, not by a planner, and the second shipped agent (weather) exists to show how a tool-using
+agent with its own UI is added.
+
+**What is in the repository.**
+
+- Ingestion with Docling: parsing, token-aware chunking, embeddings in Supabase pgvector.
+- Hybrid retrieval in SQL: vector search and PostgreSQL full-text search fused with Reciprocal Rank
+  Fusion, then a title boost and an optional cross-encoder reranker.
+- A FastAPI backend that streams answers, tool calls and sources over Server-Sent Events, and a
+  Next.js chat UI that shows each search the agent ran and the passages it cited.
+- An evaluation toolkit with a reproducible benchmark on a fictional demo corpus
+  ([Evaluation](#evaluation)).
+
+| Multi-step retrieval | Tool-using agent with its own UI |
 |---|---|
-| ![Agentic RAG home](assets/screenshots/home.png) | ![Weather agent answer rendered as a custom WeatherCard](assets/screenshots/chat-weather.png) |
+| ![An answer built from two searches, with both queries and the cited sources shown](assets/screenshots/chat-multi-search.png) | ![Weather agent answer rendered as a custom WeatherCard](assets/screenshots/chat-weather.png) |
 
 ## Contents
 
 - [Features](#features)
 - [Architecture](#architecture)
+- [The retrieval loop](#the-retrieval-loop)
 - [Quick start](#quick-start)
 - [Configuration](#configuration)
 - [API endpoints](#api-endpoints)
@@ -26,6 +50,7 @@ answer quality on your own ground truth.
 - [Testing and CI](#testing-and-ci)
 - [Project structure](#project-structure)
 - [Known limitations](#known-limitations)
+- [References](#references)
 - [License](#license)
 
 ## Features
@@ -52,6 +77,8 @@ answer quality on your own ground truth.
 - Semantic cache in pgvector (`SEMANTIC_CACHE_ENABLED`, off by default).
 
 **Agents and API** (`packages/core`, `services/api`)
+- Multi-step retrieval loop for the `rag` agent: search, judge, reformulate or decompose, search
+  again, capped per turn ([The retrieval loop](#the-retrieval-loop)).
 - PydanticAI agents with `@mention` routing: `rag` (knowledge base, default) and `weather` (calls the
   Open-Meteo API, an example of an external-API tool).
 - Tool registry (`register_tool`) and agent factory (`create_rag_agent`) to add your own tools and agents.
@@ -68,13 +95,14 @@ answer quality on your own ground truth.
 
 **Web UI** (`services/web`)
 - Streaming chat that consumes the SSE stream with `fetch` and a `ReadableStream` reader.
+- Each search of a turn is listed with its query, so the retrieval path of an answer is visible.
 - Ranked source citations, and a document viewer (PDF, chunked text) that highlights the passages
   and keywords used for the answer.
 - Agent selector and per-agent settings.
 
 **Quality**
 - Evaluation framework in `packages/core/evaluation`: IR metrics, keyword metrics, RAGAS-style
-  generation metrics and an LLM-as-judge evaluator.
+  generation metrics and an LLM-as-judge evaluator, with a committed ground truth for the demo corpus.
 - Unit tests for Python and TypeScript, CI on GitHub Actions, Ruff and ESLint through pre-commit.
 
 ## Architecture
@@ -117,7 +145,7 @@ flowchart LR
     REGISTRY -.->|"configures"| AGENTS
     ROUTER ==>|"selects one"| AGENTS
 
-    KNOW --> SEARCH
+    KNOW <==>|"search · judge · retry"| SEARCH
     WEATHER --> WTOOL
 
     AGENTS -.->|"LLM calls"| MODELS
@@ -150,14 +178,37 @@ Diagram sources live in `assets/diagrams/`; `architecture-stack.png` is rendered
 **Ingestion (offline).** Files are converted to Markdown by Docling, split into chunks, optionally
 enriched with LLM context, embedded and stored in `documents` and `chunks` tables.
 
-**Query (runtime).** The API picks an agent from an optional `@mention`. The `rag` agent calls the
-`search_knowledge_base` tool:
+**Query (runtime).** The API picks an agent from an optional `@mention`. The `rag` agent runs the
+retrieval loop described in the next section. Each call to `search_knowledge_base` does the following:
 
 1. Optional query expansion, then the query is embedded.
 2. `hybrid_search` runs in Postgres: vector arm and full-text arm, fused with RRF.
 3. The top candidates are rescored by the reranker (if enabled).
 4. If the best score is under `OUT_OF_SCOPE_THRESHOLD`, the tool tells the agent to refuse.
-5. Title boost is applied, sources are formatted, and the LLM answer is streamed with citations.
+5. Title boost is applied and the passages are returned to the agent with their citation numbers.
+
+## The retrieval loop
+
+The loop is the model's own tool-calling loop, constrained by the prompt, the tool output and a usage
+limit. No orchestration framework is involved.
+
+| Step | Mechanism | Where |
+|------|-----------|-------|
+| Decide whether to search | The system prompt allows an answer without a search only when no documents are needed | `packages/config/__init__.py`, `config/prompts/system_prompt.txt.example` |
+| Judge the results | Every passage is returned with its relevance and a `LOW CONFIDENCE` marker under the confidence threshold | `packages/core/tools/search_knowledge_base.py` |
+| Rewrite or decompose | The agent issues a new query, or one query per part of the question; calls in one model turn run in parallel | PydanticAI tool loop |
+| Stop | `UsageLimits(tool_calls_limit=MAX_TOOL_CALLS_PER_TURN)`, default 4 | `services/api/app/core/rag_wrapper.py` |
+| Cite | Sources accumulate over the turn and are deduplicated by chunk; a chunk keeps the number it first received | `RAGContext.register_source` in `packages/core/types.py` |
+
+When the budget is exhausted, the pending tool calls are dropped and the model is asked once for a
+final answer from the passages already retrieved. If it still cannot answer, the turn ends with the
+refusal message. The stream never ends on an unhandled error. Every search embeds its own query, and
+the `sources` event lists passages in citation order, so `[n]` in the answer is the n-th source.
+
+The behaviour is covered by unit tests that script the model with PydanticAI's `FunctionModel` and run
+the real tool and stream wrapper (`tests/unit/services/api/test_agentic_loop.py`,
+`tests/unit/packages/core/test_multi_search.py`): one search, no search, re-search after a weak
+result, citations across two searches, the budget, and a refusal that hides its sources.
 
 ## Quick start
 
@@ -194,17 +245,18 @@ make install
 cp config/prompts/system_prompt.txt.example config/prompts/system_prompt.txt
 cp config/prompts/query_expansion.txt.example config/prompts/query_expansion.txt
 
-# 5. Ingest the fictional demo corpus. Copying it under data/raw/ lets the document viewer find the files.
+# 5. Ingest the fictional demo corpus.
 #    This deletes any existing documents first; add --no-clean to append instead.
-cp data/examples/output/*.md data/raw/documents/
-.venv/bin/python -m packages.ingestion.ingest --documents data/raw/documents/
+.venv/bin/python -m packages.ingestion.ingest --documents data/examples/output/
 
 # 6. Start the backend (:8000) and the frontend (:3000)
 make run
 ```
 
-Open http://localhost:3000 and ask, for example, "When was NeuralFlow AI founded?". The API docs
-are at http://localhost:8000/docs.
+Open http://localhost:3000 and ask, for example, "When was NeuralFlow AI founded?". A two-part
+question such as "Which enterprise features did ConversePro beta customers ask for, and what MRR
+growth is targeted for Q1 2025?" shows the loop: the answer lists the two searches it ran. The API
+docs are at http://localhost:8000/docs.
 
 Notes:
 - The migrations in `sql/migrations/` (`001` to `006`) are the single source of truth for schema changes
@@ -233,7 +285,7 @@ Defaults when a variable is unset:
 | `EMBEDDING_MODEL` | `text-embedding-3-small` | Embedding model (the schema expects 1536 dimensions) |
 | `SEARCH_DEFAULT_LIMIT` | `8` | Chunks retrieved per query |
 | `SEARCH_MAX_LIMIT` | `100` | Upper bound for the limit |
-| `MAX_TOOL_CALLS_PER_TURN` | `4` | Cap on searches per agent turn (the agent may re-search or decompose within it) |
+| `MAX_TOOL_CALLS_PER_TURN` | `4` | Tool-call budget per agent turn; the agent may re-search or decompose within it |
 | `SEARCH_SIMILARITY_THRESHOLD` | `0.50` | Minimum vector similarity, applied in SQL |
 | `OUT_OF_SCOPE_THRESHOLD` | `0.50` | Best score under this: the query is refused |
 | `MAX_CHUNKS_PER_DOCUMENT` | `5` | Source diversity cap |
@@ -265,7 +317,7 @@ All routes are under `/api/v1` except `GET /health`. Interactive docs are at `/d
 | GET | `/api/v1/agents` | List agents |
 | GET | `/api/v1/agents/current` | Current agent |
 | POST | `/api/v1/agents/switch/{agent_id}` | Switch agent |
-| GET | `/api/v1/documents/{file_path}` | Serve a document found under `data/raw/` or `data/processed/` |
+| GET | `/api/v1/documents/{file_path}` | Serve a document found under `data/raw/`, `data/processed/` or the demo corpus |
 | GET | `/api/v1/system/config` | Active LLM, embedding, chunking and search settings |
 | GET | `/api/v1/system/models` | Models offered in the UI |
 | GET | `/api/v1/system/agents` | Agents with their effective configuration |
@@ -330,8 +382,12 @@ as a string; return `null` from the renderer to fall back to the generic badge.
 
 ## Evaluation
 
-A committed ground truth covers the demo corpus. With Docker, the Supabase CLI and `psql` installed,
-this measures retrieval quality on a disposable local database (about 0.1 USD of OpenAI calls):
+### Reproducible benchmark on the demo corpus
+
+The repository ships a hand-labelled ground truth for the fictional demo corpus (5 documents, 41
+chunks): 39 queries, of which 22 single-fact, 12 multi-hop (the answer is spread over at least two
+chunks) and 5 out-of-scope. With Docker, the Supabase CLI and `psql` installed, three commands
+measure retrieval on a disposable local database, for about 0.1 USD of OpenAI calls:
 
 ```bash
 make demo-db        # local Supabase + schema + migrations + ingest data/examples/output/
@@ -339,8 +395,39 @@ make eval-demo      # IR metrics + LLM-as-judge -> data/evaluation/eval_demo*.js
 make demo-db-stop   # delete the local database
 ```
 
-Details, query types and reference numbers: `data/evaluation/README.md`. For your own documents,
-build your own ground truth, then measure:
+Reference run: default settings, single-shot retrieval (one `hybrid_search` call per query, no
+reranker, no retrieval loop), 34 in-scope queries.
+
+| Metric | Hand labels | LLM judge |
+|--------|-------------|-----------|
+| Hit@10 (95% Wilson interval) | 0.56 (0.39 to 0.71) | 0.65 (0.48 to 0.79) |
+| MRR | 0.49 | 0.51 |
+| NDCG@10 | 0.42 | 0.54 |
+| Recall@10 | 0.43 | not applicable |
+| Precision@10 | 0.08 | 0.11 |
+
+How to read these numbers:
+
+- **The default similarity threshold dominates the result.** At `SEARCH_SIMILARITY_THRESHOLD=0.50`,
+  11 of the 34 in-scope queries retrieve nothing, and these account for 11 of the 15 misses against
+  the hand labels. With the threshold at 0.30, Hit@10 is 0.88 (0.73 to 0.95) and MRR 0.76.
+- **On this corpus the measurement covers the vector arm only.** The full-text arm uses the
+  PostgreSQL `french` configuration and requires every word of the query to match; none of the 34
+  English questions matches a chunk, so the fused ranking equals the vector ranking here.
+- **The sample is small.** With 34 queries, one query moves Hit@10 by three points. The intervals
+  are wide and no comparison between query types is supported.
+- **Neither column is ground truth.** The labels come from a single annotator following a written
+  rule; the LLM judge is lenient and marks some passages relevant that do not contain the answer.
+- **Out-of-scope queries are not scored here.** Refusal is an answer-level behaviour.
+
+These figures describe the single-shot baseline. Not yet measured: a comparison of vector-only,
+hybrid and reranked retrieval with confidence intervals, and the effect of the retrieval loop on
+answer quality, number of searches, latency and cost. The labelling rule, the stable chunk keys and
+the full method are in [`data/evaluation/README.md`](data/evaluation/README.md).
+
+### Your own documents
+
+Build a ground truth for your own corpus, then measure:
 
 ```bash
 # 1. Generate an example dataset from the demo corpus, to see the format
@@ -413,6 +500,7 @@ the same name.
 │   ├── api/               # FastAPI app (see services/api/README.md)
 │   └── web/               # Next.js 15 app (see services/web/README.md)
 ├── sql/                   # schema.sql, migrations/001-006, removeDocuments.sql
+├── supabase/              # Minimal local Supabase config for the demo benchmark
 ├── tests/                 # unit/, integration/, benchmarks/
 ├── docker-compose.yml
 ├── Makefile
@@ -421,6 +509,13 @@ the same name.
 
 ## Known limitations
 
+- **The loop is prompt-driven.** The model decides when results are good enough; there is no separate
+  grader model. The budget counts every tool call of the turn, and a parallel batch that would exceed
+  it is dropped as a whole. A model that writes text in the same message as a tool call ends the turn
+  on that text; the prompt forbids it, which reduces the risk without removing it.
+- **The default similarity threshold is strict.** On the demo corpus, a third of the in-scope
+  benchmark queries retrieve nothing at `SEARCH_SIMILARITY_THRESHOLD=0.50`
+  ([Evaluation](#evaluation)). Tune it on your own corpus.
 - **Full-text search is configured for French.** `sql/schema.sql` and the migrations build the
   full-text index and queries with the `'french'` text-search configuration. For another language,
   replace it in the schema, in migrations `002`, `003`, `005` and `006`, and re-create the index.
@@ -441,3 +536,16 @@ the same name.
 ## License
 
 Released under the Apache License 2.0. See [LICENSE](LICENSE).
+
+## References
+
+- LangGraph, [Agentic RAG tutorial](https://langchain-ai.github.io/langgraph/tutorials/rag/langgraph_agentic_rag/):
+  the grade, rewrite and retry pattern this loop follows.
+- G. V. Cormack, C. L. A. Clarke and S. Büttcher, "Reciprocal Rank Fusion outperforms Condorcet and
+  individual rank learning methods", SIGIR 2009: the fusion used by `hybrid_search`.
+- S. Es, J. James, L. Espinosa-Anke and S. Schockaert, "RAGAS: Automated Evaluation of Retrieval
+  Augmented Generation", 2023: the generation metrics (faithfulness, answer relevance).
+- Anthropic, [Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval), 2024: the
+  optional per-chunk context line added at ingestion.
+- [PydanticAI](https://ai.pydantic.dev/) (agents, tool loop, usage limits) and
+  [Docling](https://github.com/docling-project/docling) (document parsing and chunking).
