@@ -411,7 +411,8 @@ queries, mean with a 95% bootstrap interval over queries:
 | hybrid + reranker (opt-in) | 1.00 [1.00, 1.00] | 0.58 [0.47, 0.69] | 0.60 [0.52, 0.68] | 0.86 [0.78, 0.93] |
 | random chunks (chance level) | 0.35 | 0.13 | 0.12 | 0.20 |
 
-With the LLM judge instead of the hand labels, hybrid RRF scores Hit@10 0.97, MRR 0.77, NDCG@10 0.81.
+With the LLM judge instead of the hand labels, hybrid RRF scores Hit@10 0.97, MRR 0.77, NDCG@10 0.81
+(vector-only: 0.94, 0.73, 0.77).
 
 How to read these numbers:
 
@@ -431,34 +432,31 @@ How to read these numbers:
   following a written rule; the LLM judge is lenient.
 
 **Answers**, single-shot against the multi-step loop: the agent (`gpt-5.4-mini`) answers each
-question, an LLM judge (same model) scores the answer. Two runs per question, mean over questions
+question, an LLM judge (same model) scores the answer. Three runs per question, mean over questions
 with a 95% bootstrap interval:
 
 | Mode | Queries | Faithfulness | Relevance | Completeness | Keyword recall | Searches per answer |
 |---|---|---|---|---|---|---|
-| single-shot (one search) | all in-scope (34) | 0.96 [0.93, 0.99] | 0.93 [0.84, 1.00] | 0.89 [0.79, 0.97] | 0.85 [0.73, 0.95] | 0.97 |
-| multi-step loop (default) | all in-scope (34) | 0.94 [0.90, 0.98] | 0.99 [0.98, 1.00] | 0.94 [0.90, 0.98] | 0.89 [0.79, 0.97] | 1.09 |
-| single-shot | multi-hop (12) | 0.90 [0.80, 0.97] | 0.80 [0.57, 0.98] | 0.73 [0.51, 0.92] | 0.78 [0.54, 0.97] | 0.92 |
-| multi-step loop | multi-hop (12) | 0.89 [0.80, 0.96] | 0.98 [0.94, 1.00] | 0.86 [0.78, 0.93] | 0.90 [0.77, 1.00] | 1.29 |
+| single-shot (one search) | all in-scope (34) | 0.93 [0.85, 0.99] | 0.93 [0.85, 1.00] | 0.92 [0.82, 0.99] | 0.86 [0.74, 0.95] | 0.97 |
+| multi-step loop (default) | all in-scope (34) | 0.95 [0.92, 0.98] | 0.99 [0.97, 1.00] | 0.95 [0.92, 0.98] | 0.90 [0.80, 0.97] | 1.08 |
+| single-shot | multi-hop (12) | 0.92 [0.81, 0.99] | 0.81 [0.60, 0.99] | 0.77 [0.54, 0.96] | 0.74 [0.50, 0.93] | 0.92 |
+| multi-step loop | multi-hop (12) | 0.90 [0.82, 0.97] | 0.97 [0.93, 1.00] | 0.88 [0.80, 0.95] | 0.90 [0.77, 1.00] | 1.28 |
 
 How to read these numbers:
 
 - **The loop's gain is not established.** Paired over the 34 questions, loop minus single-shot is
-  +0.03 [-0.01, +0.08] on the mean judge score and +0.05 [-0.00, +0.12] on completeness; on the 12
-  multi-hop questions +0.10 [-0.01, +0.22]. Every interval contains or touches 0. On single-fact
-  questions the two modes are identical (one search each).
+  +0.04 [-0.01, +0.09] on the mean judge score; on the 12 multi-hop questions +0.08 [-0.03, +0.21].
+  Every interval contains or touches 0. On single-fact questions the two modes run one search each
+  and score the same within noise.
 - **Part of the single-shot deficit is an artefact.** With a cap of one search, a model that asks
-  for two searches at once has the whole batch refused (10 of 68 single-shot answers hit the cap,
-  2 ran no search at all). A fair single-shot would run the first search only; that mode does not
+  for two searches at once has the whole batch refused (16 of 102 single-shot answers hit the cap,
+  3 ran no search at all). A fair single-shot would run the first search only; that mode does not
   exist yet.
-- **What the loop costs:** 1.09 searches per answer instead of 1 (1.29 on multi-hop), about 7% more
-  input tokens, and no measurable latency difference overall (2.7 s in both modes; 3.1 s against
-  2.6 s on multi-hop).
-- **Out-of-scope questions (5):** declined 10 times out of 10 in both modes.
-- In single-shot mode 7 of 68 in-scope answers declined to answer, against 1 of 68 with the loop.
-- A third run of the loop gives the same picture (0.95 / 0.99 / 0.95 over three runs). The third
-  single-shot run was cut short by an API quota error and is excluded; its error records are in the
-  committed file. The agent and the judge are the same model, and the judge is lenient.
+- **What the loop costs:** 1.08 searches per answer instead of 1 (1.28 on multi-hop), about 5% more
+  input tokens, and no measurable latency difference (2.8 s against 2.9 s).
+- **Out-of-scope questions (5):** declined 15 times out of 15 in both modes.
+- In single-shot mode 8 of 102 in-scope answers declined to answer, against 1 of 102 with the loop.
+- The agent and the judge are the same model, and the judge is lenient.
 
 The labelling rule, the stable chunk keys, the threshold sweep, the out-of-scope leakage and the
 history of these numbers are in [`data/evaluation/README.md`](data/evaluation/README.md).

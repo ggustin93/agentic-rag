@@ -83,6 +83,10 @@ English full-text configuration (migration 007), reranker off. n = 34 in-scope q
 | Recall@10 | 0.86 | n/a |
 | Precision@10 | 0.16 | 0.20 |
 
+LLM judge per retrieval arm (`--llm-judge --search-mode vector`, file `eval_demo_judge_vector.json`):
+vector-only Hit@10 0.94, MRR 0.73, NDCG@10 0.77, against hybrid 0.97 / 0.77 / 0.81. One run each, no
+interval: read it as consistent with the hand-label table, not as a separate result.
+
 `make eval-ablation` (mean [95% bootstrap CI]):
 
 | Configuration | Hit@10 | MRR | NDCG@10 | Recall@10 |
@@ -120,35 +124,33 @@ How to read it:
 `run_evaluation.py --dataset data/evaluation/demo_ground_truth.json --eval-responses --max-queries 39
 --runs 3 [--single-shot]` with the `make eval-ablation` environment (`make -n eval-ablation` prints
 it). Agent and judge `gpt-5.4-mini`, defaults as above. Files: `eval_demo_answers_multi_step.json`
-(3 complete runs) and `eval_demo_answers_single_shot.json` (2 complete runs; 35 of the 39 queries of
-the third run failed on an API quota error and are recorded as errors). The comparison uses runs 1
-and 2 of both files. Mean over queries (runs averaged first), 95% bootstrap interval:
+and `eval_demo_answers_single_shot.json`, 3 runs each, no error record. Mean over queries (runs
+averaged first), 95% bootstrap interval:
 
 | Mode | Queries | Faithfulness | Relevance | Completeness | Keyword recall | Searches per answer |
 |---|---|---|---|---|---|---|
-| single-shot (one search) | all in-scope (34) | 0.96 [0.93, 0.99] | 0.93 [0.84, 1.00] | 0.89 [0.79, 0.97] | 0.85 [0.73, 0.95] | 0.97 |
-| multi-step loop (default) | all in-scope (34) | 0.94 [0.90, 0.98] | 0.99 [0.98, 1.00] | 0.94 [0.90, 0.98] | 0.89 [0.79, 0.97] | 1.09 |
-| single-shot | multi-hop (12) | 0.90 [0.80, 0.97] | 0.80 [0.57, 0.98] | 0.73 [0.51, 0.92] | 0.78 [0.54, 0.97] | 0.92 |
-| multi-step loop | multi-hop (12) | 0.89 [0.80, 0.96] | 0.98 [0.94, 1.00] | 0.86 [0.78, 0.93] | 0.90 [0.77, 1.00] | 1.29 |
+| single-shot (one search) | all in-scope (34) | 0.93 [0.85, 0.99] | 0.93 [0.85, 1.00] | 0.92 [0.82, 0.99] | 0.86 [0.74, 0.95] | 0.97 |
+| multi-step loop (default) | all in-scope (34) | 0.95 [0.92, 0.98] | 0.99 [0.97, 1.00] | 0.95 [0.92, 0.98] | 0.90 [0.80, 0.97] | 1.08 |
+| single-shot | multi-hop (12) | 0.92 [0.81, 0.99] | 0.81 [0.60, 0.99] | 0.77 [0.54, 0.96] | 0.74 [0.50, 0.93] | 0.92 |
+| multi-step loop | multi-hop (12) | 0.90 [0.82, 0.97] | 0.97 [0.93, 1.00] | 0.88 [0.80, 0.95] | 0.90 [0.77, 1.00] | 1.28 |
 
-Paired, loop minus single-shot, 34 queries: mean judge score +0.03 [-0.01, +0.08], completeness
-+0.05 [-0.00, +0.12], relevance +0.06 [+0.00, +0.15], faithfulness -0.02 [-0.07, +0.02], keyword
-recall +0.04 [-0.02, +0.12]. Multi-hop only (n=12): mean judge score +0.10 [-0.01, +0.22],
-completeness +0.13 [-0.02, +0.30]. No interval excludes 0.
+Paired, loop minus single-shot, 34 queries: mean judge score +0.04 [-0.01, +0.09], completeness
++0.03 [-0.03, +0.11], relevance +0.06 [-0.01, +0.14], faithfulness +0.02 [-0.04, +0.11], keyword
+recall +0.04 [-0.03, +0.12]. Multi-hop only (n=12): mean judge score +0.08 [-0.03, +0.21],
+completeness +0.11 [-0.06, +0.30], keyword recall +0.16 [+0.00, +0.36]. No interval excludes 0.
 
 - Hit over the union of everything retrieved in the turn (any labelled chunk): 1.00 with the loop,
   0.97 [0.91, 1.00] single-shot. The single-shot misses are the answers whose only search was
   refused by the cap, not a retrieval difference.
-- The cap artefact: in single-shot mode 10 of 68 in-scope answers hit the cap (a parallel batch of
-  two searches is refused whole) and 2 ran no search. Without those 2 records the paired difference
-  on the mean judge score is +0.01 [-0.02, +0.05].
-- Searches per answer: loop 1.09 [1.01, 1.18] (multi-hop 1.29 [1.08, 1.54]), single-shot 0.97.
-  Latency: 2.7 s [2.5, 2.9] in both modes. Input tokens per answer: 2,610 against 2,440. Cost in USD
-  is not reported: no price was passed (`--price-per-1m`).
-- Refusals: in-scope answers declined 1 of 68 (loop) and 7 of 68 (single-shot); out-of-scope
-  declined 10 of 10 in both.
-- Not done: the LLM-judge relevance of the vector-only arm (`--llm-judge --search-mode vector`)
-  failed on the same quota error; only the hybrid arm has judge scores.
+- The cap artefact: in single-shot mode 16 of 102 in-scope answers hit the cap (a parallel batch of
+  two searches is refused whole) and 3 ran no search. Without those 3 records the paired difference
+  on the mean judge score is +0.02 [-0.02, +0.06].
+- Searches per answer (all 39 queries): loop 1.08 [1.01, 1.18] (multi-hop 1.28 [1.06, 1.53]),
+  single-shot 0.97. Latency: 2.8 s [2.6, 3.1] with the loop, 2.9 s [2.7, 3.0] single-shot. Input
+  tokens per answer: 2,587 against 2,457. Cost in USD is not reported: no price was passed
+  (`--price-per-1m`).
+- Refusals: in-scope answers declined 1 of 102 (loop) and 8 of 102 (single-shot); out-of-scope
+  declined 15 of 15 in both.
 
 The sections below are kept as the history of how these defaults were reached. They were measured
 at threshold 0.50.
