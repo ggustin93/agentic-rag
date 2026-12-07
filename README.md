@@ -12,6 +12,9 @@ agent, are added through the same registry.
 
 Python 3.11 · PydanticAI · FastAPI · Next.js 15 · PostgreSQL/pgvector (Supabase)
 
+> **Status: advanced prototype.** It runs end to end, is tested and is measured on a small
+> benchmark. It is not hardened for production: see [8. Limitations](#8-limitations).
+
 ![The documentation agent answers a two-part question; the cited PDF is open with the cited passages highlighted](assets/screenshots/viewer-pdf.png)
 
 *Documentation agent: two searches for a two-part question. The cited PDF opens at the cited page,
@@ -35,18 +38,34 @@ Several specialised agents sit behind one registry. A message goes to the agent 
 `@mention`, or to the default agent (`rag`). One agent answers each message: there is no planner
 and agents do not call each other.
 
-| Agent | Tools | Interface for the tool result |
-|---|---|---|
-| `@rag` (default), documentation | `search_knowledge_base` | searches listed, ranked sources, document viewer |
-| `@weather` | `get_weather` (Open-Meteo API) | `WeatherCard`, with an hourly forecast |
-| yours, e.g. `@ticket` | any async Python function | your own component, or the generic badge |
+```mermaid
+flowchart LR
+    U(["User message"]) --> D{{"@mention?"}}
+    D -->|"@rag or none"| R["Documentation agent"]
+    D -->|"@weather"| W["Weather agent<br/>(example connector)"]
+    D -.->|"@ticket, @support, ..."| Y["Your agent"]
+    R --> RT["search_knowledge_base<br/>pgvector + full-text"]
+    W --> WT["get_weather<br/>public REST API"]
+    Y -.-> YT["your tools<br/>company API, ticketing, ..."]
+    RT --> RU["Sources + document viewer"]
+    WT --> WU["WeatherCard"]
+    YT -.-> YU["Your component"]
+```
+
+| Agent | Role | Tools | Interface for the tool result |
+|---|---|---|---|
+| `@rag` (default) | documentation: answers from your documents | `search_knowledge_base` | searches listed, ranked sources, document viewer |
+| `@weather` | **example** of a custom API connector | `get_weather` (Open-Meteo, a public API) | `WeatherCard`, with an hourly forecast |
+| yours, e.g. `@ticket` | your own systems | async Python functions calling your APIs | your own component, or the generic badge |
+
+The weather agent is only there to show the pattern on a public API. In a real deployment the
+same slot takes the organisation's own systems: an internal REST API, a ticketing system, a CRM.
 
 <img src="assets/screenshots/chat-weather.png" alt="Weather agent: the forecast rendered as a card with hourly values" width="560">
 
 *Weather agent: the result of its tool is rendered by a dedicated React component.*
 
-Any service reachable from an async Python function can be connected: a ticketing system, a CRM,
-a calendar, an internal REST API. A ticketing agent is not included; adding one takes four steps:
+A ticketing agent is not included; adding one takes four steps:
 
 1. **Tool.** `packages/core/tools/ticket_tool.py`: async functions taking `RunContext[RAGContext]`
    and returning a JSON string (as in `weather_tool.py`).
@@ -58,8 +77,9 @@ a calendar, an internal REST API. A ticketing agent is not included; adding one 
    (config, list, aliases), and optionally a `TicketCard` in the `toolRenderers` map of
    `ToolCallBadge.tsx`, keyed on the tool's function name.
 
-Not provided: per-user identity, a confirmation step before a write, MCP or OAuth. Credentials
-are read from the environment.
+Not provided: per-user identity, a confirmation step before a write, OAuth. Credentials are read
+from the environment. PydanticAI can also attach MCP servers as toolsets
+([docs](https://pydantic.dev/docs/ai/mcp/client/)); that is not wired in this repository.
 
 <details>
 <summary>Agent registration and the tool-to-interface contract</summary>
@@ -179,6 +199,17 @@ flowchart LR
 
 How the documentation agent searches. The model drives retrieval through tool calls, within a
 per-turn budget:
+
+```mermaid
+flowchart LR
+    Q(["Question"]) --> S["Search<br/>own query wording"]
+    S --> J{{"Results good enough?"}}
+    J -->|"no, budget left"| RW["Rewrite or<br/>decompose"]
+    RW --> S
+    J -->|"yes"| A(["Answer with citations"])
+    J -->|"nothing relevant"| X(["Refusal, no sources"])
+    J -->|"budget exhausted"| F["Final answer from<br/>passages already found"]
+```
 
 1. **Search.** The agent calls `search_knowledge_base` with a query of its own wording.
 2. **Judge.** Each result carries a relevance score and a low-confidence marker.
