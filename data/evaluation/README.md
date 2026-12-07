@@ -78,8 +78,8 @@ English full-text configuration (migration 007), reranker off. n = 34 in-scope q
 | Metric | IR (hand labels) | LLM judge |
 |--------|------------------|-----------|
 | Hit@10 | 1.00 | 0.97 |
-| MRR | 0.75 | 0.77 |
-| NDCG@10 | 0.72 | 0.81 |
+| MRR | 0.78 | 0.77 |
+| NDCG@10 | 0.74 | 0.81 |
 | Recall@10 | 0.86 | n/a |
 | Precision@10 | 0.16 | 0.20 |
 
@@ -93,14 +93,14 @@ interval: read it as consistent with the hand-label table, not as a separate res
 |---|---|---|---|---|
 | vector-only | 0.94 [0.85, 1.00] | 0.77 [0.65, 0.88] | 0.71 [0.60, 0.82] | 0.80 [0.69, 0.90] |
 | full-text-only | 1.00 [1.00, 1.00] | 0.66 [0.53, 0.78] | 0.63 [0.53, 0.72] | 0.81 [0.72, 0.89] |
-| hybrid RRF | 1.00 [1.00, 1.00] | 0.75 [0.64, 0.85] | 0.72 [0.64, 0.81] | 0.86 [0.78, 0.93] |
+| hybrid RRF | 1.00 [1.00, 1.00] | 0.78 [0.67, 0.88] | 0.74 [0.65, 0.83] | 0.86 [0.78, 0.93] |
 | hybrid + reranker (opt-in) | 1.00 [1.00, 1.00] | 0.58 [0.47, 0.69] | 0.60 [0.52, 0.68] | 0.86 [0.78, 0.93] |
 | random chunks (chance) | 0.35 [0.31, 0.40] | 0.13 [0.11, 0.15] | 0.12 [0.11, 0.13] | 0.20 [0.19, 0.21] |
 
-Paired difference against vector-only: hybrid RRF Hit@10 +0.06 [+0.00, +0.15], MRR -0.02 [-0.12,
-+0.08], NDCG@10 +0.01 [-0.07, +0.09], Recall@10 +0.06 [-0.01, +0.15]. Hybrid + reranker against
-hybrid RRF: MRR -0.17 [-0.30, -0.05], NDCG@10 -0.13 [-0.20, -0.05]. By type, hybrid RRF: single-fact
-(n=22) Hit@10 1.00, MRR 0.76 [0.63, 0.88]; multi-hop (n=12) Hit@10 1.00, MRR 0.73 [0.54, 0.90]; the
+Paired difference against vector-only: hybrid RRF Hit@10 +0.06 [+0.00, +0.15], MRR +0.01 [-0.08,
++0.10], NDCG@10 +0.03 [-0.05, +0.10], Recall@10 +0.06 [-0.01, +0.15]. Hybrid + reranker against
+hybrid RRF: MRR -0.20 [-0.33, -0.07], NDCG@10 -0.14 [-0.23, -0.06]. By type, hybrid RRF: single-fact
+(n=22) Hit@10 1.00, MRR 0.78 [0.65, 0.90]; multi-hop (n=12) Hit@10 1.00, MRR 0.77 [0.58, 0.94]; the
 two types are not separated.
 
 How to read it:
@@ -116,6 +116,11 @@ How to read it:
 - These runs include a fix to migration 007 found in review: the query words were stemmed twice
   (`agreed` became `agr` and no longer matched the indexed `agre`). Before the fix, full-text-only
   Hit@10 was 0.91 and hybrid 0.97 at 0.30. The history sections below predate the fix.
+- The hand-label numbers above also include a deterministic tie-break in the final ordering of
+  `hybrid_search` (fused scores tie often; ties are now broken by cosine similarity, then by id).
+  It moved hybrid MRR from 0.75 to 0.78. The LLM-judge columns and the answer-level runs were
+  measured just before it and were not repeated.
+- "Hit@10" is computed on the 8 chunks returned (limit 8), so it is a Hit@8.
 - The result files of these runs are committed next to this file (`eval_demo*.json`), each with the
   command and the date.
 
@@ -366,7 +371,7 @@ python scripts/annotate_ground_truth.py --status   # then replace placeholder ID
 | `ground_truth.json` | Annotated queries with expected_doc_ids for your own documents (you create it) |
 | `baseline.json` | Baseline metrics for comparison (`run_evaluation.py --baseline`) |
 | `sample_ground_truth.json` | Placeholder example generated from the demo corpus |
-| `eval_*.json` | Timestamped evaluation snapshots, including `eval_demo*.json` and `eval_demo_ablation.json` (git-ignored) |
+| `eval_*.json` | Timestamped evaluation snapshots, other than `eval_demo*.json` (git-ignored); the `eval_demo*.json` results of the demo benchmark are committed |
 
 ## Ground Truth Format
 

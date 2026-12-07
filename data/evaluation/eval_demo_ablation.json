@@ -6,7 +6,7 @@
     "single-fact": 22
   },
   "n_out_of_scope": 5,
-  "date": "2026-12-07T19:10:11",
+  "date": "2026-12-07T20:23:10",
   "command": "scripts/run_evaluation.py --dataset data/evaluation/demo_ground_truth.json --ablation --output data/evaluation/eval_demo_ablation.json",
   "parameters": {
     "embedding_model": "text-embedding-3-small",
@@ -340,27 +340,27 @@
         ]
       },
       "mrr": {
-        "mean": 0.7495098039215686,
+        "mean": 0.778921568627451,
         "ci": [
-          0.6441176470588235,
-          0.8504901960784313
+          0.6740196078431373,
+          0.8784313725490195
         ],
-        "diff": -0.01740196078431373,
+        "diff": 0.012009803921568625,
         "diff_ci": [
-          -0.11813725490196078,
-          0.0769730392156861
+          -0.08014705882352943,
+          0.09730392156862744
         ]
       },
       "ndcg": {
-        "mean": 0.7240573467032909,
+        "mean": 0.7421729404068984,
         "ci": [
-          0.6385969848155562,
-          0.8065466334740465
+          0.6535597771894064,
+          0.8252603162659229
         ],
-        "diff": 0.010518735753638167,
+        "diff": 0.02863432945724564,
         "diff_ci": [
-          -0.07125885191880177,
-          0.08889324605875495
+          -0.04709219996117056,
+          0.10144149072391227
         ]
       },
       "recall": {
@@ -403,27 +403,27 @@
             ]
           },
           "mrr": {
-            "mean": 0.7319444444444444,
+            "mean": 0.7736111111111111,
             "ci": [
-              0.5416319444444444,
-              0.9027777777777778
+              0.5805555555555556,
+              0.9444444444444443
             ],
-            "diff": -0.035416666666666666,
+            "diff": 0.006250000000000001,
             "diff_ci": [
-              -0.20833333333333334,
-              0.11736111111111112
+              -0.1527777777777778,
+              0.13749999999999998
             ]
           },
           "ndcg": {
-            "mean": 0.6355295005403575,
+            "mean": 0.6543873660012672,
             "ci": [
-              0.4842543565895764,
-              0.783888735061062
+              0.4932869139769879,
+              0.807226992326318
             ],
-            "diff": -0.03312343825243993,
+            "diff": -0.0142655727915302,
             "diff_ci": [
-              -0.16724274361658664,
-              0.09834069096143841
+              -0.1433874299776559,
+              0.10714679101049138
             ]
           },
           "recall": {
@@ -466,27 +466,27 @@
             ]
           },
           "mrr": {
-            "mean": 0.759090909090909,
+            "mean": 0.7818181818181817,
             "ci": [
-              0.6318181818181818,
-              0.8787878787878788
+              0.6545454545454545,
+              0.9015151515151515
             ],
-            "diff": -0.007575757575757584,
+            "diff": 0.015151515151515145,
             "diff_ci": [
-              -0.13181818181818183,
-              0.11212121212121211
+              -0.10454545454545454,
+              0.12424242424242425
             ]
           },
           "ndcg": {
-            "mean": 0.7723452627921638,
+            "mean": 0.7900559809917881,
             "ci": [
-              0.6747148452765456,
-              0.8625538058308975
+              0.6909863332008879,
+              0.8804291982232151
             ],
-            "diff": 0.03432355793877167,
+            "diff": 0.05203427613839609,
             "diff_ci": [
-              -0.0634863493140272,
-              0.12991115332609793
+              -0.0390439917798729,
+              0.14034250309176177
             ]
           },
           "recall": {
@@ -916,10 +916,10 @@
         0.4665266106442577,
         0.6907002801120447
       ],
-      "diff": -0.17345938375350145,
+      "diff": -0.20287114845938378,
       "diff_ci": [
-        -0.2976960784313725,
-        -0.0502030812324931
+        -0.3312394957983193,
+        -0.07492822128851542
       ]
     },
     "ndcg": {
@@ -928,10 +928,10 @@
         0.5176753284956189,
         0.6800370343342436
       ],
-      "diff": -0.1264759005251629,
+      "diff": -0.14459149422877038,
       "diff_ci": [
-        -0.2026852295466899,
-        -0.04878785462753259
+        -0.22726753868904886,
+        -0.062412427428683866
       ]
     },
     "recall": {
@@ -2712,7 +2712,7 @@
             -0.07058823529411766
           ]
         },
-        "mean_chunks": 1.6764705882352942,
+        "mean_chunks": 1.7058823529411764,
         "per_query": {
           "hit_rate": [
             1.0,
@@ -3157,10 +3157,10 @@
           ]
         },
         "mrr": {
-          "mean": 0.7642156862745099,
+          "mean": 0.7936274509803922,
           "ci": [
-            0.6573529411764705,
-            0.8647058823529411
+            0.6877450980392157,
+            0.892156862745098
           ],
           "diff": 0.014705882352941176,
           "diff_ci": [
@@ -3169,15 +3169,15 @@
           ]
         },
         "ndcg": {
-          "mean": 0.7259512768684107,
+          "mean": 0.7434620013378064,
           "ci": [
-            0.6386068901904414,
-            0.8089814996150528
+            0.6540177577066906,
+            0.8279352856281817
           ],
-          "diff": 0.0018939301651197133,
+          "diff": 0.0012890609309080976,
           "diff_ci": [
-            -0.026705477586191937,
-            0.03904556159600721
+            -0.027369628055521095,
+            0.03843030467298762
           ]
         },
         "recall": {
@@ -3256,7 +3256,7 @@
             1.0,
             1.0,
             1.0,
-            0.5,
+            1.0,
             1.0,
             1.0,
             0.3333,
@@ -3270,7 +3270,7 @@
             0.5,
             0.25,
             1.0,
-            0.5,
+            1.0,
             1.0,
             1.0,
             0.3333,
@@ -3292,7 +3292,7 @@
             1.0,
             1.0,
             1.0,
-            0.6309,
+            1.0,
             0.6131,
             1.0,
             0.5,
@@ -3306,7 +3306,7 @@
             0.2463,
             0.3903,
             0.6714,
-            0.6934,
+            0.9197,
             0.7654,
             0.8711,
             0.3066,
@@ -3402,27 +3402,27 @@
           ]
         },
         "mrr": {
-          "mean": 0.778921568627451,
+          "mean": 0.7936274509803922,
           "ci": [
-            0.6725490196078432,
-            0.8784313725490196
+            0.6877450980392157,
+            0.892156862745098
           ],
-          "diff": 0.029411764705882353,
+          "diff": 0.014705882352941176,
           "diff_ci": [
-            -0.009803921568627453,
-            0.08333333333333334
+            -0.014705882352941176,
+            0.058823529411764705
           ]
         },
         "ndcg": {
-          "mean": 0.743782687433053,
+          "mean": 0.7504384046545506,
           "ci": [
-            0.6540922363265637,
-            0.827330968454629
+            0.6607461556948363,
+            0.8345979721483527
           ],
-          "diff": 0.01972534072976203,
+          "diff": 0.008265464247652106,
           "diff_ci": [
-            -0.009686423976120325,
-            0.061858314022550966
+            -0.014142168315374808,
+            0.04152810405857733
           ]
         },
         "recall": {
@@ -3515,7 +3515,7 @@
             0.5,
             0.25,
             1.0,
-            0.5,
+            1.0,
             1.0,
             1.0,
             0.3333,
@@ -3551,7 +3551,7 @@
             0.2463,
             0.3903,
             0.6714,
-            0.6934,
+            0.9197,
             0.7654,
             0.8711,
             0.3066,
@@ -3642,17 +3642,17 @@
           ]
         },
         "mrr": {
-          "mean": 0.7495098039215686,
+          "mean": 0.778921568627451,
           "ci": [
-            0.6441176470588235,
-            0.8504901960784313
+            0.6740196078431373,
+            0.8784313725490195
           ]
         },
         "ndcg": {
-          "mean": 0.7240573467032909,
+          "mean": 0.7421729404068984,
           "ci": [
-            0.6385969848155562,
-            0.8065466334740465
+            0.6535597771894064,
+            0.8252603162659229
           ]
         },
         "recall": {
@@ -3721,7 +3721,7 @@
             1.0,
             1.0,
             0.3333,
-            0.5,
+            1.0,
             1.0,
             1.0,
             0.5,
@@ -3735,7 +3735,7 @@
             0.5,
             0.25,
             1.0,
-            0.5,
+            1.0,
             1.0,
             1.0,
             0.3333,
@@ -3745,7 +3745,7 @@
           ],
           "ndcg": [
             0.9134,
-            0.7123,
+            0.7328,
             1.0,
             0.1815,
             0.7039,
@@ -3757,7 +3757,7 @@
             1.0,
             1.0,
             0.5,
-            0.6309,
+            1.0,
             0.8503,
             1.0,
             0.6309,
@@ -3771,7 +3771,7 @@
             0.2463,
             0.3903,
             0.6714,
-            0.6934,
+            0.9197,
             0.7654,
             0.8711,
             0.3066,
@@ -3867,10 +3867,10 @@
           ]
         },
         "mrr": {
-          "mean": 0.7733193277310925,
+          "mean": 0.8027310924369748,
           "ci": [
-            0.6626050420168067,
-            0.877450980392157
+            0.693623949579832,
+            0.905392156862745
           ],
           "diff": 0.023809523809523808,
           "diff_ci": [
@@ -3879,15 +3879,15 @@
           ]
         },
         "ndcg": {
-          "mean": 0.7422551309637465,
+          "mean": 0.7607226794481668,
           "ci": [
-            0.6537376699353797,
-            0.8258081606286152
+            0.670543712893454,
+            0.8450439306874629
           ],
-          "diff": 0.018197784260455516,
+          "diff": 0.01854973904126833,
           "diff_ci": [
             -0.017047549834565107,
-            0.05977035899754684
+            0.06012231377835966
           ]
         },
         "recall": {
@@ -3966,7 +3966,7 @@
             1.0,
             1.0,
             1.0,
-            0.5,
+            1.0,
             1.0,
             1.0,
             0.5,
@@ -3980,7 +3980,7 @@
             0.5,
             0.25,
             1.0,
-            0.5,
+            1.0,
             1.0,
             1.0,
             0.3333,
@@ -3990,7 +3990,7 @@
           ],
           "ndcg": [
             0.9134,
-            0.9675,
+            1.0,
             1.0,
             0.1815,
             0.7039,
@@ -4002,7 +4002,7 @@
             1.0,
             1.0,
             1.0,
-            0.6309,
+            1.0,
             0.8503,
             1.0,
             0.6309,
@@ -4016,7 +4016,7 @@
             0.2463,
             0.3903,
             0.6714,
-            0.6934,
+            0.9197,
             0.7654,
             0.8278,
             0.511,
@@ -4112,27 +4112,27 @@
           ]
         },
         "mrr": {
-          "mean": 0.7929271708683473,
+          "mean": 0.8076330532212885,
           "ci": [
-            0.6854324229691877,
-            0.8941176470588235
+            0.7008385854341738,
+            0.907843137254902
           ],
-          "diff": 0.04341736694677872,
+          "diff": 0.028711484593837537,
           "diff_ci": [
-            -0.01050420168067227,
-            0.10784313725490197
+            -0.01680672268907563,
+            0.08753501400560225
           ]
         },
         "ndcg": {
-          "mean": 0.7298564995049057,
+          "mean": 0.7365122167264033,
           "ci": [
-            0.6398104596928529,
-            0.8143320129622352
+            0.6463113841054637,
+            0.822084370580479
           ],
-          "diff": 0.00579915280161485,
+          "diff": -0.005660723680495076,
           "diff_ci": [
-            -0.0325343179584024,
-            0.05192311507521165
+            -0.03998524761723705,
+            0.035645302810986226
           ]
         },
         "recall": {
@@ -4225,7 +4225,7 @@
             0.5,
             0.25,
             1.0,
-            0.5,
+            1.0,
             1.0,
             1.0,
             0.5,
@@ -4261,7 +4261,7 @@
             0.2463,
             0.3903,
             0.6714,
-            0.6934,
+            0.9197,
             0.7654,
             0.7989,
             0.3869,
@@ -4357,27 +4357,27 @@
           ]
         },
         "mrr": {
-          "mean": 0.7684173669467786,
+          "mean": 0.7831232492997198,
           "ci": [
-            0.6571376050420168,
-            0.877450980392157
+            0.6721271008403361,
+            0.8906862745098039
           ],
-          "diff": 0.018907563025210083,
+          "diff": 0.004201680672268906,
           "diff_ci": [
-            -0.05952380952380952,
-            0.09313725490196079
+            -0.07983193277310925,
+            0.08333333333333334
           ]
         },
         "ndcg": {
-          "mean": 0.71931518900227,
+          "mean": 0.726575775457979,
           "ci": [
-            0.6274467086779536,
-            0.8075036333378544
+            0.6329934537792443,
+            0.8156252797316053
           ],
-          "diff": -0.004742157701021008,
+          "diff": -0.015597164948919318,
           "diff_ci": [
-            -0.06242741505651886,
-            0.05011174986688517
+            -0.07669449672151954,
+            0.04269408942167321
           ]
         },
         "recall": {
@@ -4470,7 +4470,7 @@
             0.5,
             0.25,
             1.0,
-            0.5,
+            1.0,
             1.0,
             1.0,
             0.5,
@@ -4505,8 +4505,8 @@
             1.0,
             0.2463,
             0.3981,
-            0.7989,
-            0.6934,
+            0.8194,
+            0.9197,
             0.7654,
             0.8603,
             0.3869,
@@ -4602,27 +4602,27 @@
           ]
         },
         "mrr": {
-          "mean": 0.7644957983193277,
+          "mean": 0.7792016806722688,
           "ci": [
-            0.652235644257703,
-            0.8745098039215686
+            0.6681320028011204,
+            0.888235294117647
           ],
-          "diff": 0.014985994397759106,
+          "diff": 0.00028011204481792943,
           "diff_ci": [
-            -0.07535364145658263,
-            0.10714285714285715
+            -0.09495798319327732,
+            0.09412464985994387
           ]
         },
         "ndcg": {
-          "mean": 0.70618100691869,
+          "mean": 0.7128367241401875,
           "ci": [
-            0.6158877251813852,
-            0.7949061606502793
+            0.6223030720545036,
+            0.8014955261112348
           ],
-          "diff": -0.017876339784600955,
+          "diff": -0.029336216266710874,
           "diff_ci": [
-            -0.08315712260653772,
-            0.04477318153116278
+            -0.09776088229943446,
+            0.03669194412847419
           ]
         },
         "recall": {
@@ -4715,7 +4715,7 @@
             0.5,
             0.25,
             1.0,
-            0.5,
+            1.0,
             1.0,
             1.0,
             1.0,
@@ -4751,7 +4751,7 @@
             0.2463,
             0.2773,
             0.8385,
-            0.6934,
+            0.9197,
             0.7654,
             0.8603,
             0.6131,
@@ -4852,10 +4852,10 @@
             0.5702328431372549,
             0.8140073529411764
           ],
-          "diff": -0.057002801120448185,
+          "diff": -0.08641456582633054,
           "diff_ci": [
-            -0.1535014005602241,
-            0.04076330532212876
+            -0.18025210084033613,
+            0.00742296918767507
           ]
         },
         "ndcg": {
@@ -4864,10 +4864,10 @@
             0.5565208262429452,
             0.7485168134829965
           ],
-          "diff": -0.07181449779949153,
+          "diff": -0.08993009150309901,
           "diff_ci": [
-            -0.13922879578929498,
-            -0.00583609943574673
+            -0.15653141656140737,
+            -0.025110478309588874
           ]
         },
         "recall": {
@@ -5097,10 +5097,10 @@
             0.5920168067226891,
             0.8343207282913164
           ],
-          "diff": -0.03494397759103641,
+          "diff": -0.06435574229691877,
           "diff_ci": [
-            -0.12536064425770307,
-            0.056932773109243696
+            -0.15210084033613444,
+            0.02380952380952381
           ]
         },
         "ndcg": {
@@ -5109,10 +5109,10 @@
             0.5647715063315791,
             0.7607616759783029
           ],
-          "diff": -0.06006739620358504,
+          "diff": -0.07818298990719252,
           "diff_ci": [
-            -0.12769109001040735,
-            0.005492602403287966
+            -0.1450875074013752,
+            -0.012691708133911603
           ]
         },
         "recall": {
@@ -5339,27 +5339,27 @@
           ]
         },
         "mrr": {
-          "mean": 0.6201680672268908,
+          "mean": 0.6226190476190476,
           "ci": [
-            0.5067104341736695,
-            0.7348039215686275
+            0.5103641456582633,
+            0.7368347338935574
           ],
-          "diff": 0.04411764705882353,
+          "diff": 0.04656862745098039,
           "diff_ci": [
-            -0.016176470588235296,
-            0.1122549019607843
+            -0.014705882352941176,
+            0.11421568627450981
           ]
         },
         "ndcg": {
-          "mean": 0.6149010832416009,
+          "mean": 0.616940008004148,
           "ci": [
-            0.537406690366003,
-            0.6943265698263872
+            0.5396287733134637,
+            0.695784283744548
           ],
-          "diff": 0.017319637063472698,
+          "diff": 0.019358561826019968,
           "diff_ci": [
-            -0.02112950446574594,
-            0.059892598998733546
+            -0.019353474385127245,
+            0.06184352467189359
           ]
         },
         "recall": {
@@ -5438,7 +5438,7 @@
             1.0,
             1.0,
             1.0,
-            0.25,
+            0.3333,
             1.0,
             1.0,
             0.2,
@@ -5474,7 +5474,7 @@
             1.0,
             1.0,
             1.0,
-            0.4307,
+            0.5,
             0.6131,
             1.0,
             0.3869,
@@ -5584,27 +5584,27 @@
           ]
         },
         "mrr": {
-          "mean": 0.5623249299719887,
+          "mean": 0.5672268907563025,
           "ci": [
-            0.4557370448179271,
-            0.6720605742296918
+            0.46148284313725485,
+            0.6762622549019608
           ],
-          "diff": -0.013725490196078431,
+          "diff": -0.008823529411764704,
           "diff_ci": [
             -0.04411764705882353,
-            0.002941176470588237
+            0.014705882352941176
           ]
         },
         "ndcg": {
-          "mean": 0.5872152795448428,
+          "mean": 0.5910661546498857,
           "ci": [
-            0.5116051579039632,
-            0.6648158126071262
+            0.5161949062871444,
+            0.6689302775485937
           ],
-          "diff": -0.010366166633285325,
+          "diff": -0.006515291528242456,
           "diff_ci": [
-            -0.03339002405132304,
-            0.001879022997653009
+            -0.032565021743694925,
+            0.011140124161314546
           ]
         },
         "recall": {
@@ -5685,7 +5685,7 @@
             1.0,
             0.2,
             0.5,
-            0.3333,
+            0.5,
             0.25,
             0.2,
             0.5,
@@ -5721,7 +5721,7 @@
             1.0,
             0.3869,
             0.6241,
-            0.5,
+            0.6309,
             0.4307,
             0.3869,
             0.6309,
@@ -7635,7 +7635,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 5,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -7650,7 +7650,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 8,
-          "max_similarity": 0.336854911557858
+          "max_similarity": 0.336803719066728
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -7662,7 +7662,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 1,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -7677,7 +7677,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 6,
-          "max_similarity": 0.336854911557858
+          "max_similarity": 0.336803719066728
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -7704,7 +7704,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 1,
-          "max_similarity": 0.336854911557858
+          "max_similarity": 0.336803719066728
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -7880,7 +7880,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -7895,7 +7895,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 1,
-          "max_similarity": 0.194382254533128
+          "max_similarity": 0.194328156940532
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -7909,7 +7909,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -7924,7 +7924,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 8,
-          "max_similarity": 0.336854911557858
+          "max_similarity": 0.336803719066728
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -7936,7 +7936,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -7951,7 +7951,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 7,
-          "max_similarity": 0.336854911557858
+          "max_similarity": 0.336803719066728
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -7963,7 +7963,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -7978,7 +7978,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 2,
-          "max_similarity": 0.336854911557858
+          "max_similarity": 0.336803719066728
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -7990,7 +7990,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -8005,7 +8005,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 1,
-          "max_similarity": 0.194382254533128
+          "max_similarity": 0.194328156940532
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -8017,7 +8017,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -8032,7 +8032,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 1,
-          "max_similarity": 0.194382254533128
+          "max_similarity": 0.194328156940532
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -8044,7 +8044,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -8059,7 +8059,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 1,
-          "max_similarity": 0.194382254533128
+          "max_similarity": 0.194328156940532
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -8071,7 +8071,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -8086,7 +8086,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 1,
-          "max_similarity": 0.194382254533128
+          "max_similarity": 0.194328156940532
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -8098,7 +8098,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -8113,7 +8113,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 1,
-          "max_similarity": 0.194382254533128
+          "max_similarity": 0.194328156940532
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -8125,7 +8125,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -8140,7 +8140,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 1,
-          "max_similarity": 0.194382254533128
+          "max_similarity": 0.194328156940532
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -8154,7 +8154,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -8169,7 +8169,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 8,
-          "max_similarity": 0.336854911557858
+          "max_similarity": 0.336803719066728
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -8181,7 +8181,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -8196,7 +8196,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 7,
-          "max_similarity": 0.336854911557858
+          "max_similarity": 0.336803719066728
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -8208,7 +8208,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -8223,7 +8223,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 2,
-          "max_similarity": 0.336854911557858
+          "max_similarity": 0.336803719066728
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -8235,7 +8235,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -8250,7 +8250,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 1,
-          "max_similarity": 0.194382254533128
+          "max_similarity": 0.194328156940532
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -8262,7 +8262,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -8277,7 +8277,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 1,
-          "max_similarity": 0.194382254533128
+          "max_similarity": 0.194328156940532
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -8289,7 +8289,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -8304,7 +8304,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 1,
-          "max_similarity": 0.194382254533128
+          "max_similarity": 0.194328156940532
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -8316,7 +8316,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -8331,7 +8331,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 1,
-          "max_similarity": 0.194382254533128
+          "max_similarity": 0.194328156940532
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -8343,7 +8343,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -8358,7 +8358,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 1,
-          "max_similarity": 0.194382254533128
+          "max_similarity": 0.194328156940532
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -8370,7 +8370,7 @@
         {
           "query": "How do I configure a Kubernetes ingress controller?",
           "n_chunks": 6,
-          "max_similarity": 0.262308887813668
+          "max_similarity": 0.262318241857493
         },
         {
           "query": "What is the capital of France?",
@@ -8385,7 +8385,7 @@
         {
           "query": "What salary does the CTO earn?",
           "n_chunks": 1,
-          "max_similarity": 0.194382254533128
+          "max_similarity": 0.194328156940532
         },
         {
           "query": "Give me a recipe for sourdough bread.",
@@ -8398,42 +8398,42 @@
   "best_chunk_similarity_no_threshold": {
     "When was NeuralFlow AI founded?": 0.711812297899209,
     "Where is the company headquartered?": 0.385552955198635,
-    "What customer retention rate did NeuralFlow AI achieve in Q4 2024?": 0.722598421994027,
+    "What customer retention rate did NeuralFlow AI achieve in Q4 2024?": 0.722552657657101,
     "What launch date was agreed for ConversePro in the January 8 meeting?": 0.610743928121138,
-    "Who wrote the notes of the January 8 product strategy meeting?": 0.547133709524815,
-    "How many companies were beta testing ConversePro?": 0.594253101866403,
-    "What was the DocFlow AI monthly recurring revenue compared with its target?": 0.677810560277974,
-    "How much revenue did the company make in Q4 2024?": 0.586769943275702,
-    "What was the average contract value in Q4 2024?": 0.427610692244334,
-    "What was the sales win rate in Q4 compared with Q3?": 0.544640368853582,
+    "Who wrote the notes of the January 8 product strategy meeting?": 0.547097188695068,
+    "How many companies were beta testing ConversePro?": 0.594187652225474,
+    "What was the DocFlow AI monthly recurring revenue compared with its target?": 0.677778952327645,
+    "How much revenue did the company make in Q4 2024?": 0.586764468122926,
+    "What was the average contract value in Q4 2024?": 0.427599675766686,
+    "What was the sales win rate in Q4 compared with Q3?": 0.544681004320208,
     "How much did GlobalFinance Corp save per year with the document processing AI?": 0.578653648084904,
-    "How much did HealthTech Solutions reduce medical record analysis time?": 0.560244243838153,
-    "How many requests per minute does the API gateway allow?": 0.344180018271936,
-    "What encryption is used for data at rest and in transit?": 0.419424226650743,
-    "How long does an access token stay valid after login?": 0.394490178280734,
-    "What are the recovery time and recovery point objectives for the production database?": 0.404586956300584,
-    "Which API endpoint does not require authentication?": 0.51911683083979,
+    "How much did HealthTech Solutions reduce medical record analysis time?": 0.560251478471215,
+    "How many requests per minute does the API gateway allow?": 0.34422260783876,
+    "What encryption is used for data at rest and in transit?": 0.419467900731441,
+    "How long does an access token stay valid after login?": 0.394468452020531,
+    "What are the recovery time and recovery point objectives for the production database?": 0.404617209385445,
+    "Which API endpoint does not require authentication?": 0.519129448737253,
     "How long are hot data entries kept in the Redis cache?": 0.338744695606062,
-    "How does the canary deployment to production work?": 0.480603597905635,
-    "Which relational database and version does the platform use?": 0.349855040610932,
+    "How does the canary deployment to production work?": 0.480624685277797,
+    "Which relational database and version does the platform use?": 0.349888368571279,
     "What compliance requirements apply to every conversational AI implementation?": 0.50421066523513,
-    "How many people work at NeuralFlow AI?": 0.706734353089886,
+    "How many people work at NeuralFlow AI?": 0.70674723549006,
     "How does the 94% client retention rate in the company overview compare with the retention rate reported for Q4 2024?": 0.55547505283292,
-    "How many companies tested ConversePro in the beta against the target, and how many of them said audit logging and RBAC were must-have?": 0.632288421009592,
-    "Which enterprise features did ConversePro beta customers ask for, and when are they due in the Q1 roadmap?": 0.705089577672636,
+    "How many companies tested ConversePro in the beta against the target, and how many of them said audit logging and RBAC were must-have?": 0.632194581901253,
+    "Which enterprise features did ConversePro beta customers ask for, and when are they due in the Q1 roadmap?": 0.705079111930583,
     "Does the Q4 business review agree with the January 8 meeting on the ConversePro launch timing?": 0.63973833359577,
-    "What was DocFlow AI's NPS target, and what customer satisfaction rating did the Q4 business review report for it?": 0.664032270309818,
-    "How many pilot customers did DocFlow AI sign, and how many active customers did it have against its target?": 0.678219382746582,
+    "What was DocFlow AI's NPS target, and what customer satisfaction rating did the Q4 business review report for it?": 0.664066491102144,
+    "How many pilot customers did DocFlow AI sign, and how many active customers did it have against its target?": 0.678157769286052,
     "Which encryption algorithm protects data at rest, and how long does an access token stay valid?": 0.456751287074063,
     "Which monitoring mechanism provides immutable audit logs, and which controls must every conversational AI implementation include?": 0.448485483747427,
-    "What stack does the RAG pipeline use and which databases does the platform run on?": 0.509151966257496,
-    "Which industries does NeuralFlow AI focus on, and which one made up the largest share of the Q4 market expansion?": 0.719520645241042,
+    "What stack does the RAG pipeline use and which databases does the platform run on?": 0.509165050033871,
+    "Which industries does NeuralFlow AI focus on, and which one made up the largest share of the Q4 market expansion?": 0.71891303679664,
     "What MRR growth is targeted for Q1 2025 according to the Q4 review and the January go-to-market plan?": 0.648556592036003,
-    "Who is assigned the action item to prioritize the batch processing API in sprint planning, and what target completion date does the Q1 roadmap give for it?": 0.569763841226856,
-    "How do I configure a Kubernetes ingress controller?": 0.262308887813668,
-    "What is the capital of France?": 0.176081522886901,
+    "Who is assigned the action item to prioritize the batch processing API in sprint planning, and what target completion date does the Q1 roadmap give for it?": 0.56975049806304,
+    "How do I configure a Kubernetes ingress controller?": 0.262318241857493,
+    "What is the capital of France?": 0.176108231200229,
     "What is the current stock price of NeuralFlow AI?": 0.628607776944526,
-    "What salary does the CTO earn?": 0.336854911557858,
+    "What salary does the CTO earn?": 0.336803719066728,
     "Give me a recipe for sourdough bread.": 0.125687199684681
   }
 }

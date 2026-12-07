@@ -1,6 +1,6 @@
 {
   "type": "evaluation",
-  "timestamp": "2026-12-07T19:10:24.749791",
+  "timestamp": "2026-12-07T20:23:25.292510",
   "is_baseline": false,
   "results": {
     "dataset_name": "demo_corpus_v1",
@@ -8,16 +8,16 @@
     "aggregate_metrics": {
       "precision@10": 0.1647,
       "recall@10": 0.8632,
-      "mrr": 0.7495,
-      "ndcg@10": 0.7241,
+      "mrr": 0.7789,
+      "ndcg@10": 0.7422,
       "hit_rate@10": 1.0
     },
     "by_intent": {
       "definition": {
         "precision@10": 0.15,
         "recall@10": 0.9271,
-        "mrr": 0.7917,
-        "ndcg@10": 0.7885,
+        "mrr": 0.8229,
+        "ndcg@10": 0.8115,
         "hit_rate@10": 1.0
       },
       "procedure": {
@@ -45,14 +45,14 @@
         "precision@10": 0.3,
         "recall@10": 1.0,
         "mrr": 0.5,
-        "ndcg@10": 0.7123,
+        "ndcg@10": 0.7328,
         "hit_rate@10": 1.0
       },
       "comparison": {
         "precision@10": 0.1778,
         "recall@10": 0.8074,
-        "mrr": 0.6241,
-        "ndcg@10": 0.6041,
+        "mrr": 0.6796,
+        "ndcg@10": 0.6293,
         "hit_rate@10": 1.0
       }
     },
@@ -60,8 +60,8 @@
       "easy": {
         "precision@10": 0.1636,
         "recall@10": 0.9091,
-        "mrr": 0.7303,
-        "ndcg@10": 0.7448,
+        "mrr": 0.7758,
+        "ndcg@10": 0.7802,
         "hit_rate@10": 1.0
       },
       "medium": {
@@ -74,8 +74,8 @@
       "hard": {
         "precision@10": 0.1917,
         "recall@10": 0.7236,
-        "mrr": 0.7319,
-        "ndcg@10": 0.6355,
+        "mrr": 0.7736,
+        "ndcg@10": 0.6544,
         "hit_rate@10": 1.0
       }
     },
@@ -85,7 +85,7 @@
       "k": 10,
       "apply_reranking": false
     },
-    "avg_latency_ms": 229.82,
+    "avg_latency_ms": 217.74,
     "query_results": [
       {
         "query": "When was NeuralFlow AI founded?",
@@ -100,7 +100,7 @@
         "expected_count": 3,
         "intent": "definition",
         "difficulty": "easy",
-        "latency_ms": 1068.63,
+        "latency_ms": 1173.41,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -118,14 +118,14 @@
           "precision@10": 0.3,
           "recall@10": 1.0,
           "mrr": 0.5,
-          "ndcg@10": 0.7123,
+          "ndcg@10": 0.7328,
           "hit_rate@10": 1.0
         },
         "retrieved_count": 8,
         "expected_count": 3,
         "intent": "location",
         "difficulty": "easy",
-        "latency_ms": 191.94,
+        "latency_ms": 362.79,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -150,7 +150,7 @@
         "expected_count": 1,
         "intent": "definition",
         "difficulty": "easy",
-        "latency_ms": 776.98,
+        "latency_ms": 211.34,
         "keyword_metrics": {
           "keyword_recall": 0.0,
           "keyword_precision": 0.0,
@@ -175,7 +175,7 @@
         "expected_count": 3,
         "intent": "deadline",
         "difficulty": "easy",
-        "latency_ms": 229.55,
+        "latency_ms": 192.32,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -200,7 +200,7 @@
         "expected_count": 3,
         "intent": "contact",
         "difficulty": "easy",
-        "latency_ms": 212.41,
+        "latency_ms": 193.95,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -225,7 +225,7 @@
         "expected_count": 3,
         "intent": "definition",
         "difficulty": "medium",
-        "latency_ms": 162.78,
+        "latency_ms": 186.67,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -250,7 +250,7 @@
         "expected_count": 1,
         "intent": "comparison",
         "difficulty": "medium",
-        "latency_ms": 202.63,
+        "latency_ms": 190.89,
         "keyword_metrics": {
           "keyword_recall": 0.0,
           "keyword_precision": 0.0,
@@ -276,7 +276,7 @@
         "expected_count": 2,
         "intent": "definition",
         "difficulty": "easy",
-        "latency_ms": 192.58,
+        "latency_ms": 182.22,
         "keyword_metrics": {
           "keyword_recall": 0.0,
           "keyword_precision": 0.0,
@@ -301,7 +301,7 @@
         "expected_count": 2,
         "intent": "definition",
         "difficulty": "easy",
-        "latency_ms": 162.72,
+        "latency_ms": 187.06,
         "keyword_metrics": {
           "keyword_recall": 0.0,
           "keyword_precision": 0.0,
@@ -326,7 +326,7 @@
         "expected_count": 1,
         "intent": "comparison",
         "difficulty": "medium",
-        "latency_ms": 194.33,
+        "latency_ms": 176.59,
         "keyword_metrics": {
           "keyword_recall": 0.0,
           "keyword_precision": 0.0,
@@ -352,7 +352,7 @@
         "expected_count": 1,
         "intent": "definition",
         "difficulty": "medium",
-        "latency_ms": 155.0,
+        "latency_ms": 180.91,
         "keyword_metrics": {
           "keyword_recall": 0.0,
           "keyword_precision": 0.0,
@@ -377,7 +377,7 @@
         "expected_count": 1,
         "intent": "definition",
         "difficulty": "medium",
-        "latency_ms": 171.9,
+        "latency_ms": 192.28,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -402,7 +402,7 @@
         "expected_count": 1,
         "intent": "definition",
         "difficulty": "easy",
-        "latency_ms": 176.6,
+        "latency_ms": 177.95,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -419,15 +419,15 @@
         "metrics": {
           "precision@10": 0.1,
           "recall@10": 1.0,
-          "mrr": 0.5,
-          "ndcg@10": 0.6309,
+          "mrr": 1.0,
+          "ndcg@10": 1.0,
           "hit_rate@10": 1.0
         },
         "retrieved_count": 8,
         "expected_count": 1,
         "intent": "definition",
         "difficulty": "easy",
-        "latency_ms": 160.11,
+        "latency_ms": 169.05,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -453,7 +453,7 @@
         "expected_count": 2,
         "intent": "procedure",
         "difficulty": "medium",
-        "latency_ms": 153.87,
+        "latency_ms": 180.53,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -478,7 +478,7 @@
         "expected_count": 1,
         "intent": "definition",
         "difficulty": "medium",
-        "latency_ms": 232.93,
+        "latency_ms": 170.43,
         "keyword_metrics": {
           "keyword_recall": 0.0,
           "keyword_precision": 0.0,
@@ -504,7 +504,7 @@
         "expected_count": 1,
         "intent": "definition",
         "difficulty": "easy",
-        "latency_ms": 184.54,
+        "latency_ms": 196.25,
         "keyword_metrics": {
           "keyword_recall": 0.0,
           "keyword_precision": 0.0,
@@ -529,7 +529,7 @@
         "expected_count": 1,
         "intent": "definition",
         "difficulty": "easy",
-        "latency_ms": 166.96,
+        "latency_ms": 173.51,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -554,7 +554,7 @@
         "expected_count": 1,
         "intent": "procedure",
         "difficulty": "medium",
-        "latency_ms": 174.93,
+        "latency_ms": 168.75,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -579,7 +579,7 @@
         "expected_count": 1,
         "intent": "definition",
         "difficulty": "medium",
-        "latency_ms": 195.39,
+        "latency_ms": 192.22,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -604,7 +604,7 @@
         "expected_count": 1,
         "intent": "procedure",
         "difficulty": "medium",
-        "latency_ms": 216.81,
+        "latency_ms": 192.2,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -629,7 +629,7 @@
         "expected_count": 3,
         "intent": "definition",
         "difficulty": "medium",
-        "latency_ms": 178.0,
+        "latency_ms": 251.24,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -654,7 +654,7 @@
         "expected_count": 2,
         "intent": "comparison",
         "difficulty": "hard",
-        "latency_ms": 184.58,
+        "latency_ms": 160.72,
         "keyword_metrics": {
           "keyword_recall": 0.0,
           "keyword_precision": 0.0,
@@ -680,7 +680,7 @@
         "expected_count": 3,
         "intent": "comparison",
         "difficulty": "hard",
-        "latency_ms": 169.3,
+        "latency_ms": 185.04,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -707,7 +707,7 @@
         "expected_count": 4,
         "intent": "deadline",
         "difficulty": "hard",
-        "latency_ms": 212.07,
+        "latency_ms": 182.31,
         "keyword_metrics": {
           "keyword_recall": 0.5,
           "keyword_precision": 1.0,
@@ -734,7 +734,7 @@
         "expected_count": 5,
         "intent": "comparison",
         "difficulty": "hard",
-        "latency_ms": 152.65,
+        "latency_ms": 171.4,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -759,7 +759,7 @@
         "expected_count": 3,
         "intent": "comparison",
         "difficulty": "hard",
-        "latency_ms": 210.06,
+        "latency_ms": 198.24,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -778,15 +778,15 @@
         "metrics": {
           "precision@10": 0.2,
           "recall@10": 1.0,
-          "mrr": 0.5,
-          "ndcg@10": 0.6934,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197,
           "hit_rate@10": 1.0
         },
         "retrieved_count": 8,
         "expected_count": 2,
         "intent": "comparison",
         "difficulty": "hard",
-        "latency_ms": 165.54,
+        "latency_ms": 174.8,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -812,7 +812,7 @@
         "expected_count": 3,
         "intent": "definition",
         "difficulty": "hard",
-        "latency_ms": 213.82,
+        "latency_ms": 144.38,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -838,7 +838,7 @@
         "expected_count": 3,
         "intent": "procedure",
         "difficulty": "hard",
-        "latency_ms": 203.64,
+        "latency_ms": 144.84,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,
@@ -864,7 +864,7 @@
         "expected_count": 2,
         "intent": "definition",
         "difficulty": "hard",
-        "latency_ms": 194.93,
+        "latency_ms": 173.81,
         "keyword_metrics": {
           "keyword_recall": 0.5,
           "keyword_precision": 1.0,
@@ -891,7 +891,7 @@
         "expected_count": 2,
         "intent": "comparison",
         "difficulty": "hard",
-        "latency_ms": 174.59,
+        "latency_ms": 203.29,
         "keyword_metrics": {
           "keyword_recall": 0.5,
           "keyword_precision": 1.0,
@@ -918,7 +918,7 @@
         "expected_count": 2,
         "intent": "comparison",
         "difficulty": "hard",
-        "latency_ms": 179.31,
+        "latency_ms": 174.28,
         "keyword_metrics": {
           "keyword_recall": 0.0,
           "keyword_precision": 0.0,
@@ -944,7 +944,7 @@
         "expected_count": 2,
         "intent": "deadline",
         "difficulty": "hard",
-        "latency_ms": 191.85,
+        "latency_ms": 187.35,
         "keyword_metrics": {
           "keyword_recall": 1.0,
           "keyword_precision": 1.0,

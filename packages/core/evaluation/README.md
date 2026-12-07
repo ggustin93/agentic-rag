@@ -114,7 +114,7 @@ comparisons are not corrected: 8 thresholds times 3 configurations are shown, re
 **Cost.** Embeddings for 39 queries (under one cent), nothing else is paid. Runtime is dominated
 by the local cross-encoder, about 1 to 3 seconds per query on CPU: roughly 5 to 10 minutes for the full
 sweep, since the reranker runs at all 9 thresholds. Results are written to
-`data/evaluation/eval_demo_ablation.json` (git-ignored) including the per-query values behind the
+`data/evaluation/eval_demo_ablation.json` (committed) including the per-query values behind the
 sweep, so any other paired comparison can be recomputed with `bootstrap.paired_bootstrap_ci`.
 
 ## The Circular Bias Problem

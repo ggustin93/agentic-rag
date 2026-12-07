@@ -113,7 +113,10 @@ BEGIN
   -- Limit chunks per document for diversity
   ranked AS (
     SELECT *,
-           ROW_NUMBER() OVER(PARTITION BY combined.document_id ORDER BY combined.score DESC) as doc_rank
+           ROW_NUMBER() OVER(
+             PARTITION BY combined.document_id
+             ORDER BY combined.score DESC, combined.similarity DESC NULLS LAST, combined.chunk_id
+           ) as doc_rank
     FROM combined
   )
   SELECT
@@ -130,7 +133,9 @@ BEGIN
     ranked.score
   FROM ranked
   WHERE ranked.doc_rank <= max_per_doc
-  ORDER BY ranked.score DESC
+  -- Fused scores tie often (rank r in one arm only scores the same in either arm): break ties by
+  -- cosine similarity, then by id, so the order is the same on every call.
+  ORDER BY ranked.score DESC, ranked.similarity DESC NULLS LAST, ranked.chunk_id
   LIMIT match_count;
 END;
 $$;

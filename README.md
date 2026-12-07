@@ -407,7 +407,7 @@ queries, mean with a 95% bootstrap interval over queries:
 |---|---|---|---|---|
 | vector-only | 0.94 [0.85, 1.00] | 0.77 [0.65, 0.88] | 0.71 [0.60, 0.82] | 0.80 [0.69, 0.90] |
 | full-text-only | 1.00 [1.00, 1.00] | 0.66 [0.53, 0.78] | 0.63 [0.53, 0.72] | 0.81 [0.72, 0.89] |
-| **hybrid RRF (default)** | 1.00 [1.00, 1.00] | 0.75 [0.64, 0.85] | 0.72 [0.64, 0.81] | 0.86 [0.78, 0.93] |
+| **hybrid RRF (default)** | 1.00 [1.00, 1.00] | 0.78 [0.67, 0.88] | 0.74 [0.65, 0.83] | 0.86 [0.78, 0.93] |
 | hybrid + reranker (opt-in) | 1.00 [1.00, 1.00] | 0.58 [0.47, 0.69] | 0.60 [0.52, 0.68] | 0.86 [0.78, 0.93] |
 | random chunks (chance level) | 0.35 | 0.13 | 0.12 | 0.20 |
 
@@ -417,11 +417,11 @@ With the LLM judge instead of the hand labels, hybrid RRF scores Hit@10 0.97, MR
 How to read these numbers:
 
 - **Hybrid and vector-only are not separated at the default threshold.** The paired difference is
-  +0.06 [+0.00, +0.15] on Hit@10 and -0.02 [-0.12, +0.08] on MRR. Hybrid search mattered when the
+  +0.06 [+0.00, +0.15] on Hit@10 and +0.01 [-0.08, +0.10] on MRR. Hybrid search mattered when the
   threshold was 0.50 (the first release): the vector arm then returned nothing for 11 of the 34
   queries (Hit@10 0.62) and the full-text arm rescued them. On this corpus hybrid buys
   robustness to the threshold, not a better ranking.
-- **The default FlashRank reranker lowers ranking quality here** (MRR -0.17 [-0.30, -0.05] against
+- **The default FlashRank reranker lowers ranking quality here** (MRR -0.20 [-0.33, -0.07] against
   hybrid RRF), and none of the four FlashRank models tried beats hybrid RRF with an interval that
   excludes 0. It is therefore off by default. Nothing was measured on French.
 - **The corpus is tiny.** 8 chunks are returned out of 41, so random retrieval already reaches
@@ -460,6 +460,31 @@ How to read these numbers:
 
 The labelling rule, the stable chunk keys, the threshold sweep, the out-of-scope leakage and the
 history of these numbers are in [`data/evaluation/README.md`](data/evaluation/README.md).
+
+### Known limits and next steps
+
+This benchmark is a reproducible demonstration on a toy corpus, not evidence of quality on real
+documents. Read the tables with these limits in mind:
+
+- **The answer scores are at the ceiling.** With the loop, 85 of the 102 in-scope answers get the
+  maximum on all three judge metrics, so the means rest on about a dozen questions.
+- **The LLM judge is unstable.** On one question both modes retrieved the same passages and gave
+  the same correct answer; the judge scored faithfulness 1.0 in the three loop runs and 0.0 in the
+  three single-shot runs. Elsewhere it is lenient: an answer that missed a fact present in the
+  corpus still averaged about 0.9. Completeness is judged against the retrieved passages, not
+  against a reference answer; keyword recall is the only answer metric tied to the ground truth.
+- **Out-of-scope refusal rests on the LLM, not on retrieval.** Full-text matches are kept whatever
+  their cosine similarity, so about 15 chunks reach the model for 3 of the 5 out-of-scope
+  questions. Three of those five questions are trivially off-topic, so 15 of 15 declined proves
+  little.
+- **Scale is untested.** With 41 chunks the vector and full-text indexes are never used, and the
+  full-text index only covers the `french` configuration.
+
+Next steps, in order of value: (1) a trustworthy judge (reference answers, a judge from another
+model family, its variance measured, a hand-graded sample); (2) a fair single-shot mode that runs
+the first search of a parallel batch; (3) held-out questions written after the settings are
+frozen, on a larger corpus with distractor documents; (4) a similarity floor for full-text-only
+matches, and fusion weights tuned on that held-out set.
 
 ### Your own documents
 
