@@ -2,7 +2,19 @@
 
 import { useState, useMemo, type ReactNode } from 'react';
 import type { ToolCallMetadata } from '@/types/chat';
-import { ChevronDown, ChevronRight, Zap, Code2 } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronDown,
+  ChevronRight,
+  CloudSun,
+  Code2,
+  FileText,
+  Search,
+  Terminal,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
 import { WeatherCard, parseWeatherResult } from './WeatherCard';
 
 /**
@@ -18,7 +30,7 @@ const toolRenderers: Record<string, (call: ToolCallMetadata) => ReactNode | null
 
 // Tool metadata with enhanced visual identity
 const toolMetadata: Record<string, {
-  icon: string;
+  icon: LucideIcon;
   displayName: string;
   description: string;
   color: string;
@@ -27,7 +39,7 @@ const toolMetadata: Record<string, {
   iconBg: string;
 }> = {
   get_weather: {
-    icon: '🌤️',
+    icon: CloudSun,
     displayName: 'Weather API',
     description: 'Retrieved real-time weather data',
     color: 'text-sky-700',
@@ -36,7 +48,7 @@ const toolMetadata: Record<string, {
     iconBg: 'bg-sky-100',
   },
   search_knowledge_base: {
-    icon: '📚',
+    icon: Search,
     displayName: 'Knowledge Search',
     description: 'Searched internal knowledge base',
     color: 'text-indigo-700',
@@ -46,7 +58,7 @@ const toolMetadata: Record<string, {
   },
   // Skill tools (pydantic-ai-skills, legacy)
   load_skill: {
-    icon: '📚',
+    icon: BookOpen,
     displayName: 'Load Skill',
     description: 'Loading a specialized skill',
     color: 'text-emerald-700',
@@ -55,7 +67,7 @@ const toolMetadata: Record<string, {
     iconBg: 'bg-emerald-100',
   },
   read_skill_resource: {
-    icon: '📖',
+    icon: FileText,
     displayName: 'Read Resource',
     description: 'Reading skill resources',
     color: 'text-emerald-700',
@@ -64,7 +76,7 @@ const toolMetadata: Record<string, {
     iconBg: 'bg-emerald-100',
   },
   run_skill_script: {
-    icon: '⚡',
+    icon: Terminal,
     displayName: 'Run Script',
     description: 'Running a skill script',
     color: 'text-emerald-700',
@@ -76,7 +88,7 @@ const toolMetadata: Record<string, {
 
 // Fallback for unknown tools
 const defaultToolMetadata = {
-  icon: '🔧',
+  icon: Wrench,
   displayName: 'Tool',
   description: 'External tool execution',
   color: 'text-gray-700',
@@ -143,7 +155,7 @@ export function ToolCallBadge({ toolCalls }: ToolCallBadgeProps) {
       {totalCalls > 1 && (
         <div className="flex items-center gap-2 text-xs text-gray-500 mb-2">
           <Zap className="w-3.5 h-3.5" />
-          <span className="font-medium">{totalCalls} tools used</span>
+          <span className="font-medium">{totalCalls} tool calls</span>
         </div>
       )}
 
@@ -161,6 +173,11 @@ export function ToolCallBadge({ toolCalls }: ToolCallBadgeProps) {
           console.warn(`[ToolCallBadge] Unknown tool: "${group.tool_name}", using fallback. Known tools:`, Object.keys(toolMetadata));
         }
         const isExpanded = expandedIndex === index;
+
+        // A search shows what was searched: one line per query, in call order
+        const queries = group.allCalls
+          .map((call) => call.tool_args?.query)
+          .filter((q): q is string => typeof q === 'string' && q.length > 0);
 
         // Check if expandable (has args or has result)
         const hasArgs = group.allCalls.some(
@@ -193,7 +210,7 @@ export function ToolCallBadge({ toolCalls }: ToolCallBadgeProps) {
                   shrink-0 w-8 h-8 rounded-lg flex items-center justify-center
                   ${metadata.iconBg}
                 `}>
-                  <span className="text-lg leading-none">{metadata.icon}</span>
+                  <metadata.icon className={`w-4 h-4 ${metadata.color}`} aria-hidden="true" />
                 </div>
 
                 {/* Tool Info */}
@@ -213,9 +230,20 @@ export function ToolCallBadge({ toolCalls }: ToolCallBadgeProps) {
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-gray-600 mt-0.5">
-                    {metadata.description}
-                  </p>
+                  {queries.length > 0 ? (
+                    <span className="block mt-1 space-y-0.5">
+                      {queries.map((query, i) => (
+                        <span key={i} className="flex gap-1.5 text-xs text-gray-600">
+                          {queries.length > 1 && (
+                            <span className="shrink-0 tabular-nums text-gray-500">{i + 1}.</span>
+                          )}
+                          <span className="break-words">{query}</span>
+                        </span>
+                      ))}
+                    </span>
+                  ) : (
+                    <p className="text-xs text-gray-600 mt-0.5">{metadata.description}</p>
+                  )}
                 </div>
               </button>
 

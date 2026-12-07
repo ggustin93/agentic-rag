@@ -341,7 +341,7 @@ export function GroupedSourcesList({
           )}
         />
         <span>
-          Sources ({groupedSources.length} docs, {totalChunks} extraits)
+          Sources ({groupedSources.length} docs, {totalChunks} excerpts)
         </span>
       </button>
 

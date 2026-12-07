@@ -14,10 +14,11 @@ router = APIRouter(prefix="/documents", tags=["documents"])
 PROJECT_ROOT = Path(__file__).parent.parent.parent.parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 
-# Search paths for documents (raw PDFs and processed scraped content)
+# Search paths for documents (raw PDFs, processed scraped content, bundled demo corpus)
 SEARCH_DIRS = [
     DATA_DIR / "raw",
     DATA_DIR / "processed",
+    DATA_DIR / "examples" / "output",
 ]
 
 

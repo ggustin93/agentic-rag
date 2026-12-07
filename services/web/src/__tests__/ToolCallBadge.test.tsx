@@ -25,7 +25,6 @@ describe('ToolCallBadge', () => {
     render(<ToolCallBadge toolCalls={toolCalls} />);
 
     expect(screen.getByText('Weather API')).toBeInTheDocument();
-    expect(screen.getByText('🌤️')).toBeInTheDocument();
     expect(screen.getByText('Retrieved real-time weather data')).toBeInTheDocument();
   });
 
@@ -41,8 +40,8 @@ describe('ToolCallBadge', () => {
     render(<ToolCallBadge toolCalls={toolCalls} />);
 
     expect(screen.getByText('Knowledge Search')).toBeInTheDocument();
-    expect(screen.getByText('📚')).toBeInTheDocument();
-    expect(screen.getByText('Searched internal knowledge base')).toBeInTheDocument();
+    // The query itself is shown, without expanding the badge
+    expect(screen.getByText('test query')).toBeInTheDocument();
   });
 
   it('should render multiple tool call badges', () => {
@@ -63,8 +62,8 @@ describe('ToolCallBadge', () => {
 
     expect(screen.getByText('Weather API')).toBeInTheDocument();
     expect(screen.getByText('Knowledge Search')).toBeInTheDocument();
-    // Should show total tools count when multiple
-    expect(screen.getByText('2 tools used')).toBeInTheDocument();
+    // Should show the total number of calls when multiple
+    expect(screen.getByText('2 tool calls')).toBeInTheDocument();
   });
 
   it('should show expandable tool arguments on click', () => {
@@ -113,8 +112,6 @@ describe('ToolCallBadge', () => {
 
     // Should display fallback display name for unknown tools
     expect(screen.getByText('Tool')).toBeInTheDocument();
-    // Should show a generic tool icon
-    expect(screen.getByText('🔧')).toBeInTheDocument();
 
     warnSpy.mockRestore();
   });

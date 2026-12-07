@@ -231,7 +231,7 @@ export function ChunkDocumentViewer({ source, defaultTab = 'full', highlightKeyw
             className="gap-1.5"
           >
             <Layers className="h-3.5 w-3.5" />
-            Extraits
+            Excerpts
             {allChunks.length > 1 && (
               <Badge variant="secondary" className="text-[10px] px-1 py-0 ml-1">
                 {allChunks.length}

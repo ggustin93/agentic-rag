@@ -12,7 +12,7 @@ import remarkGfm from 'remark-gfm';
 
 // Strip citation references like [1], [2], [10] from LLM output
 function stripCitations(content: string): string {
-  return content.replace(/\[\d+\]/g, '');
+  return content.replace(/\s*\[\d+\]/g, '');
 }
 
 // Fix broken markdown list syntax where LLM puts line breaks after numbers
