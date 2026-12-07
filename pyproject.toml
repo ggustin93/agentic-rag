@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "python-dotenv>=1.0.0",
-    "pydantic-ai>=1.26.0,<2",
+    "pydantic-ai-slim[openai,mistral]>=1.26.0,<2",
     "asyncpg>=0.30.0",
     "openai>=1.0.0",
     "docling>=2.55.0",
@@ -37,6 +37,7 @@ dev = [
     "pytest-cov>=4.1.0",
     "httpx>=0.25.0",
     "pydantic-ai-skills>=0.1.0",
+    "cohere>=5.0.0",  # mocked in the reranker tests
     "pre-commit>=3.0.0",
 ]
 reranker-cohere = [
