@@ -19,7 +19,8 @@ COMPLEX_MESSAGE = "Compare the options and explain the difference between A and 
 SOURCES = [{"similarity": 0.9, "title": "doc"}]
 # Hermetic: a local .env may set LLM_MODEL / LLM_COMPLEX_MODEL
 SETTINGS = SimpleNamespace(
-    llm=SimpleNamespace(model="gpt-5.4-mini", complex_model="gpt-5.4", temperature=0.1)
+    llm=SimpleNamespace(model="gpt-5.4-mini", complex_model="gpt-5.4", temperature=0.1),
+    search=SimpleNamespace(max_tool_calls_per_turn=4),
 )
 
 

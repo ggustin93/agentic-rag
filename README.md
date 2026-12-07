@@ -233,6 +233,7 @@ Defaults when a variable is unset:
 | `EMBEDDING_MODEL` | `text-embedding-3-small` | Embedding model (the schema expects 1536 dimensions) |
 | `SEARCH_DEFAULT_LIMIT` | `8` | Chunks retrieved per query |
 | `SEARCH_MAX_LIMIT` | `100` | Upper bound for the limit |
+| `MAX_TOOL_CALLS_PER_TURN` | `4` | Cap on searches per agent turn (the agent may re-search or decompose within it) |
 | `SEARCH_SIMILARITY_THRESHOLD` | `0.50` | Minimum vector similarity, applied in SQL |
 | `OUT_OF_SCOPE_THRESHOLD` | `0.50` | Best score under this: the query is refused |
 | `MAX_CHUNKS_PER_DOCUMENT` | `5` | Source diversity cap |

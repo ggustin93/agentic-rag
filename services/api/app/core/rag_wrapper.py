@@ -17,9 +17,14 @@ import asyncio
 import logging
 import re
 from collections import defaultdict
+from contextlib import AsyncExitStack, asynccontextmanager
 from datetime import datetime, timedelta
 from time import perf_counter
 from typing import AsyncGenerator, Optional
+
+from pydantic_ai import capture_run_messages
+from pydantic_ai.exceptions import UsageLimitExceeded
+from pydantic_ai.usage import UsageLimits
 
 from packages.config import settings
 from packages.core.agent import get_last_sources
@@ -32,6 +37,48 @@ from packages.utils.semantic_cache import SemanticCache
 STREAM_TIMEOUT_SECONDS = 90
 
 logger = logging.getLogger(__name__)
+
+# Shown when the tool-call cap is hit and the agent still cannot answer (matches refusal phrases)
+CAP_REFUSAL_MESSAGE = (
+    "I could not find this information in the indexed documents. "
+    "Ask me a question about the content of the knowledge base."
+)
+CAP_FINAL_ANSWER_INSTRUCTIONS = (
+    "The search limit for this turn is reached. Do NOT call any tool. Answer using only the "
+    "search results already retrieved above, citing them as [n], or say that you could not "
+    "find this information in the indexed documents."
+)
+
+
+@asynccontextmanager
+async def _run_stream_capped(agent, prompt: str, message_history: list, **kwargs):
+    """`agent.run_stream` with the per-turn tool-call cap (``max_tool_calls_per_turn``).
+
+    PydanticAI checks the cap before running a batch of tool calls, so a breach (also
+    mid-batch with parallel tool calls) raises UsageLimitExceeded on entry, before any text
+    streams, and leaves no result. Then retry once from the messages captured so far, minus
+    the unexecuted tool calls, asking for a final answer from what was already retrieved. If
+    the model still calls a tool, UsageLimitExceeded propagates to the caller.
+    """
+    limits = UsageLimits(tool_calls_limit=settings.search.max_tool_calls_per_turn)
+    async with AsyncExitStack() as stack:
+        try:
+            with capture_run_messages() as captured:
+                run = agent.run_stream(
+                    prompt, message_history=message_history, usage_limits=limits, **kwargs
+                )
+                result = await stack.enter_async_context(run)
+        except UsageLimitExceeded as exc:
+            logger.warning(f"🛑 Tool-call cap reached, forcing a final answer: {exc}")
+            run = agent.run_stream(
+                None,
+                message_history=captured[:-1],
+                instructions=CAP_FINAL_ANSWER_INSTRUCTIONS,
+                usage_limits=UsageLimits(tool_calls_limit=0),
+                **kwargs,
+            )
+            result = await stack.enter_async_context(run)
+        yield result
 
 
 def _get_app_state():
@@ -328,6 +375,7 @@ async def stream_agent_response(
         # Pass precomputed embedding to RAG context to avoid re-embedding in search tool
         if query_embedding is not None:
             rag_context.precomputed_embedding = query_embedding
+            rag_context.precomputed_embedding_query = message.strip()
 
         t_cache = perf_counter()
         cache_ms = (t_cache - t_start) * 1000
@@ -460,9 +508,10 @@ async def stream_agent_response(
                     agent_temperature = agent_config.temperature
             model_settings["temperature"] = agent_temperature
 
-            async with rag_agent.run_stream(
+            async with _run_stream_capped(
+                rag_agent,
                 clean_message,
-                message_history=message_history,
+                message_history,
                 deps=rag_context,
                 model_settings=model_settings,
             ) as result:
@@ -507,12 +556,12 @@ async def stream_agent_response(
                                     }
                                 )
 
-                # Warn if RAG agent skipped the search tool (observability)
+                # Observability: the agent may answer without searching when no documents are
+                # needed, but for a knowledge question that would be a hallucination risk
                 if not tool_calls_with_results and effective_agent_id == "rag":
-                    logger.warning(
-                        "⚠️ RAG agent did not call search_knowledge_base! "
-                        f"History had {len(message_history)} msgs. "
-                        "The LLM may be answering from prior context."
+                    logger.info(
+                        "RAG agent answered without searching "
+                        f"(history: {len(message_history)} msgs)"
                     )
 
                 t_tools = perf_counter()
@@ -606,15 +655,17 @@ async def stream_agent_response(
         if is_refusal and sources:
             logger.info(f"🚫 Suppressing {len(sources)} sources for refusal response")
 
-        sorted_sources = []
+        # Keep citation order: the frontend maps cited [n] to the n-th source, so sources of
+        # all the turn's searches must not be re-sorted by relevance here
+        shown_sources = []
         if sources and not is_refusal:
-            sorted_sources = sorted(sources, key=_best_relevance_score, reverse=True)
-            logger.info(f"📚 Returning {len(sorted_sources)} sources")
+            shown_sources = sources
+            logger.info(f"📚 Returning {len(shown_sources)} sources")
 
             # === CONFIDENCE WARNING ===
             # Emit warning if max similarity is below confidence threshold
             # This helps users understand when responses may be less reliable
-            max_sim = max(s.get("similarity", 0) for s in sorted_sources)
+            max_sim = max(s.get("similarity", 0) for s in shown_sources)
             if max_sim < 0.55:
                 logger.warning(f"⚠️ Low confidence response: max_similarity={max_sim:.3f}")
                 yield {
@@ -626,7 +677,7 @@ async def stream_agent_response(
             yield {
                 "type": "sources",
                 "content": "",
-                "sources": sorted_sources,
+                "sources": shown_sources,
                 "cited_indices": list(cited_indices),
                 "highlight_keywords": rag_context.last_search_keywords,
             }
@@ -649,7 +700,7 @@ async def stream_agent_response(
                     query_text=clean_message,
                     query_embedding=query_embedding,
                     response=cache_response,
-                    sources=sorted_sources,
+                    sources=shown_sources,
                     model_version=effective_model,
                 )
                 if cache_id:
@@ -675,6 +726,12 @@ async def stream_agent_response(
                 },
             },
         )
+        yield {"type": "done", "content": ""}
+
+    except UsageLimitExceeded:
+        # Cap reached and the forced final answer still tried to call a tool: refuse, no sources
+        logger.warning("🛑 Tool-call cap reached without an answer, sending the refusal message")
+        yield {"type": "token", "content": CAP_REFUSAL_MESSAGE}
         yield {"type": "done", "content": ""}
 
     except Exception as e:

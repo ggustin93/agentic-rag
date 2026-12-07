@@ -318,9 +318,15 @@ async def search_knowledge_base(
         # Get RAG context from deps (dependency injection)
         rag_ctx: RAGContext = ctx.deps
 
-        # Get embedding: reuse precomputed from cache check if available (~500ms saved)
-        if rag_ctx.precomputed_embedding is not None:
-            query_embedding = rag_ctx.precomputed_embedding
+        # Reuse the embedding precomputed from the cache check (~500ms saved), but only for a
+        # query identical to the text it encodes, and only once: later searches embed their own.
+        precomputed, precomputed_query = (
+            rag_ctx.precomputed_embedding,
+            rag_ctx.precomputed_embedding_query,
+        )
+        rag_ctx.precomputed_embedding = None
+        if precomputed is not None and query.strip() == precomputed_query:
+            query_embedding = precomputed
         else:
             query_embedding = await rag_ctx.embedder.embed_query(query)
 
@@ -407,7 +413,10 @@ async def search_knowledge_base(
             extra={"timing_ms": rerank_kw_ms, "step": "rerank+keywords"},
         )
 
-        rag_ctx.last_search_keywords = highlight_keywords  # UI uses filtered version
+        # UI uses the filtered version; keep keywords of every search of the turn
+        rag_ctx.last_search_keywords = list(
+            dict.fromkeys([*rag_ctx.last_search_keywords, *highlight_keywords])
+        )
 
         # Handle no results
         if not results:
@@ -478,9 +487,8 @@ async def search_knowledge_base(
 
         # Build response with sources
         response_parts = []
-        sources_tracked = []
 
-        for index, row in enumerate(results):
+        for row in results:
             similarity = row["similarity"]
             content = row["content"]
             doc_title = row["document_title"]
@@ -523,10 +531,13 @@ async def search_knowledge_base(
                 source_obj["url"] = original_url
                 source_obj["metadata"] = doc_metadata
 
-            sources_tracked.append(source_obj)
+            # Citation numbers are shared by all searches of the turn (a chunk keeps its first one)
+            number = rag_ctx.register_source(
+                row.get("chunk_id") or (doc_source, content), source_obj
+            )
 
             # Format citation with tri-level confidence markers
-            source_ref = f"[{index + 1}]"
+            source_ref = f"[{number}]"
             similarity_pct = int(similarity * 100)
 
             # Tri-level confidence markers for anti-hallucination guidance
@@ -543,9 +554,6 @@ async def search_knowledge_base(
             response_parts.append(
                 f'{source_ref} Source: "{doc_title}" (Relevance: {similarity_pct}%{confidence_marker})\n{content}\n'
             )
-
-        # Store sources in context for retrieval
-        rag_ctx.last_search_sources = sources_tracked
 
         if not response_parts:
             return "Results were found but none seem directly relevant."

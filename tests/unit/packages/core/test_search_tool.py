@@ -13,11 +13,17 @@ from packages.core.tools.search_knowledge_base import (
 from packages.core.types import RAGContext
 
 
+def _mock_rag_ctx() -> MagicMock:
+    ctx = MagicMock(spec=RAGContext)
+    ctx.last_search_keywords = []
+    return ctx
+
+
 @pytest.mark.asyncio
 async def test_search_knowledge_base_success():
     """Search tool returns formatted results."""
     # Mock RAG context
-    mock_rag_ctx = MagicMock(spec=RAGContext)
+    mock_rag_ctx = _mock_rag_ctx()
     mock_rag_ctx.embedder = MagicMock()
     mock_rag_ctx.embedder.embed_query = AsyncMock(return_value=[0.1] * 1536)
     mock_rag_ctx.db_client = MagicMock()
@@ -62,7 +68,7 @@ async def test_search_knowledge_base_success():
 @pytest.mark.asyncio
 async def test_search_knowledge_base_no_results():
     """Search tool handles no results gracefully."""
-    mock_rag_ctx = MagicMock(spec=RAGContext)
+    mock_rag_ctx = _mock_rag_ctx()
     mock_rag_ctx.embedder = MagicMock()
     mock_rag_ctx.embedder.embed_query = AsyncMock(return_value=[0.1] * 1536)
     mock_rag_ctx.db_client = MagicMock()
@@ -79,7 +85,7 @@ async def test_search_knowledge_base_no_results():
 @pytest.mark.asyncio
 async def test_search_knowledge_base_error_handling():
     """Search tool returns a generic message: the exception text must not reach the client."""
-    mock_rag_ctx = MagicMock(spec=RAGContext)
+    mock_rag_ctx = _mock_rag_ctx()
     mock_rag_ctx.precomputed_embedding = None
     mock_rag_ctx.embedder = MagicMock()
     mock_rag_ctx.embedder.embed_query = AsyncMock(side_effect=Exception("Database error"))
@@ -181,7 +187,7 @@ def test_extract_keywords_non_hyphenated_unchanged():
 @pytest.mark.asyncio
 async def test_title_boost_skipped_when_contextual_retrieval_enabled():
     """Title boost is not applied when contextual retrieval is enabled."""
-    mock_rag_ctx = MagicMock(spec=RAGContext)
+    mock_rag_ctx = _mock_rag_ctx()
     mock_rag_ctx.embedder = MagicMock()
     mock_rag_ctx.embedder.embed_query = AsyncMock(return_value=[0.1] * 1536)
     mock_rag_ctx.db_client = MagicMock()
@@ -223,7 +229,7 @@ async def test_title_boost_skipped_when_contextual_retrieval_enabled():
 @pytest.mark.asyncio
 async def test_title_boost_applied_when_contextual_retrieval_disabled():
     """Title boost is applied when contextual retrieval is disabled."""
-    mock_rag_ctx = MagicMock(spec=RAGContext)
+    mock_rag_ctx = _mock_rag_ctx()
     mock_rag_ctx.embedder = MagicMock()
     mock_rag_ctx.embedder.embed_query = AsyncMock(return_value=[0.1] * 1536)
     mock_rag_ctx.db_client = MagicMock()
@@ -274,7 +280,7 @@ async def test_title_boost_applied_when_contextual_retrieval_disabled():
 @pytest.mark.asyncio
 async def test_out_of_scope_low_similarity():
     """Low similarity results trigger OUT OF SCOPE refusal."""
-    mock_rag_ctx = MagicMock(spec=RAGContext)
+    mock_rag_ctx = _mock_rag_ctx()
     mock_rag_ctx.embedder = MagicMock()
     mock_rag_ctx.embedder.embed_query = AsyncMock(return_value=[0.1] * 1536)
     mock_rag_ctx.db_client = MagicMock()
@@ -314,7 +320,7 @@ async def test_out_of_scope_low_similarity():
 @pytest.mark.asyncio
 async def test_out_of_scope_low_rerank_score():
     """Low rerank_score triggers OUT OF SCOPE when reranker is enabled."""
-    mock_rag_ctx = MagicMock(spec=RAGContext)
+    mock_rag_ctx = _mock_rag_ctx()
     mock_rag_ctx.embedder = MagicMock()
     mock_rag_ctx.embedder.embed_query = AsyncMock(return_value=[0.1] * 1536)
     mock_rag_ctx.db_client = MagicMock()
@@ -378,7 +384,7 @@ async def test_out_of_scope_low_rerank_score():
 @pytest.mark.asyncio
 async def test_out_of_scope_boundary_at_threshold():
     """Results exactly at threshold should pass (not trigger out-of-scope)."""
-    mock_rag_ctx = MagicMock(spec=RAGContext)
+    mock_rag_ctx = _mock_rag_ctx()
     mock_rag_ctx.embedder = MagicMock()
     mock_rag_ctx.embedder.embed_query = AsyncMock(return_value=[0.1] * 1536)
     mock_rag_ctx.db_client = MagicMock()
@@ -421,7 +427,7 @@ async def test_vector_expansion_uses_expanded_embedding_but_original_query_text(
     original_embedding = [0.1] * 1536
     expanded_embedding = [0.9] * 1536
 
-    mock_rag_ctx = MagicMock(spec=RAGContext)
+    mock_rag_ctx = _mock_rag_ctx()
     mock_rag_ctx.precomputed_embedding = None
     mock_rag_ctx.embedder = MagicMock()
     # First call: original query embedding, second call: expanded query embedding
@@ -482,7 +488,7 @@ async def test_vector_expansion_skipped_when_expand_returns_same_text():
     """When expansion returns same text as original, no re-embedding occurs."""
     original_embedding = [0.1] * 1536
 
-    mock_rag_ctx = MagicMock(spec=RAGContext)
+    mock_rag_ctx = _mock_rag_ctx()
     mock_rag_ctx.precomputed_embedding = None
     mock_rag_ctx.embedder = MagicMock()
     mock_rag_ctx.embedder.embed_query = AsyncMock(return_value=original_embedding)
@@ -535,7 +541,7 @@ async def test_vector_expansion_disabled_uses_original_embedding():
     """When expansion disabled, original embedding is used without calling expand_query."""
     original_embedding = [0.1] * 1536
 
-    mock_rag_ctx = MagicMock(spec=RAGContext)
+    mock_rag_ctx = _mock_rag_ctx()
     mock_rag_ctx.precomputed_embedding = None
     mock_rag_ctx.embedder = MagicMock()
     mock_rag_ctx.embedder.embed_query = AsyncMock(return_value=original_embedding)

@@ -85,9 +85,17 @@ AVAILABLE TOOLS:
 1. search_knowledge_base: Search the knowledge base
 
 RULES:
-- Always call search_knowledge_base before answering
+- Search before answering any question about the knowledge base. Answer without searching
+  only when no documents are needed (greetings, thanks, questions about what you can do)
+- After each search, judge the results: a "LOW CONFIDENCE" marker, low relevance, or content
+  that does not answer the question means the results are weak
+- If results are weak, or the question has several parts, search again with a reformulated
+  query (other wording, more specific terms) or one query per part. Never repeat a query.
+  The number of tool calls per turn is capped, so stop as soon as you have enough
+- If a search returns OUT OF SCOPE, do not search that topic again: follow its instruction
 - Only use information from the search results
-- Cite sources with [1], [2], etc.
+- Cite sources with [1], [2], etc., using the numbers shown in the results (they stay
+  valid across searches)
 - If no relevant results, politely refuse
 - Answer in the language of the user's question
 
@@ -311,6 +319,7 @@ class SearchConfig:
     Environment Variables:
         SEARCH_DEFAULT_LIMIT: Default number of results (default: 8)
         SEARCH_MAX_LIMIT: Maximum allowed results (default: 100)
+        MAX_TOOL_CALLS_PER_TURN: Cap on tool calls (searches) per agent turn (default: 4)
         SEARCH_SIMILARITY_THRESHOLD: Minimum similarity score (default: 0.50)
         OUT_OF_SCOPE_THRESHOLD: If the best relevance score is below this, the question is
             treated as out of scope (default: 0.50)
@@ -332,6 +341,10 @@ class SearchConfig:
     # Reduced from 30 to 8 - industry recommends 3-10 for quality focus
     # Fewer chunks = less noise, more focused context for LLM
     default_limit: int = field(default_factory=lambda: int(os.getenv("SEARCH_DEFAULT_LIMIT", "8")))
+    # Cap on tool calls (searches) per agent turn, enforced with PydanticAI usage limits
+    max_tool_calls_per_turn: int = field(
+        default_factory=lambda: int(os.getenv("MAX_TOOL_CALLS_PER_TURN", "4"))
+    )
     max_limit: int = field(default_factory=lambda: int(os.getenv("SEARCH_MAX_LIMIT", "100")))
     # Raised from 0.30 to 0.50 - industry recommends 0.7-0.8 for cosine similarity
     # Progressive increase: 0.50 eliminates low-quality chunks (0.30-0.50 zone)

@@ -54,16 +54,17 @@ async def create_rag_context() -> RAGContext:
 
 
 def get_last_sources(context: RAGContext) -> list:
-    """Get and clear the last search sources from context.
+    """Get and clear the sources accumulated by all searches of the turn.
 
     Args:
         context: RAGContext containing the search sources.
 
     Returns:
-        List of source objects from the last search.
+        List of source objects, in citation order (source n is cited as [n]).
     """
     sources = context.last_search_sources.copy()
     context.last_search_sources = []
+    context.source_numbers = {}
     return sources
 
 

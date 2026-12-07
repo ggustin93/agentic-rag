@@ -27,7 +27,20 @@ class RAGContext:
     db_client: SupabaseRestClient
     embedder: EmbeddingGenerator | None = None
     weather_config: WeatherToolConfig = field(default_factory=WeatherToolConfig)
+    # Sources of ALL searches in the turn, deduplicated; list position + 1 is the citation number
     last_search_sources: list = field(default_factory=list)
+    source_numbers: dict = field(default_factory=dict, repr=False)
     last_search_keywords: list[str] = field(default_factory=list)
     cited_source_indices: set[int] = field(default_factory=set)
     precomputed_embedding: list[float] | None = None
+    precomputed_embedding_query: str | None = None  # the text `precomputed_embedding` encodes
+
+    def register_source(self, key: object, source: dict) -> int:
+        """Add a source to the turn's list unless already known; return its citation number.
+
+        A chunk keeps the number it first got, so numbers stay valid across searches.
+        """
+        if key not in self.source_numbers:
+            self.last_search_sources.append(source)
+            self.source_numbers[key] = len(self.last_search_sources)
+        return self.source_numbers[key]
