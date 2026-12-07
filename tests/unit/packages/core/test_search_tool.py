@@ -317,45 +317,33 @@ async def test_out_of_scope_low_similarity():
     assert "DO NOT add" in result
 
 
-@pytest.mark.asyncio
-async def test_out_of_scope_low_rerank_score():
-    """Low rerank_score triggers OUT OF SCOPE when reranker is enabled."""
+def _reranked_row(similarity: float, rerank_score: float) -> dict:
+    return {
+        "similarity": similarity,
+        "rerank_score": rerank_score,
+        "content": "Some content",
+        "document_title": "Some Doc",
+        "document_source": "test.pdf",
+        "document_metadata": {},
+        "metadata": {},
+    }
+
+
+async def _search_with_reranker(row: dict, similarity_threshold: float = 0.5) -> tuple[str, dict]:
     mock_rag_ctx = _mock_rag_ctx()
     mock_rag_ctx.embedder = MagicMock()
     mock_rag_ctx.embedder.embed_query = AsyncMock(return_value=[0.1] * 1536)
     mock_rag_ctx.db_client = MagicMock()
-    mock_rag_ctx.db_client.hybrid_search = AsyncMock(
-        return_value=[
-            {
-                "similarity": 0.60,  # Would pass similarity check alone
-                "content": "Irrelevant content",
-                "document_title": "Some Doc",
-                "document_source": "test.pdf",
-                "document_metadata": {},
-                "metadata": {},
-            }
-        ]
-    )
-
+    mock_rag_ctx.db_client.hybrid_search = AsyncMock(return_value=[row])
     mock_ctx = MagicMock(spec=RunContext)
     mock_ctx.deps = mock_rag_ctx
 
-    reranked_results = [
-        {
-            "similarity": 0.60,
-            "rerank_score": 0.02,  # Cross-encoder says irrelevant
-            "content": "Irrelevant content",
-            "document_title": "Some Doc",
-            "document_source": "test.pdf",
-            "document_metadata": {},
-            "metadata": {},
-        }
-    ]
-
     with patch("packages.core.tools.search_knowledge_base.settings") as mock_settings:
         mock_settings.search.default_limit = 8
-        mock_settings.search.similarity_threshold = 0.05
-        mock_settings.search.out_of_scope_threshold = 0.45
+        mock_settings.search.similarity_threshold = similarity_threshold
+        mock_settings.search.rerank_candidate_threshold = 0.30
+        mock_settings.search.out_of_scope_threshold = 0.50
+        mock_settings.search.out_of_scope_min_similarity = 0.30
         mock_settings.search.exclude_toc = True
         mock_settings.search.rrf_k = 50
         mock_settings.search.reranker_enabled = True
@@ -369,16 +357,39 @@ async def test_out_of_scope_low_rerank_score():
         mock_settings.search.title_rerank_enabled = False
         mock_settings.contextual_retrieval.enabled = False
 
-        # Mock the reranker module that gets imported dynamically
         with patch(
             "packages.core.reranker.rerank_results",
             new_callable=AsyncMock,
-            return_value=reranked_results,
+            return_value=[row],
         ):
-            result = await search_knowledge_base(mock_ctx, "comment cuisiner des cookies")
+            result = await search_knowledge_base(mock_ctx, "some question")
+    return result, mock_rag_ctx.db_client.hybrid_search.await_args.kwargs
 
-    assert "OUT OF SCOPE" in result
-    assert "DO NOT add" in result
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("similarity", "rerank_score", "out_of_scope"),
+    [
+        (0.20, 0.02, True),  # both scores reject
+        (0.60, 0.02, False),  # cosine vouches for it, the cross-encoder alone does not veto
+        (0.20, 0.97, False),  # full-text-only hit with low cosine, judged by the cross-encoder
+        (0.30, 0.49, False),  # each score is compared with its own threshold, boundary passes
+    ],
+)
+async def test_out_of_scope_needs_both_scores_to_reject(similarity, rerank_score, out_of_scope):
+    result, _ = await _search_with_reranker(_reranked_row(similarity, rerank_score))
+
+    assert ("OUT OF SCOPE" in result) is out_of_scope
+
+
+@pytest.mark.asyncio
+async def test_reranker_relaxes_the_sql_similarity_threshold():
+    _, kwargs = await _search_with_reranker(_reranked_row(0.40, 0.9), similarity_threshold=0.5)
+    assert kwargs["similarity_threshold"] == 0.30
+
+    # never raised above the configured threshold
+    _, kwargs = await _search_with_reranker(_reranked_row(0.40, 0.9), similarity_threshold=0.2)
+    assert kwargs["similarity_threshold"] == 0.2
 
 
 @pytest.mark.asyncio

@@ -28,6 +28,8 @@ from pydantic_ai.usage import UsageLimits
 
 from packages.config import settings
 from packages.core.agent import get_last_sources
+from packages.core.agent_loop import CAP_FINAL_ANSWER_INSTRUCTIONS, CAP_REFUSAL_MESSAGE
+from packages.core.confidence import is_low_confidence_answer
 from packages.core.factory import MODEL_PROVIDERS, create_rag_agent
 from packages.core.query_router import classify_query_complexity
 from packages.utils.semantic_cache import SemanticCache
@@ -37,17 +39,6 @@ from packages.utils.semantic_cache import SemanticCache
 STREAM_TIMEOUT_SECONDS = 90
 
 logger = logging.getLogger(__name__)
-
-# Shown when the tool-call cap is hit and the agent still cannot answer (matches refusal phrases)
-CAP_REFUSAL_MESSAGE = (
-    "I could not find this information in the indexed documents. "
-    "Ask me a question about the content of the knowledge base."
-)
-CAP_FINAL_ANSWER_INSTRUCTIONS = (
-    "The search limit for this turn is reached. Do NOT call any tool. Answer using only the "
-    "search results already retrieved above, citing them as [n], or say that you could not "
-    "find this information in the indexed documents."
-)
 
 
 @asynccontextmanager
@@ -628,32 +619,13 @@ async def stream_agent_response(
                     f"(valid range: 1-{len(sources)})"
                 )
 
-        # Detect refusal responses — don't show sources for off-topic queries
-        # Safe: legitimate answers always have cited_indices (system prompt requires citations)
-        is_refusal = (
-            not cited_indices  # No citations = LLM didn't use sources
-            and any(
-                phrase in final_text.lower()
-                for phrase in [
-                    "ne fait pas partie de mon domaine",
-                    "ne peux pas vous aider",
-                    "hors périmètre",
-                    "pas partie de mon domaine d'expertise",
-                    "hors perimetre",
-                    "pas dans mon domaine",
-                    "pas trouvé cette information",
-                    "en dehors de mon périmètre",
-                    "en dehors de mon perimetre",
-                    "could not find this information in the indexed documents",
-                    "i cannot help you with",
-                    "not part of my knowledge base",
-                    "outside the scope of my knowledge base",
-                ]
-            )
-        )
+        # An answer that cites nothing is not supported by what was retrieved (a refusal, or
+        # an answer that ignored its sources): show no sources for it and do not cache it.
+        # The system prompt requires a citation for every claim taken from a passage.
+        is_refusal = not cited_indices
 
         if is_refusal and sources:
-            logger.info(f"🚫 Suppressing {len(sources)} sources for refusal response")
+            logger.info(f"🚫 Hiding {len(sources)} sources: the answer cites none")
 
         # Keep citation order: the frontend maps cited [n] to the n-th source, so sources of
         # all the turn's searches must not be re-sorted by relevance here
@@ -663,10 +635,10 @@ async def stream_agent_response(
             logger.info(f"📚 Returning {len(shown_sources)} sources")
 
             # === CONFIDENCE WARNING ===
-            # Emit warning if max similarity is below confidence threshold
+            # Emit warning if no source is vouched for by cosine similarity or cross-encoder
             # This helps users understand when responses may be less reliable
             max_sim = max(s.get("similarity", 0) for s in shown_sources)
-            if max_sim < 0.55:
+            if is_low_confidence_answer(shown_sources, settings.search.out_of_scope_threshold):
                 logger.warning(f"⚠️ Low confidence response: max_similarity={max_sim:.3f}")
                 yield {
                     "type": "confidence_warning",

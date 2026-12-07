@@ -21,6 +21,7 @@ from openai import AsyncOpenAI
 from pydantic_ai import RunContext
 
 from packages.config import PROJECT_ROOT, settings
+from packages.core.confidence import confidence_marker, is_out_of_scope
 from packages.core.types import RAGContext
 from packages.utils.prompt_loader import load_json_config
 from packages.utils.rate_limiter import RateLimitConfig, with_rate_limit_retry
@@ -302,6 +303,9 @@ async def search_knowledge_base(
         limit = settings.search.default_limit
 
     similarity_threshold = settings.search.similarity_threshold
+    if settings.search.reranker_enabled:
+        # The cross-encoder judges candidates: do not let the cosine pre-filter empty the set
+        similarity_threshold = min(similarity_threshold, settings.search.rerank_candidate_threshold)
 
     logger.info(
         "RAG search initiated",
@@ -423,20 +427,19 @@ async def search_knowledge_base(
             logger.warning("No chunks found matching similarity threshold")
             return "⚠️ OUT OF SCOPE: No relevant information found in the knowledge base for this query."
 
-        # Out-of-scope check BEFORE title boost (title boost can inflate similarity)
-        # Prefer rerank_score (cross-encoder) over similarity (vector cosine)
-        # when reranker is enabled — it's far more accurate for relevance
-        if settings.search.reranker_enabled and results[0].get("rerank_score") is not None:
-            max_relevance = max(r.get("rerank_score", 0) for r in results)
-            relevance_metric = "rerank_score"
-        else:
-            max_relevance = max(r.get("similarity", 0) for r in results)
-            relevance_metric = "similarity"
-
-        if max_relevance < settings.search.out_of_scope_threshold:
+        # Out-of-scope check BEFORE title boost (title boost can inflate similarity).
+        # Each score is compared with its own threshold (see packages/core/confidence.py)
+        reranked = settings.search.reranker_enabled and results[0].get("rerank_score") is not None
+        if is_out_of_scope(
+            results,
+            threshold=settings.search.out_of_scope_threshold,
+            min_similarity=settings.search.out_of_scope_min_similarity,
+            reranked=reranked,
+        ):
             logger.warning(
-                f"Out of scope: max {relevance_metric}={max_relevance:.3f} "
-                f"< threshold={settings.search.out_of_scope_threshold}"
+                f"Out of scope: max similarity="
+                f"{max(r.get('similarity', 0) for r in results):.3f}, reranked={reranked}, "
+                f"threshold={settings.search.out_of_scope_threshold}"
             )
             return (
                 "❌ OUT OF SCOPE — NO relevant results.\n\n"
@@ -540,19 +543,14 @@ async def search_knowledge_base(
             source_ref = f"[{number}]"
             similarity_pct = int(similarity * 100)
 
-            # Tri-level confidence markers for anti-hallucination guidance
-            # HIGH: >=75% - very reliable, use with confidence
-            # (blank): 55-74% - acceptable, standard usage
-            # LOW CONFIDENCE: <55% - use with caution, verify if possible
-            if similarity >= 0.75:
-                confidence_marker = " - HIGH"
-            elif similarity >= 0.55:
-                confidence_marker = ""
-            else:
-                confidence_marker = " - LOW CONFIDENCE"
+            # HIGH: cosine >= 0.75; LOW CONFIDENCE: low cosine and the cross-encoder (when on)
+            # does not vouch for the passage either; otherwise no marker
+            confidence_marker_text = confidence_marker(
+                similarity, rerank_score, settings.search.out_of_scope_threshold
+            )
 
             response_parts.append(
-                f'{source_ref} Source: "{doc_title}" (Relevance: {similarity_pct}%{confidence_marker})\n{content}\n'
+                f'{source_ref} Source: "{doc_title}" (Relevance: {similarity_pct}%{confidence_marker_text})\n{content}\n'
             )
 
         if not response_parts:

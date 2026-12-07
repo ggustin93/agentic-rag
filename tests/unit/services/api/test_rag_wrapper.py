@@ -20,7 +20,7 @@ SOURCES = [{"similarity": 0.9, "title": "doc"}]
 # Hermetic: a local .env may set LLM_MODEL / LLM_COMPLEX_MODEL
 SETTINGS = SimpleNamespace(
     llm=SimpleNamespace(model="gpt-5.4-mini", complex_model="gpt-5.4", temperature=0.1),
-    search=SimpleNamespace(max_tool_calls_per_turn=4),
+    search=SimpleNamespace(max_tool_calls_per_turn=4, out_of_scope_threshold=0.5),
 )
 
 
@@ -138,7 +138,8 @@ async def test_refusal_in_french_suppresses_sources():
     assert events[-1]["type"] == "done"
 
 
-async def test_answer_without_citation_or_refusal_keeps_sources():
-    events = await _run(agent=FakeAgent("Plain answer."))
+async def test_answer_without_citation_hides_sources():
+    """An uncited answer is not supported by the retrieved passages, in any language."""
+    events = await _run(agent=FakeAgent("I can't answer that from the knowledge base."))
 
-    assert "sources" in [e["type"] for e in events]
+    assert "sources" not in [e["type"] for e in events]

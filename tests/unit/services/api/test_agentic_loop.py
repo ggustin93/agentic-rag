@@ -95,7 +95,7 @@ async def _turn(script, db_results, cap=4, message="question"):
     )
     wrapper_settings = SimpleNamespace(
         llm=SimpleNamespace(model="gpt-5.4-mini", complex_model="gpt-5.4", temperature=0.1),
-        search=SimpleNamespace(max_tool_calls_per_turn=cap),
+        search=SimpleNamespace(max_tool_calls_per_turn=cap, out_of_scope_threshold=0.5),
     )
     with (
         patch.object(rag_wrapper, "_get_app_state", return_value=state),
