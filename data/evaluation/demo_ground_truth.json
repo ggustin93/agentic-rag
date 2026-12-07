@@ -1,7 +1,7 @@
 {
   "name": "demo_corpus_v1",
-  "version": "1.0",
-  "description": "Hand-labelled queries over data/examples/output (fictional NeuralFlow AI). expected_doc_ids are stable chunk keys '<source file>#<sha1(content)[:10]>', resolved to chunk IDs at eval time.",
+  "version": "1.1",
+  "description": "Hand-labelled queries over data/examples/output (fictional NeuralFlow AI). expected_doc_ids are stable chunk keys '<source file>#<sha1(content)[:10]>', resolved to chunk IDs at eval time. Labelling rule: every chunk whose own text states the answer value is relevant (see data/evaluation/README.md).",
   "queries": [
     {
       "query": "When was NeuralFlow AI founded?",
@@ -22,6 +22,8 @@
     {
       "query": "Where is the company headquartered?",
       "expected_doc_ids": [
+        "output_company-overview.md#5283bdca72",
+        "output_company-overview.md#993658306e",
         "output_company-overview.md#d8612e19ab"
       ],
       "intent": "location",
@@ -51,6 +53,7 @@
       "query": "What launch date was agreed for ConversePro in the January 8 meeting?",
       "expected_doc_ids": [
         "output_meeting-notes-2025-01-08.md#3dc66379ea",
+        "output_meeting-notes-2025-01-08.md#ae33897a93",
         "output_meeting-notes-2025-01-08.md#d6385d8670"
       ],
       "intent": "deadline",
@@ -66,6 +69,7 @@
       "query": "Who wrote the notes of the January 8 product strategy meeting?",
       "expected_doc_ids": [
         "output_meeting-notes-2025-01-08.md#359aa348fa",
+        "output_meeting-notes-2025-01-08.md#6beb797073",
         "output_meeting-notes-2025-01-08.md#a33f47e6a0"
       ],
       "intent": "contact",
@@ -80,7 +84,9 @@
     {
       "query": "How many companies were beta testing ConversePro?",
       "expected_doc_ids": [
-        "output_meeting-notes-2025-01-08.md#250e8e7fb8"
+        "output_meeting-notes-2025-01-08.md#250e8e7fb8",
+        "output_meeting-notes-2025-01-08.md#3dc66379ea",
+        "output_meeting-notes-2025-01-08.md#d6385d8670"
       ],
       "intent": "definition",
       "difficulty": "medium",
@@ -182,7 +188,6 @@
     {
       "query": "How many requests per minute does the API gateway allow?",
       "expected_doc_ids": [
-        "output_simple.md#d821d497d4",
         "output_technical-architecture-guide.md#d821d497d4"
       ],
       "intent": "definition",
@@ -197,7 +202,6 @@
     {
       "query": "What encryption is used for data at rest and in transit?",
       "expected_doc_ids": [
-        "output_simple.md#672e33d780",
         "output_technical-architecture-guide.md#672e33d780"
       ],
       "intent": "definition",
@@ -213,8 +217,6 @@
     {
       "query": "How long does an access token stay valid after login?",
       "expected_doc_ids": [
-        "output_simple.md#850961ebbd",
-        "output_simple.md#d821d497d4",
         "output_technical-architecture-guide.md#850961ebbd",
         "output_technical-architecture-guide.md#d821d497d4"
       ],
@@ -230,7 +232,6 @@
     {
       "query": "What are the recovery time and recovery point objectives for the production database?",
       "expected_doc_ids": [
-        "output_simple.md#7d14e40cd3",
         "output_technical-architecture-guide.md#7d14e40cd3"
       ],
       "intent": "definition",
@@ -246,7 +247,6 @@
     {
       "query": "Which API endpoint does not require authentication?",
       "expected_doc_ids": [
-        "output_simple.md#b0f1f635cb",
         "output_technical-architecture-guide.md#b0f1f635cb"
       ],
       "intent": "definition",
@@ -261,7 +261,6 @@
     {
       "query": "How long are hot data entries kept in the Redis cache?",
       "expected_doc_ids": [
-        "output_simple.md#611603beff",
         "output_technical-architecture-guide.md#611603beff"
       ],
       "intent": "definition",
@@ -276,7 +275,6 @@
     {
       "query": "How does the canary deployment to production work?",
       "expected_doc_ids": [
-        "output_simple.md#08f1b12e59",
         "output_technical-architecture-guide.md#08f1b12e59"
       ],
       "intent": "procedure",
@@ -289,16 +287,14 @@
       }
     },
     {
-      "query": "Which databases does the platform use?",
+      "query": "Which relational database and version does the platform use?",
       "expected_doc_ids": [
-        "output_simple.md#c9686a8fc8",
         "output_technical-architecture-guide.md#c9686a8fc8"
       ],
       "intent": "definition",
       "difficulty": "medium",
       "expected_keywords": [
-        "PostgreSQL",
-        "Redis"
+        "PostgreSQL 15"
       ],
       "metadata": {
         "type": "single-fact"
@@ -307,7 +303,6 @@
     {
       "query": "What compliance requirements apply to every conversational AI implementation?",
       "expected_doc_ids": [
-        "output_simple.md#153f57180b",
         "output_technical-architecture-guide.md#153f57180b"
       ],
       "intent": "procedure",
@@ -323,8 +318,8 @@
       "query": "How many people work at NeuralFlow AI?",
       "expected_doc_ids": [
         "output_company-overview.md#d8612e19ab",
-        "output_q4-2024-business-review.md#7fdd44bb55",
-        "output_q4-2024-business-review.md#8a3775b01d"
+        "output_q4-2024-business-review.md#8a3775b01d",
+        "output_transcript.md#2cfa949b86"
       ],
       "intent": "definition",
       "difficulty": "medium",
@@ -352,16 +347,18 @@
       }
     },
     {
-      "query": "What is the new ConversePro launch date and what extra work justified the delay?",
+      "query": "How many companies tested ConversePro in the beta against the target, and how many of them said audit logging and RBAC were must-have?",
       "expected_doc_ids": [
+        "output_meeting-notes-2025-01-08.md#250e8e7fb8",
         "output_meeting-notes-2025-01-08.md#3dc66379ea",
         "output_meeting-notes-2025-01-08.md#d6385d8670"
       ],
-      "intent": "deadline",
+      "intent": "comparison",
       "difficulty": "hard",
       "expected_keywords": [
-        "March 15",
-        "audit logging"
+        "12",
+        "15",
+        "9 out of 12"
       ],
       "metadata": {
         "type": "multi-hop"
@@ -372,7 +369,8 @@
       "expected_doc_ids": [
         "output_meeting-notes-2025-01-08.md#3dc66379ea",
         "output_meeting-notes-2025-01-08.md#ae33897a93",
-        "output_meeting-notes-2025-01-08.md#b8486b3dd5"
+        "output_meeting-notes-2025-01-08.md#b8486b3dd5",
+        "output_meeting-notes-2025-01-08.md#d6385d8670"
       ],
       "intent": "deadline",
       "difficulty": "hard",
@@ -387,6 +385,9 @@
     {
       "query": "Does the Q4 business review agree with the January 8 meeting on the ConversePro launch timing?",
       "expected_doc_ids": [
+        "output_meeting-notes-2025-01-08.md#250e8e7fb8",
+        "output_meeting-notes-2025-01-08.md#3dc66379ea",
+        "output_meeting-notes-2025-01-08.md#ae33897a93",
         "output_meeting-notes-2025-01-08.md#d6385d8670",
         "output_q4-2024-business-review.md#78fd33b2ca"
       ],
@@ -400,16 +401,18 @@
       }
     },
     {
-      "query": "How much revenue did DocFlow AI bring in during its first quarter, and how does it compare with its MRR target?",
+      "query": "What was DocFlow AI's NPS target, and what customer satisfaction rating did the Q4 business review report for it?",
       "expected_doc_ids": [
         "output_meeting-notes-2025-01-08.md#becaf551f6",
+        "output_q4-2024-business-review.md#1044f8ec36",
         "output_q4-2024-business-review.md#b1d59f3655"
       ],
       "intent": "comparison",
       "difficulty": "hard",
       "expected_keywords": [
-        "$340K",
-        "$250K"
+        "NPS",
+        "50",
+        "4.6/5.0"
       ],
       "metadata": {
         "type": "multi-hop"
@@ -432,29 +435,25 @@
       }
     },
     {
-      "query": "Which security mechanisms protect the platform, covering both encryption and token-based authentication?",
+      "query": "Which encryption algorithm protects data at rest, and how long does an access token stay valid?",
       "expected_doc_ids": [
-        "output_simple.md#672e33d780",
-        "output_simple.md#850961ebbd",
         "output_technical-architecture-guide.md#672e33d780",
-        "output_technical-architecture-guide.md#850961ebbd"
+        "output_technical-architecture-guide.md#850961ebbd",
+        "output_technical-architecture-guide.md#d821d497d4"
       ],
-      "intent": "procedure",
+      "intent": "definition",
       "difficulty": "hard",
       "expected_keywords": [
-        "JWT",
-        "AES-256"
+        "AES-256",
+        "3600"
       ],
       "metadata": {
         "type": "multi-hop"
       }
     },
     {
-      "query": "Which controls cover conversational AI chatbots, from PII detection to audit logs?",
+      "query": "Which monitoring mechanism provides immutable audit logs, and which controls must every conversational AI implementation include?",
       "expected_doc_ids": [
-        "output_simple.md#153f57180b",
-        "output_simple.md#672e33d780",
-        "output_simple.md#850961ebbd",
         "output_technical-architecture-guide.md#153f57180b",
         "output_technical-architecture-guide.md#672e33d780",
         "output_technical-architecture-guide.md#850961ebbd"
@@ -462,8 +461,8 @@
       "intent": "procedure",
       "difficulty": "hard",
       "expected_keywords": [
-        "PII detection",
-        "Audit Logs"
+        "Immutable logs",
+        "PII detection"
       ],
       "metadata": {
         "type": "multi-hop"
@@ -472,8 +471,6 @@
     {
       "query": "What stack does the RAG pipeline use and which databases does the platform run on?",
       "expected_doc_ids": [
-        "output_simple.md#4a905a2d53",
-        "output_simple.md#c9686a8fc8",
         "output_technical-architecture-guide.md#4a905a2d53",
         "output_technical-architecture-guide.md#c9686a8fc8"
       ],
@@ -520,7 +517,7 @@
       }
     },
     {
-      "query": "Who owns the batch processing API prioritization and when is it due?",
+      "query": "Who is assigned the action item to prioritize the batch processing API in sprint planning, and what target completion date does the Q1 roadmap give for it?",
       "expected_doc_ids": [
         "output_meeting-notes-2025-01-08.md#359aa348fa",
         "output_meeting-notes-2025-01-08.md#b8486b3dd5"

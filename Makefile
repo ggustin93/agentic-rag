@@ -79,9 +79,14 @@ ingest: ## Ingest documents into vector DB (interactive - asks about cleaning)
 	echo "════════════════════════════════════════════════════════════"
 
 # Disposable local Supabase for the demo corpus. demo-db resets it first, so it is repeatable.
-# DEMO_ENV overrides .env: these targets only ever talk to the local stack.
+# DEMO_ENV overrides .env: these targets only ever talk to the local stack, and pin every setting
+# that changes the published numbers to its default (a stray value in .env cannot shift them).
+# RERANKER_ENABLED is pinned for completeness: run_evaluation.py only reranks with --rerank.
 DEMO_DB_URL := postgresql://postgres:postgres@127.0.0.1:54322/postgres
 DEMO_ENV = DATABASE_URL=$(DEMO_DB_URL) SUPABASE_URL=http://127.0.0.1:54321 \
+	SEARCH_SIMILARITY_THRESHOLD=0.50 SEARCH_DEFAULT_LIMIT=8 EMBEDDING_MODEL=text-embedding-3-small \
+	CHUNK_SIZE=1000 CHUNK_OVERLAP=200 CHUNK_MAX_TOKENS=512 TITLE_RERANK_ENABLED=true \
+	CONTEXTUAL_RETRIEVAL_ENABLED=false RERANKER_ENABLED=false \
 	SUPABASE_SERVICE_KEY="$$(supabase status -o env | sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"/\1/p')"
 
 demo-db: ## Start local Supabase (Docker), apply schema + migrations, ingest ONLY the demo corpus

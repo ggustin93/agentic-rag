@@ -450,7 +450,9 @@ class DocumentIngestionPipeline:
 
         for pattern in patterns:
             files.extend(
-                glob.glob(os.path.join(self.documents_folder, "**", pattern), recursive=True)
+                glob.glob(
+                    os.path.join(glob.escape(self.documents_folder), "**", pattern), recursive=True
+                )
             )
 
         # Filter out examples/, web/, and archived/ directories (not documents to ingest)

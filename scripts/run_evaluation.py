@@ -950,9 +950,20 @@ async def main() -> None:
 
     # Stable chunk keys (source#hash) in the ground truth -> real chunk IDs of this database
     if any("#" in i for q in dataset for i in q.expected_doc_ids):
-        rows = (
-            db_client.client.table("chunks").select("id,content,documents(source)").execute().data
-        )
+        rows, start = [], 0
+        while True:  # PostgREST caps a response at 1000 rows: page until a short page
+            page = (
+                db_client.client.table("chunks")
+                .select("id,content,documents(source)")
+                .order("id")
+                .range(start, start + 999)
+                .execute()
+                .data
+            )
+            rows += page
+            if len(page) < 1000:
+                break
+            start += 1000
         resolve_chunk_keys(
             dataset,
             (

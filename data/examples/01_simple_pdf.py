@@ -45,7 +45,7 @@ def main():
     print("\n... (truncated for display)")
 
     # Save to file
-    output_path = "output/output_simple.md"
+    output_path = "output/output_technical-architecture-guide.md"
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(markdown)
 

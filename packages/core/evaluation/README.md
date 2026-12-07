@@ -10,6 +10,12 @@ demo corpus (`data/examples/output/`). `make demo-db && make eval-demo` ingests 
 disposable local Supabase and runs the IR and LLM-judge evaluations on it; setup, cost and teardown
 are in `data/evaluation/README.md`. For your own documents, create your own ground truth (same file).
 
+Read the caveats in `data/evaluation/README.md` before quoting its numbers: single annotator, n = 34,
+a lenient LLM judge, and a full-text arm that matches nothing on the English demo corpus (the SQL
+uses the `'french'` configuration), so the demo numbers measure essentially the vector arm. Out-of-scope
+queries are skipped by the IR and judge metrics (the IR metrics would score an empty relevant set 1.0;
+`--llm-judge` ignores `--include-out-of-scope`); refusal is measured at answer level, not here.
+
 Ground truth may reference chunks by a stable key, `<source file name>#<sha1(content)[:10]>`
 (`chunk_key()`), instead of a chunk UUID, since UUIDs change at every ingestion.
 `resolve_chunk_keys(dataset, chunks)` swaps the keys for the current chunk IDs; `run_evaluation.py`

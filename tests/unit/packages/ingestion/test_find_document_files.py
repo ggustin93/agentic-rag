@@ -23,3 +23,11 @@ def test_excluded_subfolders_are_still_skipped(tmp_path):
         (tmp_path / sub / "a.md").write_text("a")
 
     assert _find(tmp_path) == ["keep/a.md"]
+
+
+def test_folder_with_glob_metacharacters(tmp_path):
+    folder = tmp_path / "docs [v2]"
+    folder.mkdir()
+    (folder / "a.md").write_text("a")
+
+    assert _find(folder) == ["a.md"]

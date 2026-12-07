@@ -3,6 +3,7 @@
 Tests QueryGroundTruth and GroundTruthDataset classes.
 """
 
+import re
 import tempfile
 from pathlib import Path
 
@@ -164,13 +165,18 @@ class TestStableChunkKeys:
             resolve_chunk_keys(dataset, [{"id": "1", "content": "other", "source": "doc.md"}])
 
 
+ROOT = Path(__file__).resolve().parents[5]
+KEY_RE = re.compile(r"^(?P<source>[^#/]+\.md)#[0-9a-f]{10}$")
+
+
 class TestDemoGroundTruthFile:
     """Sanity checks on the committed demo ground truth (no database needed)."""
 
-    def test_demo_dataset_shape(self):
-        dataset = GroundTruthDataset.from_json(
-            Path(__file__).resolve().parents[5] / "data/evaluation/demo_ground_truth.json"
-        )
+    @pytest.fixture(scope="class")
+    def dataset(self):
+        return GroundTruthDataset.from_json(ROOT / "data/evaluation/demo_ground_truth.json")
+
+    def test_demo_dataset_shape(self, dataset):
         types = {q.query: q.metadata["type"] for q in dataset}
         assert 30 <= len(dataset) <= 40
         assert set(types.values()) == {"single-fact", "multi-hop", "out-of-scope"}
@@ -178,4 +184,16 @@ class TestDemoGroundTruthFile:
             kind = q.metadata["type"]
             assert (kind == "out-of-scope") == (q.intent == QueryIntent.OUT_OF_SCOPE)
             assert bool(q.expected_doc_ids) == (kind != "out-of-scope")
-            assert kind != "multi-hop" or len(q.expected_doc_ids) >= 2
+
+    def test_keys_have_stable_format_and_existing_source(self, dataset):
+        corpus = {p.name for p in (ROOT / "data/examples/output").glob("*.md")}
+        for q in dataset:
+            for key in q.expected_doc_ids:
+                match = KEY_RE.match(key)
+                assert match, key
+                assert match["source"] in corpus, key
+
+    def test_multi_hop_needs_two_distinct_chunks(self, dataset):
+        for q in dataset:
+            if q.metadata["type"] == "multi-hop":
+                assert len({k.split("#")[1] for k in q.expected_doc_ids}) >= 2, q.query
