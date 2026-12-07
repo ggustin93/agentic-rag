@@ -7,10 +7,12 @@ agent, are added through the same registry.
 
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-![Python 3.11](https://img.shields.io/badge/python-3.11-3776AB.svg)
-![Next.js 15](https://img.shields.io/badge/Next.js-15-black.svg)
-
-Python 3.11 · PydanticAI · FastAPI · Next.js 15 · PostgreSQL/pgvector (Supabase)
+![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![PydanticAI](https://img.shields.io/badge/PydanticAI-agents-E92063?logo=pydantic&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-SSE-009688?logo=fastapi&logoColor=white)
+![Next.js 15](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)
+![PostgreSQL with pgvector](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?logo=postgresql&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white)
 
 > **Status: advanced prototype.** It runs end to end, is tested and is measured on a small
 > benchmark. It is not hardened for production: see [8. Limitations](#8-limitations).
