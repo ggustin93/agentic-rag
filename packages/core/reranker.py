@@ -37,13 +37,22 @@ from typing import Any, Optional, Protocol, runtime_checkable
 logger = logging.getLogger(__name__)
 
 
+# Per-backend default model, used when RerankerConfig.model (RERANKER_MODEL) is empty.
+DEFAULT_MODELS = {
+    "bge": "BAAI/bge-reranker-v2-m3",
+    "flashrank": "ms-marco-MultiBERT-L-12",
+    "jina": "jina-reranker-v2-base-multilingual",
+}
+
+
 @dataclass(frozen=True)
 class RerankerConfig:
     """Configuration for reranker behavior.
 
     Attributes:
         enabled: Whether reranking is active
-        model: Model identifier (e.g., "BAAI/bge-reranker-v2-m3")
+        model: Model identifier; empty means the default of the chosen backend
+            (DEFAULT_MODELS), so one RERANKER_MODEL setting serves every backend
         top_k: Number of results to return after reranking
         batch_size: Batch size for inference
         fallback_enabled: Whether to use Cohere as fallback
@@ -52,7 +61,7 @@ class RerankerConfig:
     """
 
     enabled: bool = False
-    model: str = "BAAI/bge-reranker-v2-m3"
+    model: str = ""
     top_k: int = 10
     batch_size: int = 32
     fallback_enabled: bool = True
@@ -157,7 +166,8 @@ class BGEReranker(BaseReranker):
                 import torch
                 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-                logger.info(f"Loading reranker model: {self.config.model}")
+                model_name = self.config.model or DEFAULT_MODELS["bge"]
+                logger.info(f"Loading reranker model: {model_name}")
 
                 # Determine device
                 if self.config.device == "auto":
@@ -166,8 +176,8 @@ class BGEReranker(BaseReranker):
                     self._device = torch.device(self.config.device)
 
                 # Load model and tokenizer
-                self._tokenizer = AutoTokenizer.from_pretrained(self.config.model)
-                self._model = AutoModelForSequenceClassification.from_pretrained(self.config.model)
+                self._tokenizer = AutoTokenizer.from_pretrained(model_name)
+                self._model = AutoModelForSequenceClassification.from_pretrained(model_name)
                 self._model = self._model.to(self._device)
                 self._model.eval()
 
@@ -394,11 +404,10 @@ class CohereReranker(BaseReranker):
 class FlashRanker(BaseReranker):
     """Fast CPU-optimized reranker using FlashRank.
 
-    Uses ms-marco-MultiBERT-L-12 for multilingual support (French).
-    ~10x faster than BGE cross-encoder on CPU.
-
-    Note: Do NOT use ms-marco-MiniLM-L-12-v2 - it's English-only and will
-    underperform on French technical content.
+    Model: RERANKER_MODEL, default ms-marco-MultiBERT-L-12 (multilingual, so the default
+    stays reasonable for French). ms-marco-MiniLM-L-12-v2 is English-only: it ranked better
+    than MultiBERT on the English demo benchmark, but that says nothing about French.
+    Unknown names raise ValueError; nothing silently falls back to another model.
     """
 
     _init_lock = threading.Lock()
@@ -427,15 +436,23 @@ class FlashRanker(BaseReranker):
 
             try:
                 from flashrank import Ranker
+                from flashrank.Config import model_file_map
 
-                # Use MultiBERT for French/multilingual support
-                # NOT MiniLM which is English-only
-                self._ranker = Ranker(
-                    model_name="ms-marco-MultiBERT-L-12",
-                    max_length=512,
+                from packages.config import settings
+
+                model_name = (
+                    self.config.model
+                    or settings.search.reranker_model
+                    or DEFAULT_MODELS["flashrank"]
                 )
+                if model_name not in model_file_map:
+                    raise ValueError(
+                        f"Unknown FlashRank model '{model_name}' (RERANKER_MODEL). "
+                        f"Available: {', '.join(sorted(model_file_map))}"
+                    )
+                self._ranker = Ranker(model_name=model_name, max_length=512)
                 self._initialized = True
-                logger.info("FlashRank reranker initialized (MultiBERT multilingual)")
+                logger.info(f"FlashRank reranker initialized (model={model_name})")
 
             except ImportError as e:
                 raise ImportError(
@@ -481,17 +498,21 @@ class FlashRanker(BaseReranker):
         # Run sync FlashRank in thread pool to avoid blocking event loop
         results = await asyncio.to_thread(self._ranker.rerank, request)
 
-        # Map back to documents with scores
-        # FlashRank returns objects with .id and .score attributes
+        # FlashRank returns its own order; rebuild in the incoming (RRF) order so that the
+        # stable sort below keeps that order among equal scores
+        scores = {
+            (r.id if hasattr(r, "id") else r["id"]): (
+                r.score if hasattr(r, "score") else r["score"]
+            )
+            for r in results
+        }
         scored_docs = []
-        for result in results:
-            idx = result.id if hasattr(result, "id") else result["id"]
-            score = result.score if hasattr(result, "score") else result["score"]
-            doc_copy = dict(documents[idx])
-            doc_copy["rerank_score"] = float(score)  # numpy float32 is not JSON serializable
+        for i, doc in enumerate(documents):
+            doc_copy = dict(doc)
+            doc_copy["rerank_score"] = float(scores[i])  # numpy float32 is not JSON serializable
             scored_docs.append(doc_copy)
 
-        # Sort by score (FlashRank may not return sorted)
+        # Highest score first; ties keep the incoming order (list.sort is stable)
         scored_docs.sort(key=lambda x: x["rerank_score"], reverse=True)
 
         # Truncate to top_k
@@ -552,12 +573,13 @@ class JinaReranker(BaseReranker):
 
         configured_model = settings.search.reranker_model
         # Fall back to Jina default if configured model is not a Jina model
-        if configured_model.startswith(("BAAI/", "ms-marco")):
-            self._model = "jina-reranker-v2-base-multilingual"
-            logger.warning(
-                f"Configured model '{configured_model}' is not a Jina model, "
-                f"using default: {self._model}"
-            )
+        if not configured_model or configured_model.startswith(("BAAI/", "ms-marco")):
+            self._model = DEFAULT_MODELS["jina"]
+            if configured_model:
+                logger.warning(
+                    f"Configured model '{configured_model}' is not a Jina model, "
+                    f"using default: {self._model}"
+                )
         else:
             self._model = configured_model
         logger.info(f"Jina reranker initialized (model={self._model})")

@@ -45,7 +45,7 @@ class TestRerankerConfig:
         """Config has sensible defaults."""
         config = RerankerConfig()
         assert config.enabled is False
-        assert config.model == "BAAI/bge-reranker-v2-m3"
+        assert config.model == ""  # empty = default model of the chosen backend
         assert config.top_k == 10
         assert config.batch_size == 32
         assert config.fallback_enabled is True
@@ -831,3 +831,96 @@ async def test_flashrank_scores_are_json_serializable(reranker_config, sample_do
 
     assert len(results) == 2
     json.dumps(results)  # raises TypeError on numpy scalars
+
+
+def _flashrank(config, returned):
+    """FlashRanker with a mocked ONNX ranker returning `returned` (FlashRank's own order)."""
+    from packages.core.reranker import FlashRanker
+
+    reranker = FlashRanker(config)
+    reranker._initialized = True
+    reranker._ranker = MagicMock()
+    reranker._ranker.rerank.return_value = returned
+    return reranker
+
+
+@pytest.mark.asyncio
+async def test_flashrank_ties_keep_incoming_order(sample_documents):
+    """Equal scores keep the order of the incoming (fused) results, whatever FlashRank returns."""
+    config = RerankerConfig(enabled=True, top_k=4)
+    # FlashRank returned the tied passages 3, 1, 0 in its own order; 2 scores highest
+    returned = [
+        {"id": 2, "score": 0.9},
+        {"id": 3, "score": 0.5},
+        {"id": 1, "score": 0.5},
+        {"id": 0, "score": 0.5},
+    ]
+    results = await _flashrank(config, returned).rerank("q", sample_documents, top_k=4)
+
+    assert [r["content"] for r in results] == [
+        sample_documents[2]["content"],
+        sample_documents[0]["content"],
+        sample_documents[1]["content"],
+        sample_documents[3]["content"],
+    ]
+
+
+@pytest.mark.asyncio
+async def test_flashrank_scores_are_plain_floats(sample_documents):
+    import numpy as np
+
+    config = RerankerConfig(enabled=True)
+    returned = [{"id": i, "score": np.float32(0.25)} for i in range(len(sample_documents))]
+    results = await _flashrank(config, returned).rerank("q", sample_documents, top_k=10)
+
+    assert all(type(r["rerank_score"]) is float for r in results)
+
+
+def test_flashrank_model_resolution():
+    """Config model, else RERANKER_MODEL, else the multilingual default."""
+    from packages.core.reranker import FlashRanker
+
+    with (
+        patch("flashrank.Ranker") as ranker_cls,
+        patch("packages.config.settings") as mock_settings,
+    ):
+        mock_settings.search.reranker_model = ""
+        FlashRanker(RerankerConfig())._lazy_init()
+        FlashRanker(RerankerConfig(model="ms-marco-MiniLM-L-12-v2"))._lazy_init()
+        mock_settings.search.reranker_model = "ms-marco-TinyBERT-L-2-v2"
+        FlashRanker(RerankerConfig())._lazy_init()
+
+    names = [c.kwargs["model_name"] for c in ranker_cls.call_args_list]
+    assert names == [
+        "ms-marco-MultiBERT-L-12",
+        "ms-marco-MiniLM-L-12-v2",
+        "ms-marco-TinyBERT-L-2-v2",
+    ]
+
+
+def test_flashrank_unknown_model_fails_clearly():
+    """No silent fallback: an unknown name raises before any download is attempted."""
+    from packages.core.reranker import FlashRanker
+
+    with patch("flashrank.Ranker") as ranker_cls:
+        with pytest.raises(ValueError, match="Unknown FlashRank model 'nope'.*MultiBERT"):
+            FlashRanker(RerankerConfig(model="nope"))._lazy_init()
+
+    ranker_cls.assert_not_called()
+
+
+def test_reranker_is_off_by_default(monkeypatch):
+    """Not beating hybrid RRF on the benchmark: opt-in, and the model is empty (backend default)."""
+    from packages.config import SearchConfig
+
+    monkeypatch.delenv("RERANKER_ENABLED", raising=False)
+    monkeypatch.delenv("RERANKER_MODEL", raising=False)
+    search = SearchConfig()
+    assert search.reranker_enabled is False
+    assert search.reranker_model == ""
+
+    monkeypatch.setenv("RERANKER_ENABLED", "true")
+    monkeypatch.setenv("RERANKER_MODEL", "ms-marco-MiniLM-L-12-v2")
+    search = SearchConfig()
+    assert search.reranker_enabled is True
+    assert search.reranker_model == "ms-marco-MiniLM-L-12-v2"
