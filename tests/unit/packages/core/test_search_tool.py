@@ -424,16 +424,13 @@ async def test_out_of_scope_boundary_at_threshold():
 @pytest.mark.asyncio
 async def test_vector_expansion_uses_expanded_embedding_but_original_query_text():
     """When expansion enabled and returns new text, hybrid_search gets expanded embedding but original query_text."""
-    original_embedding = [0.1] * 1536
     expanded_embedding = [0.9] * 1536
 
     mock_rag_ctx = _mock_rag_ctx()
     mock_rag_ctx.precomputed_embedding = None
     mock_rag_ctx.embedder = MagicMock()
-    # First call: original query embedding, second call: expanded query embedding
-    mock_rag_ctx.embedder.embed_query = AsyncMock(
-        side_effect=[original_embedding, expanded_embedding]
-    )
+    # Only the expanded text is embedded
+    mock_rag_ctx.embedder.embed_query = AsyncMock(return_value=expanded_embedding)
     mock_rag_ctx.db_client = MagicMock()
     mock_rag_ctx.db_client.hybrid_search = AsyncMock(
         return_value=[
@@ -479,8 +476,10 @@ async def test_vector_expansion_uses_expanded_embedding_but_original_query_text(
     assert call_kwargs.kwargs["query_text"] == "chunking"
     assert call_kwargs.kwargs["query_embedding"] == expanded_embedding
 
-    # embed_query was called twice: once for original, once for expanded
-    assert mock_rag_ctx.embedder.embed_query.call_count == 2
+    # embed_query was called once, with the expanded text only
+    mock_rag_ctx.embedder.embed_query.assert_called_once_with(
+        "chunking découpage segmentation indexation"
+    )
 
 
 @pytest.mark.asyncio

@@ -232,8 +232,9 @@ async def test_cap_with_a_model_that_keeps_searching_sends_the_refusal():
     async def script(messages, info: AgentInfo):
         yield _search(f"query {len(_tool_returns(messages))}")
 
-    events, _, _ = await _turn(script, lambda q: [_chunk(q.replace(" ", "-"))], cap=1)
+    events, _, db = await _turn(script, lambda q: [_chunk(q.replace(" ", "-"))], cap=1)
 
+    assert db.hybrid_search.await_count == 1  # the forced final answer runs no more searches
     assert _text(events) == rag_wrapper.CAP_REFUSAL_MESSAGE
     assert "sources" not in _types(events)
     assert "error" not in _types(events)

@@ -102,7 +102,13 @@ export function filterAndGroupSources(
   const citedSet = new Set(citedIndices);
 
   // Filter out PDF-only external references AND low-relevance sources
-  const validSources = sources.filter((source) => {
+  // Mark cited sources first: [n] refers to the position in the unfiltered list
+  const sourcesWithCitation = sources.map((source, index) => ({
+    ...source,
+    _isCited: citedSet.has(index + 1),
+  }));
+
+  const validSources = sourcesWithCitation.filter((source) => {
     const isPdfOnlyExternal =
       source.url?.toLowerCase().endsWith('.pdf') &&
       !source.content &&
@@ -114,14 +120,8 @@ export function filterAndGroupSources(
     return relevance >= minRelevanceScore;
   });
 
-  // Mark cited sources
-  const sourcesWithCitation = validSources.map((source, index) => ({
-    ...source,
-    _isCited: citedSet.has(index + 1),
-  }));
-
   // Group all sources
-  const allGroups = groupSourcesByDocument(sourcesWithCitation);
+  const allGroups = groupSourcesByDocument(validSources);
 
   // Identify cited groups
   const isCitedGroup = (g: GroupedSource) =>

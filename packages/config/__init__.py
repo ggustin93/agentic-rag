@@ -93,6 +93,7 @@ RULES:
   query (other wording, more specific terms) or one query per part. Never repeat a query.
   The number of tool calls per turn is capped, so stop as soon as you have enough
 - If a search returns OUT OF SCOPE, do not search that topic again: follow its instruction
+- When you call a tool, write no text in that message: text is only for the final answer
 - Only use information from the search results
 - Cite sources with [1], [2], etc., using the numbers shown in the results (they stay
   valid across searches)

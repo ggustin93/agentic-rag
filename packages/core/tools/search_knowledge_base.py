@@ -318,27 +318,27 @@ async def search_knowledge_base(
         # Get RAG context from deps (dependency injection)
         rag_ctx: RAGContext = ctx.deps
 
-        # Reuse the embedding precomputed from the cache check (~500ms saved), but only for a
-        # query identical to the text it encodes, and only once: later searches embed their own.
+        # Vector-only expansion: embed expanded text for semantic arm,
+        # FTS arm still uses original `query` (query_text parameter)
+        embed_text = query
+        if settings.search.query_expansion_enabled:
+            from packages.core.query_expansion import expand_query
+
+            embed_text = await expand_query(query)
+            if embed_text != query:
+                logger.info(f"Vector expansion applied ({len(embed_text)} chars)")
+
+        # Reuse the embedding precomputed from the cache check (~500ms saved), but only for
+        # the exact text it encodes, and only once: later searches embed their own query.
         precomputed, precomputed_query = (
             rag_ctx.precomputed_embedding,
             rag_ctx.precomputed_embedding_query,
         )
         rag_ctx.precomputed_embedding = None
-        if precomputed is not None and query.strip() == precomputed_query:
+        if precomputed is not None and embed_text.strip() == precomputed_query:
             query_embedding = precomputed
         else:
-            query_embedding = await rag_ctx.embedder.embed_query(query)
-
-        # Vector-only expansion: embed expanded text for semantic arm,
-        # FTS arm still uses original `query` (query_text parameter)
-        if settings.search.query_expansion_enabled:
-            from packages.core.query_expansion import expand_query
-
-            expanded = await expand_query(query)
-            if expanded != query:
-                query_embedding = await rag_ctx.embedder.embed_query(expanded)
-                logger.info(f"Vector expansion applied ({len(expanded)} chars)")
+            query_embedding = await rag_ctx.embedder.embed_query(embed_text)
 
         t1 = perf_counter()
         embed_ms = (t1 - t0) * 1000
