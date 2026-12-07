@@ -231,7 +231,8 @@ class RAGEvaluator:
             results = await rerank_results(
                 query=ground_truth.query,
                 results=results,
-                config=reranker_config,
+                # --rerank must rerank even though RERANKER_ENABLED defaults to false
+                config=reranker_config or RerankerConfig(enabled=True, top_k=limit),
             )
 
         latency_ms = (time.perf_counter() - start_time) * 1000

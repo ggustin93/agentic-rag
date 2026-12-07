@@ -12,6 +12,7 @@ the numbers against a disposable local Supabase, no hosted project and no real d
 # Prerequisites: Docker, the Supabase CLI, psql, make, uv, `make install`, and OPENAI_API_KEY in .env
 make demo-db        # supabase start, reset, apply sql/schema.sql + migrations, ingest the demo corpus
 make eval-demo      # IR metrics + LLM-as-judge, results in data/evaluation/eval_demo*.json
+make eval-ablation  # ablation + threshold sweep + out-of-scope leakage with bootstrap CIs (no LLM)
 make demo-db-stop   # teardown: supabase stop --no-backup (deletes the local database)
 ```
 
@@ -126,6 +127,138 @@ widely: with 22 and 12 queries this data does not show that one type is easier t
 - n = 34 gives wide intervals (about plus or minus 0.15 on Hit@10). Differences of a few points
   between runs, settings or query types are not meaningful.
 
+### Ablation, threshold sweep and out-of-scope leakage (`make eval-ablation`)
+
+`make eval-ablation` (after `make demo-db`) runs the same 34 in-scope queries through each
+retrieval configuration and writes `data/evaluation/eval_demo_ablation.json`. No LLM call, 5 to
+10 minutes (the local cross-encoder dominates), embeddings under one cent. Method and what the
+intervals mean: `packages/core/evaluation/README.md`. In short: every cell is a mean over the 34
+queries with a 95% percentile bootstrap interval over queries (10,000 resamples, seed 0), and every
+difference is a **paired** bootstrap difference (same resampled queries). Results below: threshold
+0.50, limit 8, k=10, 5 chunks per document at most (`MAX_CHUNKS_PER_DOCUMENT`, now pinned in the
+Makefile), English full-text configuration (migration 007), one run, one annotator, no held-out
+queries. Intervals cover query sampling only.
+
+**Why the numbers moved from the reference run above.** The reference run used the SQL default of 3
+chunks per document. The client now passes `MAX_CHUNKS_PER_DOCUMENT` (default 5): with 3 the
+vector-only row reproduces the reference (Hit@10 0.56 [0.38, 0.74], MRR 0.49, NDCG@10 0.42,
+Recall@10 0.43); with 5 it is 0.62. Both are shown; do not mix them.
+
+| Configuration (5 chunks/doc) | Hit@10 | MRR | NDCG@10 | Recall@10 |
+|---|---|---|---|---|
+| vector-only | 0.62 [0.44, 0.76] | 0.50 [0.34, 0.66] | 0.44 [0.30, 0.58] | 0.46 [0.32, 0.61] |
+| full-text-only | 0.94 [0.85, 1.00] | 0.66 [0.53, 0.79] | 0.61 [0.51, 0.71] | 0.76 [0.66, 0.86] |
+| hybrid RRF | 0.97 [0.91, 1.00] | 0.76 [0.64, 0.87] | 0.69 [0.59, 0.78] | 0.79 [0.70, 0.89] |
+| hybrid + reranker | 0.97 [0.91, 1.00] | 0.53 [0.41, 0.65] | 0.53 [0.46, 0.61] | 0.79 [0.70, 0.89] |
+| random chunks (chance) | 0.35 [0.31, 0.40] | 0.13 [0.11, 0.15] | 0.12 [0.11, 0.13] | 0.20 [0.19, 0.21] |
+
+Paired difference against vector-only:
+
+| Configuration | Hit@10 | MRR | NDCG@10 | Recall@10 |
+|---|---|---|---|---|
+| full-text-only | +0.32 [+0.15, +0.50] | +0.16 [-0.04, +0.36] | +0.17 [+0.01, +0.33] | +0.30 [+0.16, +0.45] |
+| hybrid RRF | +0.35 [+0.21, +0.53] | +0.26 [+0.11, +0.41] | +0.25 [+0.13, +0.38] | +0.33 [+0.20, +0.47] |
+| hybrid + reranker | +0.35 [+0.21, +0.53] | +0.03 [-0.15, +0.20] | +0.09 [-0.04, +0.23] | +0.33 [+0.20, +0.47] |
+| hybrid + reranker vs hybrid RRF | +0.00 [+0.00, +0.00] | -0.23 [-0.37, -0.10] | -0.16 [-0.23, -0.08] | +0.00 [+0.00, +0.00] |
+
+With 3 chunks per document (the reference setting): vector-only 0.56 / 0.49 / 0.42 / 0.43, hybrid
+RRF 0.88 [0.76, 0.97] / 0.75 / 0.66 / 0.73, hybrid + reranker 0.88 / 0.49 / 0.50 / 0.73 (same
+column order); hybrid minus vector-only is +0.32 [+0.18, +0.47] on Hit@10 and +0.26 [+0.12, +0.41]
+on MRR.
+
+How to read it:
+
+- **Hybrid beats vector-only, and the gain is large and paired-significant** on all four metrics,
+  at the default threshold 0.50. This is consistent with the full-text arm rescuing the 11 queries whose
+  best chunk is below 0.50 cosine similarity (it is not subject to the threshold); I did not isolate
+  that per query. Hybrid
+  versus full-text-only is not separated on Hit@10 (0.97 vs 0.94, each within the other's interval)
+  and I did not compute that paired difference; do not read this as "the vector arm adds nothing".
+- **Chance level matters on this corpus.** 8 chunks out of 41 are returned, so random retrieval
+  already gets Hit@10 0.35. Hit@10 of 0.94 to 0.97 (33 or 32 of 34) is far above that, but it is
+  less impressive than "0.97" sounds, and the headroom between configurations is mostly in MRR and
+  NDCG. A larger corpus would make the same retrieval look worse.
+- **The reranker does not help here, it hurts ranking.** Same retrieved set (Hit@10 and Recall@10
+  are identical by construction: it only reorders 8 chunks), but MRR -0.23 [-0.37, -0.10] and
+  NDCG@10 -0.16 [-0.23, -0.08] against hybrid without it (the point estimates are lower in both
+  query types and at all 9 thresholds; the paired interval is only computed at 0.50). The reranker is the multilingual FlashRank model of the application defaults on
+  English text. In a spot check of 12 queries many candidates scored 0.99 to 1.00, so the order among
+  the top candidates is close to arbitrary; this is an observation, not a diagnosis. It is a
+  result for this corpus and this model only.
+- **By type** (n shown, intervals wide): hybrid RRF single-fact n=22 Hit@10 0.95 [0.86, 1.00] MRR
+  0.75 [0.60, 0.89]; multi-hop n=12 Hit@10 1.00 [1.00, 1.00] MRR 0.78 [0.60, 0.96]. Vector-only:
+  single-fact 0.50 [0.27, 0.73], multi-hop 0.83 [0.58, 1.00]. The two types are not separated by
+  the data (intervals overlap in every row, including vector-only single-fact 0.50 vs multi-hop
+  0.83). The per-type tables of every row are in the JSON and the console output.
+
+**Threshold sweep** (Hit@10 / MRR, 95% CI; chunks per in-scope query in the last column):
+
+| Threshold | vector-only Hit@10 | vector-only MRR | hybrid Hit@10 | hybrid MRR | vector chunks/query |
+|---|---|---|---|---|---|
+| 0.20 | 0.97 [0.91, 1.00] | 0.77 [0.66, 0.88] | 0.97 [0.91, 1.00] | 0.76 [0.65, 0.86] | 7.7 |
+| 0.30 | 0.94 [0.85, 1.00] | 0.77 [0.65, 0.88] | 1.00 [1.00, 1.00] | 0.75 [0.64, 0.85] | 6.6 |
+| 0.35 | 0.88 [0.76, 0.97] | 0.73 [0.59, 0.85] | 0.97 [0.91, 1.00] | 0.78 [0.67, 0.88] | 5.6 |
+| 0.40 | 0.82 [0.68, 0.94] | 0.67 [0.53, 0.80] | 0.97 [0.91, 1.00] | 0.79 [0.68, 0.90] | 4.6 |
+| 0.50 (default) | 0.62 [0.44, 0.76] | 0.50 [0.34, 0.66] | 0.97 [0.91, 1.00] | 0.76 [0.64, 0.87] | 2.9 |
+| 0.60 | 0.26 [0.12, 0.41] | 0.23 [0.10, 0.37] | 0.91 [0.79, 1.00] | 0.71 [0.59, 0.83] | 1.0 |
+
+(0.25, 0.45 and 0.55, NDCG and Recall: JSON and console output.) Paired differences against 0.50:
+vector-only at 0.30 is +0.32 [+0.18, +0.47] Hit@10, +0.27 [+0.13, +0.41] MRR; at 0.40 +0.21
+[+0.09, +0.35]; at 0.60 -0.35 [-0.53, -0.21]. For hybrid the threshold barely matters between 0.20
+and 0.50: every paired interval for MRR and NDCG contains 0, those for Hit@10 and Recall contain or just
+touch 0 (largest: Recall at 0.30 +0.05 [-0.01, +0.13]); only 0.55 and above lose a little (Recall
+-0.04 [-0.09, -0.01]). Lowering the threshold from 0.50 helps the vector arm a lot and hybrid not
+measurably, consistent with the full-text arm already supplying the candidates the vector arm
+misses at 0.50.
+
+**The cost side: out-of-scope leakage.** For the 5 out-of-scope queries, the chunks that would be
+handed to the LLM (limit 8) and their highest cosine similarity:
+
+| Threshold | vector-only: queries with chunks / chunks passed | hybrid: queries with chunks / chunks passed | max similarity |
+|---|---|---|---|
+| 0.20 | 3/5, 21 | 3/5, 22 | 0.63 |
+| 0.25 | 3/5, 15 | 3/5, 21 | 0.63 |
+| 0.30 | 2/5, 9 | 3/5, 16 | 0.63 |
+| 0.35 | 1/5, 8 | 3/5, 15 | 0.63 |
+| 0.40 | 1/5, 7 | 3/5, 15 | 0.63 |
+| 0.50 (default) | 1/5, 5 | 3/5, 15 | 0.63 |
+| 0.60 | 1/5, 1 | 3/5, 15 | 0.63 |
+
+Two facts the Hit@10 sweep hides. First, in hybrid mode the threshold does not limit what reaches
+the LLM: the full-text arm passes about 15 chunks for 3 of the 5 out-of-scope queries at every
+threshold, because lexical matches are kept whatever their cosine similarity. Refusal then has to
+come from the out-of-scope gate, not from the retrieval threshold. Second, no similarity cut
+separates the out-of-scope queries from the in-scope ones: the best chunk's cosine similarity
+(no threshold) is 0.13, 0.18, 0.26, 0.34 and 0.63 for the five out-of-scope queries (the 0.63 one
+asks for the stock price of the company named in the corpus) and ranges from 0.34 to 0.72
+(median 0.56) for the 34 in-scope queries; 11 of 34 in-scope queries are below 0.50. A gate at
+0.50 on this score would refuse 4 of 5 out-of-scope queries and 11 of 34 answerable ones (32%); a
+gate at 0.30 would refuse 3 of 5 and none of the 34. The 0.63 query is retrieved at any threshold up to
+0.60.
+
+**Recommended `SEARCH_SIMILARITY_THRESHOLD`: 0.30 (default is 0.50).** Reasons, in order of
+weight: (1) for the vector arm 0.50 is clearly too high (paired Hit@10 +0.32 [+0.18, +0.47] for
+0.30); (2) 0.30 is the highest swept value at which every one of the 34 in-scope queries still has a
+vector candidate (lowest best-chunk similarity: 0.34) and it loses little against 0.25 and 0.20
+(Hit@10 -0.03 [-0.09, +0.00]) while passing 0.5 fewer chunks per in-scope query and 6 fewer
+out-of-scope chunks (vector-only, 9 vs 15); (3) for hybrid, 0.30 is statistically
+indistinguishable from 0.50 on quality, so it costs nothing there. It should be moved together with
+the out-of-scope gate (`OUT_OF_SCOPE_THRESHOLD`, 0.50 and documented as "equal to the search
+threshold"): at 0.50 that gate refuses 11 of the 34 answerable queries whatever the search
+threshold is. **Caveat that limits all of this: the threshold was chosen on the same 34 queries it
+is evaluated on, with no held-out set.** The direction (well below 0.50) is supported by a paired
+interval far from 0; the exact value inside 0.25 to 0.35 is not (0.30 vs 0.35 on vector-only Hit@10
+is +0.06 [+0.00, +0.15]), and the 0.04 margin between 0.30 and the lowest in-scope best-chunk
+similarity is a sample minimum that new queries will probably undercut. Expect the true Hit@10 at
+0.30 to be lower than the swept value; validate on queries written after this choice (and by a
+second annotator) before trusting it.
+
+**Reproduce.** `make eval-ablation` is the default (limit 8, 5 chunks per document). For the
+3-chunk reference setting, run the same command line with `MAX_CHUNKS_PER_DOCUMENT=3` and another
+`--output` (`make -n eval-ablation` prints it). `--rerank` of the standard mode (not the ablation)
+is a no-op when `RERANKER_ENABLED=false`, which the Makefile pins: the ablation builds its own
+enabled reranker config.
+
 ## Your own documents
 
 Create a dataset for your own documents with the same format. A small placeholder example can be
@@ -145,7 +278,7 @@ python scripts/annotate_ground_truth.py --status   # then replace placeholder ID
 | `ground_truth.json` | Annotated queries with expected_doc_ids for your own documents (you create it) |
 | `baseline.json` | Baseline metrics for comparison (`run_evaluation.py --baseline`) |
 | `sample_ground_truth.json` | Placeholder example generated from the demo corpus |
-| `eval_*.json` | Timestamped evaluation snapshots, including `eval_demo*.json` (git-ignored) |
+| `eval_*.json` | Timestamped evaluation snapshots, including `eval_demo*.json` and `eval_demo_ablation.json` (git-ignored) |
 
 ## Ground Truth Format
 

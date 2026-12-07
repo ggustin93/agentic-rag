@@ -34,6 +34,8 @@ does it automatically.
 packages/core/evaluation/
 ├── __init__.py              # Public exports
 ├── metrics.py               # IR metrics (Precision, Recall, MRR, NDCG, Hit Rate)
+├── bootstrap.py             # Percentile bootstrap over queries, plain and paired (numpy only)
+├── ablation.py              # Ablation, threshold sweep, out-of-scope leakage (--ablation)
 ├── generation_metrics.py    # RAGAS-style metrics (Faithfulness, Relevance, Completeness)
 ├── keyword_metrics.py       # Keyword metrics (Recall, Hit Rate)
 ├── llm_relevance.py         # LLM-as-judge scoring
@@ -64,7 +66,56 @@ python scripts/run_evaluation.py --eval-responses --max-queries 10
 
 # Multi-threshold experiment
 python scripts/run_evaluation.py --experiment --thresholds "0.25,0.30,0.35"
+
+# Ablation + threshold sweep + out-of-scope leakage, with bootstrap intervals (demo corpus)
+make eval-ablation
 ```
+
+## Ablation, threshold sweep and out-of-scope leakage
+
+`make eval-ablation` (`run_evaluation.py --ablation`) answers three questions on the same queries
+with no LLM call (query embeddings are computed once and reused; the reranker runs locally):
+
+1. **Which retrieval arm matters?** Four configurations at the working threshold: vector-only,
+   full-text-only, hybrid RRF and hybrid + reranker (FlashRank), through
+   `hybrid_search(..., search_mode="vector" | "fts" | "hybrid")` (migration 007). A fifth row, random
+   chunks, gives the chance level: with 41 chunks and 8 returned, a lot of Hit@10 comes for free.
+   If the SQL function does not accept `search_mode` yet, the command stops with a `PENDING` message
+   and does not fall back silently (`SupabaseRestClient.hybrid_search` itself falls back to vector
+   search on any RPC error, which would make every row identical).
+2. **What does the similarity threshold buy?** The sweep 0.20 to 0.60 (step 0.05) per configuration,
+   with the paired difference against the working threshold. The full-text arm is not subject to
+   the threshold (007), so full-text-only is run once.
+3. **What does a low threshold cost?** For the out-of-scope queries (no relevant chunk exists), how
+   many queries still get chunks, how many chunks are passed to the LLM and their highest cosine
+   similarity, per threshold and per configuration. Also the best-chunk similarity of every query
+   with no threshold, which shows where an out-of-scope gate can cut. Raw retrieval, before any
+   reranking.
+
+**Intervals.** Every mean (Hit@10, MRR, NDCG@10, Recall@10; Precision@10 is in the JSON) has a 95%
+percentile bootstrap interval over queries: 10,000 resamples of the query indices, seeded (`bootstrap.py`,
+numpy only). Differences are **paired**: the same resampled indices are applied to both
+configurations, which removes the query-to-query variance they share. With n = 34 an unpaired
+comparison is useless (intervals of plus or minus 0.15 overlap for almost any pair); a paired
+interval that excludes 0 is the only statement of the form "A beats B" the data supports. The
+by-type breakdown (`metadata.type`: single-fact n=22, multi-hop n=12) resamples within each type,
+so its intervals are wider. The bootstrap interval of a proportion such as Hit@10 is not the Wilson
+interval quoted elsewhere in the docs and can differ by a few hundredths, and a percentile
+bootstrap is unreliable when a metric sits at 0 or 1 for almost every query (e.g. 33 of 34 hits
+gives [0.91, 1.00]).
+
+**What the numbers cannot support.** One annotator, one corpus of 5 documents, 34 queries; the
+threshold and the configurations are compared on the same queries they were looked at on (no
+held-out set), so the best row of a sweep is optimistic. The interval covers query sampling only,
+not label noise, and not the non-determinism of query embeddings between runs. Multiple
+comparisons are not corrected: 8 thresholds times 3 configurations are shown, read isolated
+"significant" differences with that in mind.
+
+**Cost.** Embeddings for 39 queries (under one cent), nothing else is paid. Runtime is dominated
+by the local cross-encoder, about 1 to 3 seconds per query on CPU: roughly 5 to 10 minutes for the full
+sweep, since the reranker runs at all 9 thresholds. Results are written to
+`data/evaluation/eval_demo_ablation.json` (git-ignored) including the per-query values behind the
+sweep, so any other paired comparison can be recomputed with `bootstrap.paired_bootstrap_ci`.
 
 ## The Circular Bias Problem
 
@@ -368,6 +419,8 @@ Unbiased evaluation (LLM-as-judge):
 Experimentation:
   --experiment            Test several thresholds
   --thresholds STR        Threshold list, e.g. "0.25,0.30,0.35"
+  --ablation              Vector / full-text / hybrid / + reranker, threshold sweep 0.20-0.60,
+                          out-of-scope leakage, bootstrap CIs (uses --threshold, --limit, --k)
 
 Generation evaluation:
   --eval-responses        Enable generation evaluation (RAGAS-style)
@@ -459,6 +512,9 @@ python -m pytest tests/unit/packages/core/evaluation/test_llm_relevance.py -v
 
 # Unbiased evaluator tests
 python -m pytest tests/unit/packages/core/evaluation/test_unbiased_evaluator.py -v
+
+# Bootstrap and ablation tests
+python -m pytest tests/unit/packages/core/evaluation/test_bootstrap.py tests/unit/packages/core/evaluation/test_ablation.py -v
 ```
 
 ## References

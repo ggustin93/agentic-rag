@@ -44,6 +44,13 @@ Usage Examples:
     # Evaluate response quality (RAGAS-style generation metrics)
     python scripts/run_evaluation.py --eval-responses --max-queries 10
 
+    # Answer-level, one search per answer vs the multi-step loop, 3 runs, 39 queries
+    python scripts/run_evaluation.py --dataset data/evaluation/demo_ground_truth.json \\
+        --eval-responses --max-queries 39 --runs 3 [--single-shot] --output out.json
+
+    # Ablation (vector / full-text / hybrid / + reranker), threshold sweep, out-of-scope leakage
+    python scripts/run_evaluation.py --ablation --output data/evaluation/eval_ablation.json
+
     # Run unbiased evaluation with LLM-as-judge (avoids circular bias)
     python scripts/run_evaluation.py --llm-judge --max-queries 10
 
@@ -200,11 +207,40 @@ def setup_argparse() -> argparse.ArgumentParser:
         help=f"Comma-separated thresholds for experiment (default: {DEFAULT_EXPERIMENT_THRESHOLDS})",
     )
 
+    parser.add_argument(
+        "--ablation",
+        action="store_true",
+        help="Compare vector-only / full-text-only / hybrid / hybrid + reranker, sweep the "
+        "similarity threshold and measure out-of-scope leakage (bootstrap CIs, no LLM calls)",
+    )
+
     # Generation quality evaluation (RAGAS-style)
     parser.add_argument(
         "--eval-responses",
         action="store_true",
         help="Evaluate response quality using RAGAS-style metrics (faithfulness, relevance, completeness)",
+    )
+
+    parser.add_argument(
+        "--single-shot",
+        action="store_true",
+        help="With --eval-responses: allow exactly one search per answer (as MAX_TOOL_CALLS_PER_TURN=1) "
+        "instead of the multi-step loop (MAX_TOOL_CALLS_PER_TURN, default 4)",
+    )
+
+    parser.add_argument(
+        "--runs",
+        type=int,
+        default=1,
+        help="With --eval-responses: repetitions of every query (LLM answers vary between runs)",
+    )
+
+    parser.add_argument(
+        "--price-per-1m",
+        type=str,
+        default=None,
+        help="With --eval-responses: agent model USD per 1M tokens as 'input,output' for a cost "
+        "estimate (token counts are always recorded; prices are not looked up)",
     )
 
     parser.add_argument(
@@ -458,181 +494,111 @@ async def run_generation_evaluation(
     *,
     max_queries: int,
     eval_model: str,
-    threshold: float,
-    limit: int,
-    verbose: bool,
+    single_shot: bool = False,
+    runs: int = 1,
+    prices: tuple[float, float] | None = None,
+    verbose: bool = False,
+    **_unused,
 ) -> dict:
-    """Evaluate response quality using RAGAS-style generation metrics.
+    """Answer-level evaluation: run the agent loop on each query and score the final answer.
 
-    This function evaluates the end-to-end quality of generated responses
-    by measuring:
-    - Faithfulness: Is the answer grounded in the retrieved context?
-    - Answer Relevance: Does the answer address the question?
-    - Completeness: Does the answer cover all key points?
-
-    The evaluation process:
-    1. Runs retrieval for each query
-    2. Generates a response using the RAG agent
-    3. Evaluates the response against the context and question
+    The agent is the production one (`create_rag_agent`, model from LLM_MODEL) with the
+    production per-turn tool-call cap (MAX_TOOL_CALLS_PER_TURN, default 4: multi-step).
+    `single_shot` caps it at exactly one search. Per query and run: searches, latency, tokens,
+    refusal, keyword recall (ground truth `expected_keywords`) and, for in-scope queries, the
+    RAGAS-style judge scores computed on the passages the agent retrieved. Out-of-scope queries
+    are not judged: what matters is whether the agent refused.
 
     Args:
-        dataset: Ground truth dataset with queries.
-        db_client: Database client for hybrid search.
-        embedder: Embedding generator for query vectors.
-        max_queries: Maximum queries to evaluate (LLM calls are expensive).
-        eval_model: Model to use for evaluation (e.g., "gpt-5.4-mini").
-        threshold: Similarity threshold for retrieval.
-        limit: Maximum results per query.
-        verbose: If True, print detailed metrics per query.
+        max_queries: Maximum queries to evaluate (LLM calls cost money).
+        eval_model: Judge model for faithfulness / relevance / completeness.
+        single_shot: Cap at one search instead of settings.search.max_tool_calls_per_turn.
+        runs: Repetitions of every query (LLM answers vary between runs).
+        prices: (input, output) USD per 1M tokens of the agent model, for the cost estimate.
 
     Returns:
-        Dict with 'aggregate' metrics and per-query 'results'.
-
-    Raises:
-        ImportError: If packages.core.factory is not available.
-
-    Note:
-        This is an expensive evaluation that makes LLM calls for each query.
-        Use --max-queries to limit the number of queries evaluated.
+        Dict with 'config', 'summary' (per type, with bootstrap CIs) and 'records'.
     """
+    from packages.core.evaluation.answer_eval import (
+        OUT_OF_SCOPE,
+        format_summary,
+        judge_declined,
+        keyword_scores,
+        run_query,
+        summarize,
+    )
     from packages.core.factory import create_rag_agent
     from packages.core.types import RAGContext
 
-    print("\n=== Generation Quality Evaluation (RAGAS-style) ===")
-    print(f"Model: {eval_model}, Max queries: {max_queries}\n")
+    cap = 1 if single_shot else settings.search.max_tool_calls_per_turn
+    config = {
+        "mode": "single-shot" if single_shot else "multi-step",
+        "tool_call_cap": cap,
+        "runs": runs,
+        "agent_model": settings.llm.model,
+        "judge_model": eval_model,
+        **{
+            k: getattr(settings.search, k, None)
+            for k in (
+                "similarity_threshold",
+                "rerank_candidate_threshold",
+                "out_of_scope_threshold",
+                "out_of_scope_min_similarity",
+                "reranker_enabled",
+                "query_expansion_enabled",
+                "fts_language",
+                "default_limit",
+            )
+        },
+    }
+    print("\n=== Answer-level evaluation ===")
+    print(json.dumps(config))
 
-    # Initialize evaluation components
     gen_evaluator = GenerationEvaluator(model=eval_model)
     agent = create_rag_agent()
+    queries = dataset.queries[:max_queries]
+    records: list[dict] = []
 
-    # Limit queries to evaluate (LLM calls are expensive)
-    queries_to_eval = dataset.queries[:max_queries]
-    results: list[dict] = []
-
-    # Track aggregate metrics
-    total_faithfulness = 0.0
-    total_relevance = 0.0
-    total_completeness = 0.0
-
-    for i, query_gt in enumerate(queries_to_eval, 1):
-        query = query_gt.query
-        print(f"[{i}/{len(queries_to_eval)}] {query[:60]}...")
-
-        try:
-            # Step 1: Run retrieval to get context chunks
-            query_embedding = await embedder.embed_query(query)
-            search_results = await db_client.hybrid_search(
-                query_embedding=query_embedding,
-                query_text=query,
-                similarity_threshold=threshold,
-                limit=limit,
-            )
-
-            if not search_results:
-                print("   ⚠️  No results retrieved, skipping")
-                continue
-
-            # Step 2: Build context from top 5 retrieved chunks
-            # Using separator for clear chunk boundaries
-            context = "\n\n---\n\n".join(
-                r.get("content", r.get("chunk_content", "")) for r in search_results[:5]
-            )
-
-            # Step 3: Generate response using RAG agent
-            deps = RAGContext(db_client=db_client, embedder=embedder)
-            result = await agent.run(query, deps=deps)
-            answer = result.data if hasattr(result, "data") else str(result)
-
-            # Step 4: Evaluate generation quality
-            metrics = await gen_evaluator.evaluate(
-                question=query,
-                answer=answer,
-                context=context,
-            )
-
-            # Store result with truncated answer for readability
-            results.append(
-                {
-                    "query": query,
-                    "answer": answer[:200] + "..." if len(answer) > 200 else answer,
-                    "metrics": metrics.to_dict(),
-                }
-            )
-
-            # Accumulate for aggregate calculation
-            total_faithfulness += metrics.faithfulness
-            total_relevance += metrics.answer_relevance
-            total_completeness += metrics.completeness
-
-            # Print progress
-            if verbose:
-                print(f"   {metrics}")
-            else:
-                print(
-                    f"   ✅ Faith={metrics.faithfulness:.2f} "
-                    f"Rel={metrics.answer_relevance:.2f} "
-                    f"Compl={metrics.completeness:.2f}"
+    for run in range(1, runs + 1):
+        for i, q in enumerate(queries, 1):
+            qtype = q.metadata.get("type", "unknown")
+            record: dict = {"query": q.query, "type": qtype, "run": run}
+            try:
+                rag_ctx = RAGContext(db_client=db_client, embedder=embedder)
+                m = await run_query(
+                    agent, q.query, rag_ctx, cap=cap, temperature=settings.llm.temperature
                 )
+                context = m.pop("context")
+                record.update(m)
+                if prices and m["input_tokens"] is not None:
+                    record["cost_usd"] = (
+                        m["input_tokens"] * prices[0] + (m["output_tokens"] or 0) * prices[1]
+                    ) / 1e6
+                record["declined"] = await judge_declined(
+                    gen_evaluator.client, eval_model, q.query, m["answer"]
+                )
+                kw = keyword_scores(m["answer"], q.expected_keywords)
+                if kw and qtype != OUT_OF_SCOPE:
+                    record["keyword_recall"], record["keyword_all"] = kw
+                if qtype != OUT_OF_SCOPE:
+                    judged = (await gen_evaluator.evaluate(q.query, m["answer"], context)).to_dict()
+                    record.update(judged)
+            except Exception as e:  # keep going: one failed query must not lose the run
+                logger.warning(f"Query failed: {e}")
+                record["error"] = str(e)
+            records.append(record)
+            print(
+                f"[run {run}/{runs} {i}/{len(queries)}] {qtype:<12} "
+                f"searches={record.get('searches')} declined={record.get('declined')} "
+                f"kw={record.get('keyword_recall')} avg={record.get('average')} "
+                f"{record.get('latency_s')}s {q.query[:50]}"
+            )
+            if verbose:
+                print(f"    {record.get('answer', record.get('error'))}")
 
-        except Exception as e:
-            logger.warning(f"Failed to evaluate query: {e}")
-            print(f"   ❌ Error: {e}")
-            continue
-
-    # Calculate and display aggregate metrics
-    return _calculate_generation_aggregates(
-        results, total_faithfulness, total_relevance, total_completeness, eval_model
-    )
-
-
-def _calculate_generation_aggregates(
-    results: list[dict],
-    total_faithfulness: float,
-    total_relevance: float,
-    total_completeness: float,
-    eval_model: str,
-) -> dict:
-    """Calculate and display aggregate generation metrics.
-
-    Args:
-        results: List of per-query results.
-        total_faithfulness: Sum of faithfulness scores.
-        total_relevance: Sum of relevance scores.
-        total_completeness: Sum of completeness scores.
-        eval_model: Model used for evaluation.
-
-    Returns:
-        Dict with 'aggregate', 'results', and 'model'.
-    """
-    n = len(results)
-    if n == 0:
-        print("\n⚠️  No queries were successfully evaluated")
-        return {"error": "No queries evaluated", "results": []}
-
-    aggregate = {
-        "faithfulness": round(total_faithfulness / n, 3),
-        "answer_relevance": round(total_relevance / n, 3),
-        "completeness": round(total_completeness / n, 3),
-        "average": round((total_faithfulness + total_relevance + total_completeness) / (3 * n), 3),
-        "queries_evaluated": n,
-    }
-
-    # Print summary
-    print("\n" + "=" * 60)
-    print("GENERATION QUALITY SUMMARY (RAGAS-style)")
-    print("=" * 60)
-    print(f"Queries evaluated: {n}")
-    print(f"Faithfulness:      {aggregate['faithfulness']:.3f} (grounded in context)")
-    print(f"Answer Relevance:  {aggregate['answer_relevance']:.3f} (addresses question)")
-    print(f"Completeness:      {aggregate['completeness']:.3f} (covers key points)")
-    print(f"Average Score:     {aggregate['average']:.3f}")
-    print("=" * 60)
-
-    return {
-        "aggregate": aggregate,
-        "results": results,
-        "model": eval_model,
-    }
+    summary = summarize(records)
+    print("\n" + format_summary(summary))
+    return {"config": config, "summary": summary, "records": records}
 
 
 async def run_llm_judge_evaluation(
@@ -1034,13 +1000,29 @@ async def main() -> None:
                 embedder=embedder,
                 max_queries=args.max_queries,
                 eval_model=args.eval_model,
-                threshold=threshold,
-                limit=limit,
+                single_shot=args.single_shot,
+                runs=args.runs,
+                prices=tuple(float(x) for x in args.price_per_1m.split(","))
+                if args.price_per_1m
+                else None,
                 verbose=args.verbose,
             )
 
             if args.output:
                 _save_generation_results(gen_results, args.output)
+
+        elif args.ablation:
+            from packages.core.evaluation.ablation import run_ablation
+
+            await run_ablation(
+                db_client,
+                embedder,
+                dataset,
+                threshold=threshold,
+                limit=limit,
+                k=args.k,
+                output=args.output,
+            )
 
         elif args.experiment:
             # Mode: Threshold experiment
