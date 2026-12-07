@@ -19,8 +19,8 @@ make run
 - Liveness: http://localhost:8000/health
 
 At startup the app creates one Supabase REST client, one embedder and the default `rag`
-agent, and (when `RERANKER_ENABLED` is true, the default) warms up the reranker model.
-The first start with the default FlashRank reranker downloads its model.
+agent, and (only when `RERANKER_ENABLED=true`; it is off by default) warms up the reranker model.
+The first start with the FlashRank reranker enabled downloads its model.
 
 ## Environment variables
 

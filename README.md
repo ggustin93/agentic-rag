@@ -70,10 +70,11 @@ agent with its own UI is added.
   combined with Reciprocal Rank Fusion.
 - Title boost: documents whose title matches the query keywords are ranked higher.
 - LLM query expansion for vocabulary mismatch (on by default).
-- Cross-encoder reranker, on by default with the local FlashRank backend; BGE (with an optional Cohere
-  fallback) and Jina backends are available.
-- Out-of-scope detection: a query whose best relevance score is under a threshold is refused instead of
-  answered from weak context.
+- Optional cross-encoder reranker, off by default (`RERANKER_ENABLED=true` to opt in): local FlashRank
+  backend with a configurable model (`RERANKER_MODEL`); BGE (with an optional Cohere fallback) and Jina
+  backends are available.
+- Out-of-scope detection: a search whose best relevance score is under a threshold is reported to
+  the agent as out of scope, and an answer that cites no passage is shown without sources.
 - Semantic cache in pgvector (`SEMANTIC_CACHE_ENABLED`, off by default).
 
 **Agents and API** (`packages/core`, `services/api`)
@@ -259,10 +260,10 @@ growth is targeted for Q1 2025?" shows the loop: the answer lists the two search
 docs are at http://localhost:8000/docs.
 
 Notes:
-- The migrations in `sql/migrations/` (`001` to `006`) are the single source of truth for schema changes
+- The migrations in `sql/migrations/` (`001` to `007`) are the single source of truth for schema changes
   after `sql/schema.sql`; the search function the API calls only exists once all of them are applied.
-- The first request and the first ingestion download small models (FlashRank reranker, the tokenizer
-  used for chunking), so they are slower.
+- The first ingestion downloads the tokenizer used for chunking, and the first request downloads the
+  FlashRank model if the reranker is enabled, so they are slower.
 - To ingest your own files, put them in `data/raw/documents/` and run `make ingest`, which asks whether
   to clean the database first and also ingests `data/raw/notes/` and `data/processed/scraped/`.
 - Docker: `make docker-build && make docker-up` starts both services from `docker-compose.yml`
@@ -286,13 +287,15 @@ Defaults when a variable is unset:
 | `SEARCH_DEFAULT_LIMIT` | `8` | Chunks retrieved per query |
 | `SEARCH_MAX_LIMIT` | `100` | Upper bound for the limit |
 | `MAX_TOOL_CALLS_PER_TURN` | `4` | Tool-call budget per agent turn; the agent may re-search or decompose within it |
-| `SEARCH_SIMILARITY_THRESHOLD` | `0.50` | Minimum vector similarity, applied in SQL |
-| `OUT_OF_SCOPE_THRESHOLD` | `0.50` | Best score under this: the query is refused |
-| `MAX_CHUNKS_PER_DOCUMENT` | `5` | Source diversity cap |
+| `SEARCH_SIMILARITY_THRESHOLD` | `0.30` | Minimum vector similarity, applied in SQL to the vector arm (full-text matches are kept) |
+| `OUT_OF_SCOPE_THRESHOLD` | `0.30` | Best score under this: the search is reported as out of scope |
+| `FTS_LANGUAGE` | `french` | PostgreSQL text-search configuration of the full-text arm (`english`, `simple`, ...) |
+| `MAX_CHUNKS_PER_DOCUMENT` | `5` | Maximum chunks returned per document |
 | `RRF_K` | `50` | Reciprocal Rank Fusion constant |
 | `TITLE_RERANK_ENABLED` / `TITLE_RERANK_BOOST` | `true` / `0.15` | Title boost |
 | `QUERY_EXPANSION_ENABLED` / `QUERY_EXPANSION_MODEL` | `true` / `gpt-5.4-mini` | LLM query expansion |
-| `RERANKER_ENABLED` | `true` | Cross-encoder reranking |
+| `RERANKER_ENABLED` | `false` | Cross-encoder reranking (opt-in) |
+| `RERANKER_MODEL` | empty | Model name; empty = the backend default |
 | `RERANKER_TYPE` | `flashrank` | `flashrank` (local CPU), `bge` or `jina` |
 | `RERANKER_CANDIDATES` / `RERANKER_TOP_K` | `10` / `10` | Candidates reranked / results kept |
 | `RERANK_THRESHOLD` | `0.0` | Rerank score filter (0 = keep all) |
@@ -499,7 +502,7 @@ the same name.
 ├── services/
 │   ├── api/               # FastAPI app (see services/api/README.md)
 │   └── web/               # Next.js 15 app (see services/web/README.md)
-├── sql/                   # schema.sql, migrations/001-006, removeDocuments.sql
+├── sql/                   # schema.sql, migrations/001-007, removeDocuments.sql
 ├── supabase/              # Minimal local Supabase config for the demo benchmark
 ├── tests/                 # unit/, integration/, benchmarks/
 ├── docker-compose.yml
@@ -516,9 +519,10 @@ the same name.
 - **The default similarity threshold is strict.** On the demo corpus, a third of the in-scope
   benchmark queries retrieve nothing at `SEARCH_SIMILARITY_THRESHOLD=0.50`
   ([Evaluation](#evaluation)). Tune it on your own corpus.
-- **Full-text search is configured for French.** `sql/schema.sql` and the migrations build the
-  full-text index and queries with the `'french'` text-search configuration. For another language,
-  replace it in the schema, in migrations `002`, `003`, `005` and `006`, and re-create the index.
+- **Full-text search defaults to French.** `FTS_LANGUAGE` selects the PostgreSQL text-search
+  configuration used at query time. The shipped GIN indexes are built for `french`; another language
+  works without them on a small corpus (sequential scan), and migration `007` documents the index to
+  create for a larger one. Documents and queries must use the same configuration.
 - **Keyword heuristics are French-first.** Prompts and the UI are in English and the agent answers in
   the language of the question, but the default stopwords in `config/stopwords.json` (English and Dutch
   lists are also included), the title-boost classifier words are French, and the query-router keywords are French
