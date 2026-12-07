@@ -85,8 +85,9 @@ AVAILABLE TOOLS:
 1. search_knowledge_base: Search the knowledge base
 
 RULES:
-- Search before answering any question about the knowledge base. Answer without searching
-  only when no documents are needed (greetings, thanks, questions about what you can do)
+- Search before answering any question, general-knowledge ones included: never answer from
+  memory. Answer without searching only for greetings, thanks and questions about what you can
+  do. If the search finds nothing relevant, politely refuse
 - After each search, judge the results: a "LOW CONFIDENCE" marker, low relevance, or content
   that does not answer the question means the results are weak
 - If results are weak, or the question has several parts, search again with a reformulated
@@ -321,11 +322,16 @@ class SearchConfig:
         SEARCH_DEFAULT_LIMIT: Default number of results (default: 8)
         SEARCH_MAX_LIMIT: Maximum allowed results (default: 100)
         MAX_TOOL_CALLS_PER_TURN: Cap on tool calls (searches) per agent turn (default: 4)
-        SEARCH_SIMILARITY_THRESHOLD: Minimum similarity score (default: 0.50)
+        SEARCH_SIMILARITY_THRESHOLD: Minimum similarity score (default: 0.30)
         OUT_OF_SCOPE_THRESHOLD: If the best relevance score is below this, the question is
-            treated as out of scope (default: 0.50)
+            treated as out of scope (default: 0.30)
+        OUT_OF_SCOPE_MIN_SIMILARITY: With the reranker on, out of scope also requires the best
+            cosine similarity to be below this (default: 0.30)
+        RERANK_CANDIDATE_THRESHOLD: With the reranker on, SQL similarity pre-filter (default: 0.30)
         MAX_CHUNKS_PER_DOCUMENT: Maximum chunks to retrieve per document (default: 5)
         RRF_K: Reciprocal Rank Fusion k parameter (default: 50, lower = more weight to top results)
+        FTS_LANGUAGE: PostgreSQL text-search configuration of the full-text arm, e.g. english
+            (default: french; the full-text index must be built for the same configuration)
         EXCLUDE_TOC: Exclude Table of Contents chunks from search (default: true)
         TITLE_RERANK_ENABLED: Enable title-based re-ranking (default: true)
         TITLE_RERANK_BOOST: Max boost factor for title matches (default: 0.15)
@@ -347,23 +353,33 @@ class SearchConfig:
         default_factory=lambda: int(os.getenv("MAX_TOOL_CALLS_PER_TURN", "4"))
     )
     max_limit: int = field(default_factory=lambda: int(os.getenv("SEARCH_MAX_LIMIT", "100")))
-    # Raised from 0.30 to 0.50 - industry recommends 0.7-0.8 for cosine similarity
-    # Progressive increase: 0.50 eliminates low-quality chunks (0.30-0.50 zone)
-    # that are high-risk for hallucination while keeping reasonable recall
+    # 0.30: on the demo benchmark 0.50 left 11 of 34 answerable queries with no vector
+    # candidate. Tuned on that same benchmark (no held-out set): re-check on your own corpus
     similarity_threshold: float = field(
-        default_factory=lambda: float(os.getenv("SEARCH_SIMILARITY_THRESHOLD", "0.50"))
+        default_factory=lambda: float(os.getenv("SEARCH_SIMILARITY_THRESHOLD", "0.30"))
     )
-    # Threshold for detecting out-of-scope questions
-    # If best result similarity is below this, tool returns an OUT OF SCOPE refusal
-    # Set equal to similarity_threshold to avoid false negatives (valid queries blocked)
-    # Gap between thresholds risks blocking queries that have valid chunks
+    # Threshold for detecting out-of-scope questions: the tool returns an OUT OF SCOPE refusal
+    # if the best cosine similarity (no reranker) or the best rerank score (reranker, see
+    # out_of_scope_min_similarity) is below this
     out_of_scope_threshold: float = field(
-        default_factory=lambda: float(os.getenv("OUT_OF_SCOPE_THRESHOLD", "0.50"))
+        default_factory=lambda: float(os.getenv("OUT_OF_SCOPE_THRESHOLD", "0.30"))
+    )
+    # With the cross-encoder on, a search is out of scope only if BOTH signals reject it: best
+    # rerank score < OUT_OF_SCOPE_THRESHOLD and best cosine similarity < this floor. The scores
+    # have different scales, so neither threshold is applied to the other score.
+    out_of_scope_min_similarity: float = field(
+        default_factory=lambda: float(os.getenv("OUT_OF_SCOPE_MIN_SIMILARITY", "0.30"))
+    )
+    # With the cross-encoder on, the SQL pre-filter is relaxed to this cosine value (never above
+    # SEARCH_SIMILARITY_THRESHOLD) so the cross-encoder, not the pre-filter, judges candidates
+    rerank_candidate_threshold: float = field(
+        default_factory=lambda: float(os.getenv("RERANK_CANDIDATE_THRESHOLD", "0.30"))
     )
     max_chunks_per_document: int = field(
         default_factory=lambda: int(os.getenv("MAX_CHUNKS_PER_DOCUMENT", "5"))
     )
     rrf_k: int = field(default_factory=lambda: int(os.getenv("RRF_K", "50")))
+    fts_language: str = field(default_factory=lambda: os.getenv("FTS_LANGUAGE", "french"))
     exclude_toc: bool = field(
         default_factory=lambda: os.getenv("EXCLUDE_TOC", "true").lower() == "true"
     )
@@ -397,15 +413,20 @@ class SearchConfig:
             or _get_clean_env("OPENAI_API_KEY")
         )
     )
-    # Cross-encoder reranker configuration
-    # Reranker improves precision by rescoring results with a cross-encoder model
-    # Enabled by default: +15% quality improvement (Databricks 2024 benchmark)
+    # Cross-encoder reranker configuration. OFF by default: on the English demo benchmark
+    # (34 in-scope queries, same retrieved set) the default FlashRank MultiBERT model ranks worse
+    # than hybrid RRF alone (MRR -0.23, NDCG@10 -0.16, paired 95% CIs exclude 0), and the
+    # English-only MiniLM is not distinguishable from RRF (MRR +0.06, CI [-0.02, +0.16]).
+    # Nothing here was measured on French. Turn on with RERANKER_ENABLED=true and re-measure
+    # (make eval-ablation) on your own corpus first.
     reranker_enabled: bool = field(
-        default_factory=lambda: os.getenv("RERANKER_ENABLED", "true").lower() == "true"
+        default_factory=lambda: os.getenv("RERANKER_ENABLED", "false").lower() == "true"
     )
-    reranker_model: str = field(
-        default_factory=lambda: os.getenv("RERANKER_MODEL", "BAAI/bge-reranker-v2-m3")
-    )
+    # One model setting for every backend; empty = the backend default (reranker.DEFAULT_MODELS):
+    # flashrank ms-marco-MultiBERT-L-12 (multilingual, the only French-capable FlashRank model),
+    # bge BAAI/bge-reranker-v2-m3, jina jina-reranker-v2-base-multilingual. Other FlashRank names,
+    # e.g. ms-marco-MiniLM-L-12-v2 (English only), are accepted; an unknown name raises an error.
+    reranker_model: str = field(default_factory=lambda: os.getenv("RERANKER_MODEL", "").strip())
     reranker_top_k: int = field(default_factory=lambda: int(os.getenv("RERANKER_TOP_K", "10")))
     reranker_batch_size: int = field(
         default_factory=lambda: int(os.getenv("RERANKER_BATCH_SIZE", "32"))
@@ -425,9 +446,8 @@ class SearchConfig:
     reranker_candidates: int = field(
         default_factory=lambda: int(os.getenv("RERANKER_CANDIDATES", "10"))
     )
-    # Reranker type: "flashrank" (fast, multilingual) or "bge" (highest quality)
-    # FlashRank uses ms-marco-MultiBERT-L-12 for French/multilingual support (~10x faster on CPU)
-    # Default: flashrank for ~10x speedup on CPU (100-200ms vs 800-1500ms for BGE)
+    # Reranker type: "flashrank" (fast, CPU), "bge" (local, highest quality) or "jina" (API)
+    # FlashRank is ~10x faster than BGE on CPU (100-200ms vs 800-1500ms)
     reranker_type: str = field(default_factory=lambda: os.getenv("RERANKER_TYPE", "flashrank"))
     # API key for cloud reranker services (Jina AI)
     reranker_api_key: Optional[str] = field(default_factory=lambda: _get_clean_env("JINA_API_KEY"))

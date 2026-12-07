@@ -235,11 +235,13 @@ class SupabaseRestClient:
         similarity_threshold: float = 0.25,
         exclude_toc: bool = True,
         rrf_k: int = 50,
-        max_per_doc: int = 3,
+        max_per_doc: Optional[int] = None,
         ef_search: int = 100,
+        fts_config: Optional[str] = None,
+        search_mode: str = "hybrid",
     ) -> List[Dict[str, Any]]:
         """
-        Hybrid search combining vector similarity and French keyword matching.
+        Hybrid search combining vector similarity and full-text keyword matching.
 
         Uses Reciprocal Rank Fusion (RRF) to combine semantic and keyword results.
         Falls back to similarity_search if hybrid search fails.
@@ -251,12 +253,22 @@ class SupabaseRestClient:
             similarity_threshold: Minimum similarity score (0-1)
             exclude_toc: Whether to exclude TOC chunks marked during ingestion
             rrf_k: RRF parameter (default: 50). Lower values give more weight to top-ranked results.
-            max_per_doc: Maximum chunks per document for source diversity (default: 3)
+            max_per_doc: Maximum chunks per document for source diversity
+                (default: MAX_CHUNKS_PER_DOCUMENT from settings)
             ef_search: HNSW ef_search parameter (default: 100). Higher values improve recall at cost of latency.
+            fts_config: PostgreSQL text-search configuration (default: FTS_LANGUAGE from settings)
+            search_mode: "hybrid" (RRF of both arms), "vector" or "fts" (one arm only)
 
         Returns:
             List of matching chunks with similarity and RRF scores
         """
+        from packages.config import settings  # local import: config must not load at module import
+
+        if max_per_doc is None:
+            max_per_doc = settings.search.max_chunks_per_document
+        if fts_config is None:
+            fts_config = settings.search.fts_language
+
         try:
             # PostgreSQL vector format
             embedding_str = "[" + ",".join(map(str, query_embedding)) + "]"
@@ -272,6 +284,8 @@ class SupabaseRestClient:
                     "rrf_k": rrf_k,
                     "max_per_doc": max_per_doc,
                     "ef_search": ef_search,
+                    "fts_config": fts_config,
+                    "search_mode": search_mode,
                 },
             ).execute()
 

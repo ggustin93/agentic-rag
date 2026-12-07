@@ -76,6 +76,7 @@ BEGIN
 END;
 $$;
 
+-- Initial hybrid_search; superseded by sql/migrations (final version: 007_hybrid_search_fts_modes.sql)
 -- Hybrid search combining vector similarity and French keyword matching
 -- Uses Reciprocal Rank Fusion (RRF) to combine results
 -- Optionally excludes TOC chunks marked during ingestion
@@ -85,7 +86,7 @@ CREATE OR REPLACE FUNCTION hybrid_search(
   query_embedding vector(1536),
   match_count int DEFAULT 20,
   similarity_threshold float DEFAULT 0.0,
-  rrf_k int DEFAULT 60,
+  rrf_k int DEFAULT 50,
   exclude_toc boolean DEFAULT TRUE,
   max_per_doc int DEFAULT 3
 )
