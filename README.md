@@ -14,8 +14,8 @@ agent, are added through the same registry.
 ![PostgreSQL with pgvector](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?logo=postgresql&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white)
 
-> **Status: advanced prototype.** It runs end to end, is tested and is measured on a small
-> benchmark. It is not hardened for production: see [8. Limitations](#8-limitations).
+> **Status: proof of concept.** A personal project that runs end to end, with unit tests and a small
+> reproducible benchmark. Not hardened for production: see [8. Limitations](#8-limitations).
 
 ![The documentation agent answers a two-part question; the cited PDF is open with the cited passages highlighted](assets/screenshots/viewer-pdf.png)
 
@@ -458,7 +458,7 @@ docs are at http://localhost:8000/docs.
 |---|---|---|
 | Pre-commit | every commit | Ruff, ESLint, `tsc`, secret detection |
 | [CI](.github/workflows/ci.yml) | push and pull request to `main` | backend: Ruff, pytest with coverage; frontend: ESLint, `tsc`, Jest, build; security: Trivy, Gitleaks |
-| [Deploy](.github/workflows/deploy.yml) | `main` and `v*` tags | CI, then two Docker images pushed to GitHub Container Registry |
+| [Deploy](.github/workflows/deploy.yml) | `v*` tags, or a manual run | CI, then two Docker images pushed to GitHub Container Registry |
 
 The Deploy workflow publishes images only; there is no deployment target in this repository.
 
@@ -473,8 +473,6 @@ make test-integration # needs live Supabase and OpenAI credentials
 make lint             # ruff check --fix + ESLint
 make format           # ruff format
 ```
-
-Unit tests need no credentials: `tests/conftest.py` injects fake ones.
 
 Unit tests need no credentials: `tests/conftest.py` injects fake ones.
 
@@ -657,6 +655,10 @@ required). Prefix the message with `@weather` or `@rag` to choose an agent.
 </details>
 
 ## 9. References and license
+
+Started from Cole Medin's [docling-rag-agent](https://github.com/coleam00/ottomator-agents/tree/main/docling-rag-agent)
+(MIT): the Docling tutorial scripts and the demo corpus in `data/examples/` come from it, as do the first
+versions of the ingestion code. See [NOTICE](NOTICE).
 
 - LangGraph, [Agentic RAG tutorial](https://langchain-ai.github.io/langgraph/tutorials/rag/langgraph_agentic_rag/):
   the grade, rewrite and retry pattern this loop follows.

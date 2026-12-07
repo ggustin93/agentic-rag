@@ -1,5 +1,7 @@
 # Docling Basics - Progressive Tutorial
 
+> From Cole Medin's [docling-rag-agent](https://github.com/coleam00/ottomator-agents/tree/main/docling-rag-agent) (MIT). See [NOTICE](../../NOTICE).
+
 This folder contains a series of progressive examples demonstrating Docling's capabilities for document processing, from simple PDF conversion to advanced hybrid chunking for RAG systems.
 
 ## 📚 What is Docling?

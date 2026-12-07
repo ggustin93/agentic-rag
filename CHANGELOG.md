@@ -15,8 +15,8 @@ First public release.
   hybrid chunking; optional LLM contextual retrieval; optional image descriptions; embeddings stored in
   Supabase pgvector (`sql/schema.sql` and `sql/migrations/`).
 - **Retrieval**: hybrid search (pgvector similarity + PostgreSQL full-text) fused with Reciprocal Rank
-  Fusion, title boost, optional LLM query expansion, cross-encoder reranking (FlashRank by default; BGE and
-  Jina supported), out-of-scope detection and an optional semantic cache.
+  Fusion, title boost, optional LLM query expansion, optional cross-encoder reranking, off by default (FlashRank, BGE or
+  Jina), out-of-scope detection and an optional semantic cache.
 - **Agents**: PydanticAI agents (`rag`, `weather`) with `@mention` routing, a tool registry and an
   agent factory; per-agent model and temperature overrides; OpenAI-compatible providers (OpenAI,
   Mistral, OpenRouter, Ollama).
