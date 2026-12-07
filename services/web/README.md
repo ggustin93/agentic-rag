@@ -52,7 +52,7 @@ services/web/src/
 ├── app/                    # App Router: page, layout, /api/health route
 ├── components/
 │   ├── chat/               # Chat container, input, messages, agent selector and settings,
-│   │                       # source list, document panel and viewers (PDF, chunked, iframe)
+│   │                       # source list, document panel and viewers (PDF pages, chunked, iframe)
 │   └── ui/                 # shadcn/ui primitives
 ├── hooks/                  # useChat, useAgentDefaults, useSystemInfo, useMediaQuery
 ├── lib/                    # api-client (SSE), highlight-utils (source highlighting), utils

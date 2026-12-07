@@ -1,52 +1,98 @@
 # Agentic RAG
 
+A chat assistant made of specialised agents, called with an `@mention`. Each agent has its own
+prompt, tools and interface component. Two are included: a documentation agent that answers from
+your documents with citations, and a weather agent. Others, such as a support or a ticketing
+agent, are added through the same registry.
+
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 ![Python 3.11](https://img.shields.io/badge/python-3.11-3776AB.svg)
 ![Next.js 15](https://img.shields.io/badge/Next.js-15-black.svg)
-![PydanticAI](https://img.shields.io/badge/agents-PydanticAI-E92063.svg)
-![pgvector](https://img.shields.io/badge/search-pgvector%20%2B%20full--text-336791.svg)
 
-Question answering with citations over your own documents, in which the language model drives
-retrieval: it searches, judges the results, and reformulates or decomposes the question before it
-answers. Retrieval is one tool among others: any connector can be added the same way, for example
-a ticketing system ([Connectors](#connectors)).
+Python 3.11 · PydanticAI · FastAPI · Next.js 15 · PostgreSQL/pgvector (Supabase)
 
-**What this repository demonstrates**
+![The documentation agent answers a two-part question; the cited PDF is open with the cited passages highlighted](assets/screenshots/viewer-pdf.png)
 
-- A multi-step retrieval loop built on PydanticAI's native tool calls, bounded by a per-turn
-  budget, without a graph framework.
-- Hybrid retrieval in a single SQL function: pgvector and PostgreSQL full-text search, fused by
-  Reciprocal Rank Fusion.
-- Traceable answers: every search the agent ran is shown, and every cited source opens in an
-  integrated document viewer with the cited passages highlighted.
-- A tool registry through which further connectors are added, and an interface per agent: a tool
-  result can be rendered by its own React component instead of plain text.
-- A reproducible benchmark with bootstrap confidence intervals, reported with its limits,
-  including the results that do not favour the default design.
+*Documentation agent: two searches for a two-part question. The cited PDF opens at the cited page,
+with the cited passages highlighted.*
 
-![A question answered from a PDF; the cited source is open in the integrated viewer](assets/screenshots/viewer-pdf.png)
+- **Agents.** Chosen by `@mention`; each one has its own tools, and a tool result can be rendered
+  by its own React component.
+- **Documentation agent.** Searches, judges the results and searches again within a per-turn
+  budget; hybrid pgvector and full-text search; every cited passage opens in a document viewer.
+- **Evaluation.** A reproducible benchmark with bootstrap confidence intervals, including the
+  results that do not favour the default design.
 
-*A cited source opened in the integrated viewer: the PDF opens at the cited page, with the cited
-passages highlighted. Text sources get the same treatment.*
+[1. Agents and tools](#1-agents-and-tools) · [2. Architecture](#2-architecture) ·
+[3. Retrieval loop](#3-retrieval-loop) · [4. Evaluation](#4-evaluation) ·
+[5. Quick start](#5-quick-start) · [6. CI/CD](#6-cicd) · [7. Reference](#7-reference) ·
+[8. Limitations](#8-limitations)
 
-| One answer built from two searches | An agent with its own interface component |
-|---|---|
-| ![An answer built from two searches, with both queries and the cited sources shown](assets/screenshots/chat-multi-search.png) | ![Weather agent answer rendered as a WeatherCard](assets/screenshots/chat-weather.png) |
+## 1. Agents and tools
 
-**Findings in brief** (fictional demo corpus, 34 in-scope questions, 95% bootstrap intervals;
-details and limits in [Evaluation](#evaluation))
+Several specialised agents sit behind one registry. A message goes to the agent named by its
+`@mention`, or to the default agent (`rag`). One agent answers each message: there is no planner
+and agents do not call each other.
 
-- Retrieval: Hit@10 1.00 and MRR 0.78 [0.67, 0.88] for hybrid search, against 0.94 and 0.77 for
-  vector search alone. The two are not separated at the default threshold.
-- Answers: faithfulness 0.95, relevance 0.99, completeness 0.95 with the loop; out-of-scope
-  questions declined 15 times out of 15. The loop's gain over a single search is not established
-  (+0.04 [-0.01, +0.09]).
-- The cross-encoder reranker lowered ranking quality on this benchmark, so it is off by default.
-- The corpus is small (41 chunks) and the LLM judge is imperfect: these numbers show a method,
-  not production quality.
+| Agent | Tools | Interface for the tool result |
+|---|---|---|
+| `@rag` (default), documentation | `search_knowledge_base` | searches listed, ranked sources, document viewer |
+| `@weather` | `get_weather` (Open-Meteo API) | `WeatherCard`, with an hourly forecast |
+| yours, e.g. `@ticket` | any async Python function | your own component, or the generic badge |
 
-## Architecture
+<img src="assets/screenshots/chat-weather.png" alt="Weather agent: the forecast rendered as a card with hourly values" width="560">
+
+*Weather agent: the result of its tool is rendered by a dedicated React component.*
+
+Any service reachable from an async Python function can be connected: a ticketing system, a CRM,
+a calendar, an internal REST API. A ticketing agent is not included; adding one takes four steps:
+
+1. **Tool.** `packages/core/tools/ticket_tool.py`: async functions taking `RunContext[RAGContext]`
+   and returning a JSON string (as in `weather_tool.py`).
+2. **Registration.** One `register_tool(name, function)` per function in
+   `packages/core/tools/__init__.py`.
+3. **Agent.** `packages/core/agents/ticket_agent.py` (as in `weather_agent.py`): prompt, tool
+   names, model and temperature; import it in `_register_builtin_agents()`.
+4. **Interface.** The agent's entries in `services/web/src/components/chat/agentConfig.ts`
+   (config, list, aliases), and optionally a `TicketCard` in the `toolRenderers` map of
+   `ToolCallBadge.tsx`, keyed on the tool's function name.
+
+Not provided: per-user identity, a confirmation step before a write, MCP or OAuth. Credentials
+are read from the environment.
+
+<details>
+<summary>Agent registration and the tool-to-interface contract</summary>
+
+```python
+from packages.core.agents import AgentConfig, register_agent
+
+register_agent(
+    AgentConfig(
+        id="ticket",
+        name="Ticketing",
+        icon="T",
+        system_prompt="You are ...",
+        enabled_tools=["ticket"],
+        aliases=["tickets"],
+    )
+)
+```
+
+Every `tool_call` SSE event carries `tool_name`, `tool_args` and `tool_result`
+(`services/api/app/api/chat.py`), and `agent_used` says which agent answered. The frontend stores
+them on the assistant message (`services/web/src/hooks/useChat.ts`). `tool_result` reaches the
+frontend as a string, so a tool that drives a component must return JSON; a renderer that returns
+`null` falls back to the generic badge. Without the interface step the backend still serves the
+agent (`@ticket ...` works through the API), but the chat box does not recognise the mention.
+
+Other customisation: prompts (`config/prompts/*.txt.example`, see `config/prompts/README.md`),
+per-agent model and temperature overrides (`config/agent_overrides.json`, `/system/agents`
+endpoints), and keyword lists for the title boost and highlighting (`config/stopwords.json`).
+
+</details>
+
+## 2. Architecture
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontFamily": "Segoe UI, Helvetica, Arial", "fontSize": "14px", "lineColor": "#8a94a3", "edgeLabelBackground": "#ffffff", "clusterBkg": "#ffffff", "clusterBorder": "#d5dae1"}, "flowchart": {"curve": "monotoneX", "nodeSpacing": 24, "rankSpacing": 56, "padding": 14, "subGraphTitleMargin": {"top": 8, "bottom": 8}, "htmlLabels": true}}}%%
@@ -112,40 +158,41 @@ flowchart LR
     style DATA fill:#f8fafc,stroke:#d5dae1,color:#475569
 ```
 
-**Ingestion (offline).** Files are converted to Markdown by Docling, split into chunks, optionally
-enriched with LLM context, embedded and stored in `documents` and `chunks` tables.
+- **Ingestion (offline).** Docling converts files to Markdown; chunks are embedded and stored in
+  Supabase pgvector.
+- **Query (runtime).** The API picks the agent, which calls its tools; tokens, tool calls and
+  sources are streamed to the browser over Server-Sent Events.
 
-**Query (runtime).** The API picks an agent from an optional `@mention`. The `rag` agent runs the
-retrieval loop below. Each call to `search_knowledge_base` does the following:
+<details>
+<summary>What one call to the search tool does</summary>
 
 1. Optional query expansion, then the query is embedded.
-2. `hybrid_search` runs in Postgres: vector arm and full-text arm, fused with RRF.
+2. `hybrid_search` runs in Postgres: vector arm and full-text arm, fused with Reciprocal Rank
+   Fusion.
 3. The top candidates are rescored by the reranker (if enabled).
 4. If the best score is under `OUT_OF_SCOPE_THRESHOLD`, the tool tells the agent to refuse.
 5. Title boost is applied and the passages are returned to the agent with their citation numbers.
 
-The backend streams tokens, tool calls and sources over Server-Sent Events; the Next.js client
-reads the stream with `fetch` and a `ReadableStream` reader.
+</details>
 
-## The retrieval loop
+## 3. Retrieval loop
 
-"Agentic" has a narrow meaning here. Retrieval is not a fixed step that runs once before
-generation: the model drives it through tool calls, within a per-turn budget.
+How the documentation agent searches. The model drives retrieval through tool calls, within a
+per-turn budget:
 
-1. **Search.** The agent calls `search_knowledge_base` with a query of its own wording. It may skip
-   the search when the message needs no documents (a greeting, a question about its capabilities).
-2. **Judge.** Each result carries a relevance score and a low-confidence marker. The agent decides
-   whether the retrieved passages answer the question.
-3. **Rewrite and retry.** When results are weak, or the question has several parts, the agent
-   reformulates the query or issues one query per part, up to `MAX_TOOL_CALLS_PER_TURN` calls.
-4. **Answer.** The answer cites passages from every search of the turn. Citation numbers are stable
-   across searches, and a question the corpus cannot answer is refused, not answered from memory.
+1. **Search.** The agent calls `search_knowledge_base` with a query of its own wording.
+2. **Judge.** Each result carries a relevance score and a low-confidence marker.
+3. **Rewrite or decompose.** Weak results or a multi-part question lead to new queries, up to
+   `MAX_TOOL_CALLS_PER_TURN` calls (default 4).
+4. **Answer.** The answer cites passages from every search of the turn. A question the corpus
+   cannot answer is refused, not answered from memory.
 
 This is the grade, rewrite and retry pattern of the
 [LangGraph agentic RAG tutorial](https://langchain-ai.github.io/langgraph/tutorials/rag/langgraph_agentic_rag/),
-implemented with the model's own tool-calling loop, constrained by the prompt, the tool output and
-a usage limit. The loop governs retrieval only: which agent answers is chosen by an explicit
-`@mention`, not by a planner.
+built on PydanticAI's own tool loop and a usage limit, without a graph framework.
+
+<details>
+<summary>Mechanisms, code locations and tests</summary>
 
 | Step | Mechanism | Where |
 |------|-----------|-------|
@@ -165,81 +212,54 @@ the real tool and stream wrapper (`tests/unit/services/api/test_agentic_loop.py`
 `tests/unit/packages/core/test_multi_search.py`): one search, no search, re-search after a weak
 result, citations across two searches, the budget, and a refusal that hides its sources.
 
-## Connectors
-
-A tool is an async Python function registered by name. An agent lists the tools it may call, and a
-tool that returns JSON can be rendered in the chat by a React component keyed on the function
-name. Any service reachable from such a function can therefore be connected: a ticketing system, a
-CRM, a calendar, an internal REST API.
-
-The repository ships one worked example, a weather agent that calls the Open-Meteo API and renders
-its result as a card (second screenshot above). A ticketing connector is not included; it would
-follow the same four steps, ending with its own card for a ticket:
-
-1. **Tool.** `packages/core/tools/ticket_tool.py`: an async function taking
-   `RunContext[RAGContext]` (as in `weather_tool.py`) and returning a JSON string, for example
-   `create_ticket`, `get_ticket`, `update_ticket`.
-2. **Registration.** `register_tool("ticket", ...)` in `packages/core/tools/__init__.py`.
-3. **Agent.** `packages/core/agents/ticket_agent.py`, modelled on `weather_agent.py`, with its
-   prompt and `enabled_tools`; import it in `_register_builtin_agents()`.
-4. **Interface.** An entry in `services/web/src/components/chat/agentConfig.ts`, and optionally a
-   `TicketCard` in the `toolRenderers` map of `ToolCallBadge.tsx`. Tools without a renderer get a
-   generic badge.
-
-<details>
-<summary>Agent registration and the tool-to-interface contract</summary>
-
-```python
-from packages.core.agents import AgentConfig, register_agent
-
-register_agent(
-    AgentConfig(
-        id="ticket",
-        name="Ticketing",
-        icon="T",
-        system_prompt="You are ...",
-        enabled_tools=["ticket"],
-        aliases=["tickets"],
-    )
-)
-```
-
-Every `tool_call` SSE event carries `tool_name`, `tool_args` and `tool_result`
-(`services/api/app/api/chat.py`), and `agent_used` says which agent answered. The frontend stores
-them on the assistant message (`services/web/src/hooks/useChat.ts`). `tool_result` reaches the
-frontend as a string, so a tool that drives a component must return JSON; a renderer that returns
-`null` falls back to the generic badge. Without the interface step the backend still serves the
-agent (`@ticket ...` works through the API), but the chat box does not recognise the mention.
-
 </details>
 
-What the extension point does not provide: credentials are read from the environment (the
-dependency object `RAGContext` is fixed), and there is no per-user identity, no confirmation step
-before a write, and no MCP or OAuth integration.
+## 4. Evaluation
 
-Other customisation: prompts (`config/prompts/*.txt.example`, see `config/prompts/README.md`),
-per-agent model and temperature overrides (`config/agent_overrides.json`, `/system/agents`
-endpoints), and keyword lists for the title boost and highlighting (`config/stopwords.json`).
+A hand-labelled benchmark on the fictional demo corpus (5 documents, 41 chunks; 34 in-scope and
+5 out-of-scope questions), run on a disposable local database for about 0.3 USD of OpenAI calls.
 
-## Evaluation
+| Retrieval (`hybrid_search`) | Hit@10 | MRR | NDCG@10 |
+|---|---|---|---|
+| vector-only | 0.94 | 0.77 | 0.71 |
+| full-text-only | 1.00 | 0.66 | 0.63 |
+| **hybrid RRF (default)** | 1.00 | 0.78 [0.67, 0.88] | 0.74 |
+| hybrid + reranker (opt-in) | 1.00 | 0.58 | 0.60 |
+| random chunks (chance level) | 0.35 | 0.13 | 0.12 |
 
-The repository ships a hand-labelled ground truth for the fictional demo corpus (5 documents, 41
-chunks): 39 questions, of which 22 single-fact, 12 multi-hop and 5 out-of-scope. With Docker, the
-Supabase CLI and `psql` installed, the benchmark runs on a disposable local database for about
-0.3 USD of OpenAI calls:
+| Answers (LLM judge, 3 runs) | Faithfulness | Relevance | Completeness | Searches per answer |
+|---|---|---|---|---|
+| single search | 0.93 | 0.93 | 0.92 | 0.97 |
+| **retrieval loop (default)** | 0.95 | 0.99 | 0.95 | 1.08 |
+
+| Question | Result | Reading |
+|---|---|---|
+| Does hybrid search beat vector search? | MRR +0.01 [-0.08, +0.10] | not separated at the default threshold |
+| Does the loop beat a single search? | judge score +0.04 [-0.01, +0.09] | not established |
+| Does the reranker help? | MRR -0.20 [-0.33, -0.07] | no, so it is off by default |
+| Are out-of-scope questions declined? | 15 of 15 | yes; three of the five questions are trivially off-topic |
+
+Scope: the retrieval table measures the SQL function `hybrid_search` on 8 returned chunks; the
+answer scores cover the documentation agent, judged by the same model that answers. The corpus
+is small and that judge is unstable, so these numbers document a method, not production
+quality. Full method and history: [`data/evaluation/README.md`](data/evaluation/README.md).
 
 ```bash
-make demo-db        # local Supabase + schema + migrations + ingest data/examples/output/
-make eval-demo      # IR metrics + LLM-as-judge -> data/evaluation/eval_demo*.json
+make demo-db        # local Supabase + schema + migrations + demo corpus
+make eval-demo      # IR metrics + LLM judge
 make eval-ablation  # retrieval arms compared, bootstrap intervals, no LLM call
 make demo-db-stop   # delete the local database
 ```
 
-**Retrieval.** 34 in-scope questions, similarity threshold 0.30, 8 results, reranker off, English
-full-text configuration (`FTS_LANGUAGE=english`; the default is `french`). Mean with a 95%
-bootstrap interval over questions. These rows measure the SQL function `hybrid_search` called
-directly; the agent's search tool adds query expansion and a title boost on top, which this table
-does not cover.
+<details>
+<summary>Settings and full tables with 95% intervals</summary>
+
+Retrieval: 34 in-scope questions, similarity threshold 0.30, 8 results (Hit@10 is computed on
+those 8), reranker off, English full-text configuration (`FTS_LANGUAGE=english`; the default is
+`french`). The rows measure the SQL function `hybrid_search` called directly; the agent's search
+tool adds query expansion and a title boost, which the table does not cover. With an LLM judge in
+place of the hand labels, hybrid search scores Hit@10 0.97, MRR 0.77, NDCG@10 0.81 (vector-only:
+0.94, 0.73, 0.77).
 
 | Configuration | Hit@10 | MRR | NDCG@10 | Recall@10 |
 |---|---|---|---|---|
@@ -249,11 +269,8 @@ does not cover.
 | hybrid + reranker (opt-in) | 1.00 [1.00, 1.00] | 0.58 [0.47, 0.69] | 0.60 [0.52, 0.68] | 0.86 [0.78, 0.93] |
 | random chunks (chance level) | 0.35 | 0.13 | 0.12 | 0.20 |
 
-Hit@10 is computed on the 8 results returned. With an LLM judge in place of the hand labels,
-hybrid search scores Hit@10 0.97, MRR 0.77, NDCG@10 0.81 (vector-only: 0.94, 0.73, 0.77).
-
-**Answers**, end to end: the agent (`gpt-5.4-mini`) answers each question and an LLM judge (same
-model) scores the answer. Three runs per question.
+Answers, end to end: the agent (`gpt-5.4-mini`) answers each question and an LLM judge (same
+model) scores the answer, three runs per question.
 
 | Mode | Queries | Faithfulness | Relevance | Completeness | Keyword recall | Searches per answer |
 |---|---|---|---|---|---|---|
@@ -262,7 +279,10 @@ model) scores the answer. Three runs per question.
 | single-shot | multi-hop (12) | 0.92 [0.81, 0.99] | 0.81 [0.60, 0.99] | 0.77 [0.54, 0.96] | 0.74 [0.50, 0.93] | 0.92 |
 | multi-step loop | multi-hop (12) | 0.90 [0.82, 0.97] | 0.97 [0.93, 1.00] | 0.88 [0.80, 0.95] | 0.90 [0.77, 1.00] | 1.28 |
 
-**What is and is not shown**
+</details>
+
+<details>
+<summary>How to read the results</summary>
 
 - **Hybrid and vector-only are not separated at the default threshold** (paired difference +0.06
   [+0.00, +0.15] on Hit@10, +0.01 [-0.08, +0.10] on MRR). Hybrid search mattered at the earlier
@@ -278,7 +298,10 @@ model) scores the answer. Three runs per question.
 - **Out-of-scope questions** were declined 15 times out of 15, but three of the five are trivially
   off-topic, and refusal rests on the model: full-text matches reach it whatever their similarity.
 
-**Limits**
+</details>
+
+<details>
+<summary>Limits and next steps</summary>
 
 - The corpus is tiny: 8 chunks are returned out of 41, so random retrieval already reaches Hit@10
   0.35, and one question moves Hit@10 by three points. Scale is untested.
@@ -289,12 +312,15 @@ model) scores the answer. Three runs per question.
   is judged against the retrieved passages, not a reference answer.
 - The threshold 0.30 was chosen on the same 34 questions, and the labels come from one annotator.
 
-Next steps, in order of value: a trustworthy judge (reference answers, another model family, its
-variance measured); a fair single-shot mode; held-out questions on a larger corpus with distractor
-documents; a benchmark that follows the tool's full path; a similarity floor for full-text-only
-matches. The method, the threshold sweep, the out-of-scope leakage and the history of these
-numbers are in [`data/evaluation/README.md`](data/evaluation/README.md); the result files are
-committed next to it.
+Next steps, in order of value:
+
+1. A trustworthy judge: reference answers, another model family, its variance measured.
+2. A fair single-search mode.
+3. Held-out questions on a larger corpus with distractor documents.
+4. A benchmark that follows the search tool's full path.
+5. A similarity floor for full-text-only matches.
+
+</details>
 
 <details>
 <summary>Evaluating your own documents</summary>
@@ -324,33 +350,20 @@ inflates the scores (circular bias), which is why the LLM-as-judge mode exists. 
 
 </details>
 
-## Design decisions
+## 5. Quick start
 
-- **The model's own tool loop, not a graph framework.** The loop has one tool and one stopping
-  rule; a usage limit and a forced final answer cover it in one short module
-  (`packages/core/agent_loop.py`), and it is tested with a scripted model.
-- **Fusion in SQL.** One function with switchable arms (`hybrid`, `vector`, `fts`) keeps retrieval
-  in a single round trip and lets the ablation run on the query the application ships.
-- **Reranker off by default.** It was measured and it hurt; it stays available as an option.
-- **Thresholds at 0.30.** At 0.50 a third of the benchmark questions retrieved nothing from the
-  vector arm. The value is tuned on the benchmark itself and should be re-tuned per corpus.
-- **Refusal by citation.** An answer that cites no passage shows no sources and is not cached,
-  which replaced a list of refusal phrases.
-
-## Quick start
-
-Follow these steps in order. Prerequisites:
+Prerequisites:
 
 - [uv](https://docs.astral.sh/uv/) (it installs Python 3.11 for you), Node.js 20+ with npm, `make`
 - `psql` (PostgreSQL client)
 - A [Supabase](https://supabase.com) project (pgvector is available on Supabase), or Docker and the
-  Supabase CLI for a local one (`make demo-db`, see [Evaluation](#evaluation))
+  Supabase CLI for a local one (`make demo-db`, see [Evaluation](#4-evaluation))
 - An OpenAI API key
 
 ```bash
 # 1. Clone and configure
-git clone <this-repository-url> rag-assistant
-cd rag-assistant
+git clone <this-repository-url> agentic-rag
+cd agentic-rag
 cp .env.example .env
 ```
 
@@ -406,7 +419,38 @@ docs are at http://localhost:8000/docs.
 
 </details>
 
-## Features
+## 6. CI/CD
+
+| Stage | Trigger | What runs |
+|---|---|---|
+| Pre-commit | every commit | Ruff, ESLint, `tsc`, secret detection |
+| [CI](.github/workflows/ci.yml) | push and pull request to `main` | backend: Ruff, pytest with coverage; frontend: ESLint, `tsc`, Jest, build; security: Trivy, Gitleaks |
+| [Deploy](.github/workflows/deploy.yml) | `main` and `v*` tags | CI, then two Docker images pushed to GitHub Container Registry |
+
+The Deploy workflow publishes images only; there is no deployment target in this repository.
+
+<details>
+<summary>Test commands</summary>
+
+```bash
+make test             # backend unit tests (pytest) + frontend tests (Jest)
+make test-backend     # pytest tests/unit with coverage
+make test-frontend    # Jest
+make test-integration # needs live Supabase and OpenAI credentials
+make lint             # ruff check --fix + ESLint
+make format           # ruff format
+```
+
+Unit tests need no credentials: `tests/conftest.py` injects fake ones.
+
+Unit tests need no credentials: `tests/conftest.py` injects fake ones.
+
+</details>
+
+## 7. Reference
+
+<details>
+<summary>Features</summary>
 
 - **Ingestion** (`packages/ingestion`): Docling reader for PDF, Word, PowerPoint, Excel, HTML,
   Markdown, text and audio; token-aware chunking that keeps headings and tables together;
@@ -423,8 +467,26 @@ docs are at http://localhost:8000/docs.
   sources, a document viewer (PDF pages or text, cited passages and search terms highlighted), agent
   selector and per-agent settings.
 
+</details>
+
 <details>
-<summary>Configuration reference</summary>
+<summary>Design decisions</summary>
+
+- **The model's own tool loop, not a graph framework.** The loop has one tool and one stopping
+  rule; a usage limit and a forced final answer cover it in one short module
+  (`packages/core/agent_loop.py`), and it is tested with a scripted model.
+- **Fusion in SQL.** One function with switchable arms (`hybrid`, `vector`, `fts`) keeps retrieval
+  in a single round trip and lets the ablation run on the query the application ships.
+- **Reranker off by default.** It was measured and it hurt; it stays available as an option.
+- **Thresholds at 0.30.** At 0.50 a third of the benchmark questions retrieved nothing from the
+  vector arm. The value is tuned on the benchmark itself and should be re-tuned per corpus.
+- **Refusal by citation.** An answer that cites no passage shows no sources and is not cached,
+  which replaced a list of refusal phrases.
+
+</details>
+
+<details>
+<summary>Configuration</summary>
 
 Settings are read from environment variables (`.env` at the repository root) into frozen dataclasses in
 `packages/config/__init__.py`. Required variables: `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`,
@@ -492,32 +554,6 @@ required). Prefix the message with `@weather` or `@rag` to choose an agent.
 
 </details>
 
-## Testing and CI
-
-```bash
-make test             # backend unit tests (pytest) + frontend tests (Jest)
-make test-backend     # pytest tests/unit with coverage
-make test-frontend    # Jest
-make test-integration # needs live Supabase and OpenAI credentials
-make lint             # ruff check --fix + ESLint
-make format           # ruff format
-```
-
-Unit tests need no credentials: `tests/conftest.py` injects fake ones.
-
-**CI** (`.github/workflows/ci.yml`) runs on pushes and pull requests to `main`, and can be called by
-other workflows. Three jobs:
-- Backend: `uv sync --python 3.11 --extra dev --locked`, `ruff check`, `ruff format --check`, `pytest tests/unit` with coverage
-  (uploaded to Codecov without failing the build).
-- Frontend (Node 20): `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run build`.
-- Security: Trivy filesystem scan (CRITICAL and HIGH, report only) and a Gitleaks secret scan.
-
-**Deploy** (`.github/workflows/deploy.yml`) runs on pushes to `main`, `v*` tags and manual dispatch. It
-first calls the CI workflow, then builds the backend and frontend Docker images from `deploy/` and
-pushes them to GitHub Container Registry, tagged `latest` (or the git tag) and the commit SHA. It does
-not deploy them anywhere. The frontend image gets `NEXT_PUBLIC_API_URL` from the repository variable of
-the same name.
-
 <details>
 <summary>Project structure</summary>
 
@@ -552,7 +588,7 @@ the same name.
 
 </details>
 
-## Known limitations
+## 8. Limitations
 
 - **The loop is prompt-driven.** The model decides when results are good enough; there is no separate
   grader model. The budget counts every tool call of the turn, and a parallel batch that would exceed
@@ -561,27 +597,33 @@ the same name.
 - **Conversation memory is minimal.** The agent receives a one-line summary of the previous
   question, not the full history, so follow-up questions that depend on earlier answers are weak.
 - **Thresholds are corpus-dependent.** The defaults (0.30) were tuned on the demo benchmark
-  ([Evaluation](#evaluation)). Tune them on your own corpus.
+  ([Evaluation](#4-evaluation)). Tune them on your own corpus.
+- **Keyword heuristics are French-first.** Prompts and the UI are in English and the agent answers in
+  the language of the question, but the title-boost classifier words are French, and the default
+  stopwords and query-router keywords are French with English equivalents.
+- **The API has no authentication or rate limiting** and must not be exposed publicly as is. Docker
+  Compose binds the ports to `127.0.0.1`. Chat sessions are kept in the memory of a single process.
+
+<details>
+<summary>Further limitations</summary>
+
 - **Full-text search defaults to French.** `FTS_LANGUAGE` selects the PostgreSQL text-search
   configuration used at query time. The shipped GIN indexes are built for `french`; another language
   works without them on a small corpus (sequential scan), and migration `007` documents the index to
   create for a larger one. Documents and queries must use the same configuration.
-- **Keyword heuristics are French-first.** Prompts and the UI are in English and the agent answers in
-  the language of the question, but the title-boost classifier words are French, and the default
-  stopwords and query-router keywords are French with English equivalents.
 - **PDF highlighting is approximate.** A line of the PDF is highlighted when its text appears in a
   cited chunk; very short lines (table cells, page numbers) fall back to search-term matching.
 - The vector column is fixed at 1536 dimensions; a different embedding model needs a schema change and a
   full re-ingestion.
 - `sql/schema.sql` is destructive (it drops `documents` and `chunks`): run it once on a new database.
-- **The API has no authentication or rate limiting** and must not be exposed publicly as is. Docker
-  Compose binds the ports to `127.0.0.1`. Chat sessions are kept in the memory of a single process.
 - The `rag` agent only accepts the configured `LLM_MODEL` and `LLM_COMPLEX_MODEL` (`allowed_models` in
   `packages/core/agents/rag_agent.py`), including for model overrides from the UI.
 - The `deploy.yml` workflow publishes images only; there is no deployment target in this repository.
 - Integration tests and the evaluation scripts need a populated Supabase database and real API keys.
 
-## References
+</details>
+
+## 9. References and license
 
 - LangGraph, [Agentic RAG tutorial](https://langchain-ai.github.io/langgraph/tutorials/rag/langgraph_agentic_rag/):
   the grade, rewrite and retry pattern this loop follows.
@@ -593,7 +635,5 @@ the same name.
   optional per-chunk context line added at ingestion.
 - [PydanticAI](https://ai.pydantic.dev/) (agents, tool loop, usage limits) and
   [Docling](https://github.com/docling-project/docling) (document parsing and chunking).
-
-## License
 
 Released under the Apache License 2.0. See [LICENSE](LICENSE).
